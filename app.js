@@ -19405,13 +19405,19 @@
   // src/game/battle-camera.ts
   var BATTLE_CAMERA_OVERVIEW_ZOOM = 1;
   var BATTLE_CAMERA_MAX_ZOOM = 2.4;
+  var BATTLE_CAMERA_FOLLOW_SCREEN_ZOOM = 1.05;
+  var BATTLE_CAMERA_MAX_SCREEN_ZOOM = 1.3;
+  var BATTLE_CAMERA_DEPLOY_SCREEN_ZOOM = 1.15;
   function battleBoundsCenter(bounds) {
     return { x: bounds.x + bounds.w / 2, y: bounds.y + bounds.h / 2 };
   }
-  function clampBattleZoom(zoom, minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM) {
-    if (!Number.isFinite(zoom)) return minZoom;
-    const floor = Math.max(0.05, Math.min(BATTLE_CAMERA_MAX_ZOOM, minZoom));
-    return Math.max(floor, Math.min(BATTLE_CAMERA_MAX_ZOOM, zoom));
+  function viewportCenter(viewport) {
+    return { x: viewport.x + viewport.w / 2, y: viewport.y + viewport.h / 2 };
+  }
+  function clampBattleZoom(zoom, minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM, maxZoom = BATTLE_CAMERA_MAX_ZOOM) {
+    const floor = Math.max(0.05, Math.min(maxZoom, minZoom));
+    if (!Number.isFinite(zoom)) return floor;
+    return Math.max(floor, Math.min(maxZoom, zoom));
   }
   function clampBattleFocus(point, bounds) {
     const x = Number.isFinite(point.x) ? point.x : bounds.x + bounds.w / 2;
@@ -19421,41 +19427,235 @@
       y: Math.max(bounds.y, Math.min(bounds.y + bounds.h, y))
     };
   }
-  function clampBattleCamera(camera, bounds, minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM) {
+  function clampBattleFocusToViewport(point, bounds, viewport, zoom) {
+    if (!viewport) return clampBattleFocus(point, bounds);
+    const safeZoom = Math.max(1e-6, zoom);
+    const halfW = Math.max(1, viewport.w) / (2 * safeZoom);
+    const halfH = Math.max(1, viewport.h) / (2 * safeZoom);
+    const minX = bounds.x + Math.min(halfW, bounds.w / 2);
+    const maxX = bounds.x + bounds.w - Math.min(halfW, bounds.w / 2);
+    const minY = bounds.y + Math.min(halfH, bounds.h / 2);
+    const maxY = bounds.y + bounds.h - Math.min(halfH, bounds.h / 2);
+    const x = Number.isFinite(point.x) ? point.x : bounds.x + bounds.w / 2;
+    const y = Number.isFinite(point.y) ? point.y : bounds.y + bounds.h / 2;
     return {
-      focus: clampBattleFocus(camera.focus, bounds),
-      zoom: clampBattleZoom(camera.zoom, minZoom)
+      x: Math.max(minX, Math.min(maxX, x)),
+      y: Math.max(minY, Math.min(maxY, y))
+    };
+  }
+  function clampBattleCameraToViewport(camera, bounds, viewport, minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM, maxZoom = BATTLE_CAMERA_MAX_ZOOM) {
+    const zoom = clampBattleZoom(camera.zoom, minZoom, maxZoom);
+    return {
+      focus: clampBattleFocusToViewport(camera.focus, bounds, viewport, zoom),
+      zoom
     };
   }
   function overviewBattleCamera(bounds, zoom = BATTLE_CAMERA_OVERVIEW_ZOOM) {
     return { focus: battleBoundsCenter(bounds), zoom };
   }
-  function fitBattleZoom(bounds, viewport) {
+  function fitBattleZoom(bounds, viewport, maxZoom = BATTLE_CAMERA_MAX_ZOOM) {
     const width = Math.max(1, viewport.w);
     const height = Math.max(1, viewport.h);
-    return clampBattleZoom(Math.min(width / bounds.w, height / bounds.h), 0.05);
+    return clampBattleZoom(Math.min(width / bounds.w, height / bounds.h), 0.05, maxZoom);
   }
-  function battleCameraTransform(camera, bounds, center = battleBoundsCenter(bounds), minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM) {
-    const zoom = clampBattleZoom(camera.zoom, minZoom);
-    const focus = clampBattleFocus(camera.focus, bounds);
-    return { scale: zoom, x: center.x - focus.x * zoom, y: center.y - focus.y * zoom };
-  }
-  function battleWorldToLocal(camera, bounds, world, center = battleBoundsCenter(bounds), minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM) {
-    const zoom = clampBattleZoom(camera.zoom, minZoom);
-    const focus = clampBattleFocus(camera.focus, bounds);
+  function battleCameraTransformViewport(camera, bounds, viewport, minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM, maxZoom = BATTLE_CAMERA_MAX_ZOOM) {
+    const clamped = clampBattleCameraToViewport(camera, bounds, viewport, minZoom, maxZoom);
+    const center = viewport ? viewportCenter(viewport) : battleBoundsCenter(bounds);
     return {
-      x: (world.x - focus.x) * zoom + center.x,
-      y: (world.y - focus.y) * zoom + center.y
+      scale: clamped.zoom,
+      x: center.x - clamped.focus.x * clamped.zoom,
+      y: center.y - clamped.focus.y * clamped.zoom
     };
   }
-  function battleLocalToWorld(camera, bounds, local, center = battleBoundsCenter(bounds), minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM) {
-    const zoom = clampBattleZoom(camera.zoom, minZoom);
-    const focus = clampBattleFocus(camera.focus, bounds);
+  function battleWorldToLocalViewport(camera, bounds, world, viewport, minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM, maxZoom = BATTLE_CAMERA_MAX_ZOOM) {
+    const clamped = clampBattleCameraToViewport(camera, bounds, viewport, minZoom, maxZoom);
+    const center = viewport ? viewportCenter(viewport) : battleBoundsCenter(bounds);
     return {
-      x: (local.x - center.x) / zoom + focus.x,
-      y: (local.y - center.y) / zoom + focus.y
+      x: (world.x - clamped.focus.x) * clamped.zoom + center.x,
+      y: (world.y - clamped.focus.y) * clamped.zoom + center.y
     };
   }
+  function battleLocalToWorldViewport(camera, bounds, local, viewport, minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM, maxZoom = BATTLE_CAMERA_MAX_ZOOM) {
+    const clamped = clampBattleCameraToViewport(camera, bounds, viewport, minZoom, maxZoom);
+    const center = viewport ? viewportCenter(viewport) : battleBoundsCenter(bounds);
+    return {
+      x: (local.x - center.x) / clamped.zoom + clamped.focus.x,
+      y: (local.y - center.y) / clamped.zoom + clamped.focus.y
+    };
+  }
+  function panBattleCameraBy(camera, bounds, viewport, deltaLocal, minZoom = BATTLE_CAMERA_OVERVIEW_ZOOM, maxZoom = BATTLE_CAMERA_MAX_ZOOM) {
+    const clamped = clampBattleCameraToViewport(camera, bounds, viewport, minZoom, maxZoom);
+    return {
+      focus: clampBattleFocusToViewport(
+        {
+          x: clamped.focus.x - deltaLocal.x / clamped.zoom,
+          y: clamped.focus.y - deltaLocal.y / clamped.zoom
+        },
+        bounds,
+        viewport,
+        clamped.zoom
+      ),
+      zoom: clamped.zoom
+    };
+  }
+  function battleCameraLocalZoom(screenZoom, displayScale) {
+    const scale = Number.isFinite(displayScale) && displayScale > 0 ? displayScale : 1;
+    return screenZoom / scale;
+  }
+  function battleCameraMaxLocalZoom(overviewZoom, displayScale) {
+    const scale = Number.isFinite(displayScale) && displayScale > 0 ? displayScale : 1;
+    return Math.max(overviewZoom, BATTLE_CAMERA_MAX_SCREEN_ZOOM / scale);
+  }
+  function battleLocalViewportFromStage(usable, stageOrigin, displayScale) {
+    const scale = Number.isFinite(displayScale) && displayScale > 0 ? displayScale : 1;
+    return {
+      x: (usable.x - stageOrigin.x) / scale,
+      y: (usable.y - stageOrigin.y) / scale,
+      w: Math.max(1, usable.w) / scale,
+      h: Math.max(1, usable.h) / scale
+    };
+  }
+  var GESTURE_PAN_THRESHOLD = 8;
+  var BattleCameraGesture = class {
+    constructor() {
+      this.pointers = /* @__PURE__ */ new Map();
+      this.firstId = 0;
+      this.downAt = null;
+      this.pinchStartMid = null;
+      this.pinchStartDistance = 1;
+      this.pinching = false;
+      this.panned = false;
+      this.pinched = false;
+    }
+    get pointerCount() {
+      return this.pointers.size;
+    }
+    get isPinching() {
+      return this.pinching;
+    }
+    get isPanning() {
+      return this.panned && !this.pinching;
+    }
+    /** A completed pinch/drag must never fall through as a ground tap. */
+    get suppressTap() {
+      return this.pinched || this.panned;
+    }
+    get midpoint() {
+      return this.currentMidpoint() ?? { x: 0, y: 0 };
+    }
+    has(id) {
+      return this.pointers.has(id);
+    }
+    begin(id, x, y) {
+      const first = this.pointers.size === 0;
+      if (first) {
+        this.firstId = id;
+        this.downAt = { x, y };
+        this.pinched = false;
+        this.panned = false;
+        this.pinching = false;
+        this.pinchStartMid = null;
+        this.pinchStartDistance = 1;
+      }
+      this.pointers.set(id, { x, y });
+      if (this.pointers.size >= 2 && !this.pinching) {
+        this.pinching = true;
+        this.pinched = true;
+        this.startPinch();
+        return { first: false, pinch: true };
+      }
+      return { first, pinch: false };
+    }
+    move(id, x, y) {
+      if (!this.pointers.has(id)) return this.none();
+      this.pointers.set(id, { x, y });
+      if (this.pinching && this.pointers.size >= 2 && this.pinchStartMid) {
+        const current2 = this.currentMidpoint() ?? this.pinchStartMid;
+        const currentDistance = this.currentDistance();
+        return {
+          kind: "pinch",
+          midpoint: current2,
+          startMidpoint: { ...this.pinchStartMid },
+          scale: this.pinchStartDistance > 1e-6 ? currentDistance / this.pinchStartDistance : 1,
+          moved: true
+        };
+      }
+      if (!this.pinching && this.pointers.size === 1 && id === this.firstId && this.downAt) {
+        const moved = Math.hypot(x - this.downAt.x, y - this.downAt.y) >= GESTURE_PAN_THRESHOLD;
+        if (moved) this.panned = true;
+        return {
+          kind: moved ? "pan" : "none",
+          midpoint: { x, y },
+          startMidpoint: { ...this.downAt },
+          scale: 1,
+          moved
+        };
+      }
+      return this.none();
+    }
+    end(id) {
+      const wasPinch = this.pinching;
+      const wasPan = this.panned && !this.pinching;
+      if (!this.pointers.has(id)) {
+        return { wasPinch: false, wasPan: false, pointerCount: this.pointers.size };
+      }
+      this.pointers.delete(id);
+      if (this.pinching && this.pointers.size < 2) {
+        this.pinching = false;
+        this.pinched = true;
+      }
+      return { wasPinch, wasPan, pointerCount: this.pointers.size };
+    }
+    /** Drop a stuck gesture (pause / blur / modal) without emitting a tap. */
+    cancel() {
+      this.pointers.clear();
+      this.pinching = false;
+      this.panned = false;
+      this.pinched = true;
+      this.pinchStartMid = null;
+      this.downAt = null;
+    }
+    /** Clear the suppression after every finger has left the surface. */
+    resetSuppression() {
+      if (this.pointers.size === 0) {
+        this.pinched = false;
+        this.panned = false;
+      }
+    }
+    startPinch() {
+      const mid = this.currentMidpoint();
+      if (!mid) return;
+      this.pinchStartMid = { ...mid };
+      this.pinchStartDistance = Math.max(1, this.currentDistance());
+    }
+    currentMidpoint() {
+      if (this.pointers.size === 0) return null;
+      if (this.pointers.size === 1) {
+        const only = this.pointers.values().next().value;
+        return only ? { x: only.x, y: only.y } : null;
+      }
+      const first = this.pointers.get(this.firstId) ?? this.pointers.values().next().value;
+      const second = [...this.pointers.entries()].find(([key]) => key !== this.firstId)?.[1];
+      if (!first || !second) return { x: first?.x ?? 0, y: first?.y ?? 0 };
+      return { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
+    }
+    currentDistance() {
+      const first = this.pointers.get(this.firstId) ?? this.pointers.values().next().value;
+      const second = [...this.pointers.entries()].find(([key]) => key !== this.firstId)?.[1];
+      if (!first || !second) return 0;
+      return Math.hypot(second.x - first.x, second.y - first.y);
+    }
+    none() {
+      const mid = this.currentMidpoint() ?? { x: 0, y: 0 };
+      return {
+        kind: "none",
+        midpoint: mid,
+        startMidpoint: this.pinchStartMid ? { ...this.pinchStartMid } : { ...mid },
+        scale: 1,
+        moved: false
+      };
+    }
+  };
 
   // src/game/TacticalOverlay.ts
   var SQUAD_COLOUR = {
@@ -20759,6 +20959,12 @@
       this._camera = { focus: { x: 800, y: 490 }, zoom: 1 };
       /** Local display rect the camera must fit into; null = full 1600x900 design. */
       this._cameraViewport = null;
+      /**
+       * Outer CSS scale applied by the conquest battle frame. Camera zoom is local
+       * to BattleView, so a phone's readable close-up must be converted through
+       * this value instead of reusing a desktop camera number verbatim.
+       */
+      this._cameraDisplayScale = 1;
       this.tacticalOverlay = new TacticalOverlay();
       this.world = new Laya.Sprite();
       this.arenaLayer = new Laya.Sprite();
@@ -20930,17 +21136,31 @@
     get cameraState() {
       return { focus: { ...this._camera.focus }, zoom: this._camera.zoom };
     }
+    /** Outer fit scale the conquest screen applies to this view (CSS/world). */
+    get cameraDisplayScale() {
+      return this._cameraDisplayScale;
+    }
     get cameraViewport() {
       return this._cameraViewport ? { ...this._cameraViewport } : null;
     }
+    /** Zoom measured in CSS/screen units after the outer fit. */
+    get cameraScreenZoom() {
+      return this._camera.zoom * this._cameraDisplayScale;
+    }
+    /** The full-field view's screen zoom: the minimum the player can pinch to. */
+    get overviewScreenZoom() {
+      return this.overviewZoom * this._cameraDisplayScale;
+    }
+    /** Local clamp ceiling derived from the same readable CSS cap. */
+    get cameraMaxZoom() {
+      return battleCameraMaxLocalZoom(this.overviewZoom, this._cameraDisplayScale);
+    }
+    get cameraMaxScreenZoom() {
+      return this.cameraMaxZoom * this._cameraDisplayScale;
+    }
     /** Local-space centre of the usable battle area (not the design centre). */
     get cameraCenter() {
-      if (this._cameraViewport) {
-        return {
-          x: this._cameraViewport.x + this._cameraViewport.w / 2,
-          y: this._cameraViewport.y + this._cameraViewport.h / 2
-        };
-      }
+      if (this._cameraViewport) return viewportCenter(this._cameraViewport);
       return battleBoundsCenter(this.worldBounds);
     }
     /** Zoom that fits the full battlefield into the real usable viewport. */
@@ -20949,69 +21169,109 @@
       return fitBattleZoom(this.worldBounds, this._cameraViewport);
     }
     /**
-     * Define the local display rect (desktop: between the top status strip and
-     * bottom tactical bar; phone: null because the outer fit already frames it).
-     * Re-applies the complete-field overview so no spawn edge is cropped.
+     * The outer CSS scale the screen actually applied. It is set before the
+     * camera viewport on mount/rotation so `cameraMaxZoom` and any screen-zoom
+     * conversion use the real two-layer composition.
      */
-    setCameraViewport(viewport) {
+    setCameraDisplayScale(scale) {
+      const next = Number.isFinite(scale) && scale > 0 ? scale : 1;
+      if (next === this._cameraDisplayScale) return;
+      this._cameraDisplayScale = next;
+      this.applyCameraTransform();
+    }
+    /**
+     * Define the local display rect (desktop: between the top status strip and
+     * bottom tactical bar; phone: the usable frame converted through the outer
+     * fit). With `preserveView` a rotation only re-clamps the live camera;
+     * initial mount resets to the complete-field overview.
+     */
+    setCameraViewport(viewport, preserveView = false) {
       this._cameraViewport = viewport ? {
         x: viewport.x,
         y: viewport.y,
         w: Math.max(1, viewport.w),
         h: Math.max(1, viewport.h)
       } : null;
+      if (preserveView) {
+        this._camera = clampBattleCameraToViewport(
+          this._camera,
+          this.worldBounds,
+          this._cameraViewport,
+          this.overviewZoom,
+          this.cameraMaxZoom
+        );
+        this.applyCameraTransform();
+        return;
+      }
       this.setOverviewCamera();
     }
     /** Camera transform as applied to `cameraRoot` (for probes/tests). */
     get cameraTransform() {
-      return battleCameraTransform(
+      return battleCameraTransformViewport(
         this._camera,
         this.worldBounds,
-        this.cameraCenter,
-        this.overviewZoom
+        this._cameraViewport,
+        this.overviewZoom,
+        this.cameraMaxZoom
       );
     }
+    /** Absolute local camera view; clamps to the field and readable CSS range. */
     setCameraView(view) {
       if (!view) {
         this.resetCamera();
         return this.cameraState;
       }
-      const next = clampBattleCamera(
+      this._camera = clampBattleCameraToViewport(
         {
           focus: view.focus ?? this._camera.focus,
           zoom: view.zoom ?? this._camera.zoom
         },
         this.worldBounds,
-        this.overviewZoom
+        this._cameraViewport,
+        this.overviewZoom,
+        this.cameraMaxZoom
       );
-      this._camera = next;
-      const transform = battleCameraTransform(
-        next,
-        this.worldBounds,
-        this.cameraCenter,
-        this.overviewZoom
-      );
-      this.cameraRoot.scale(transform.scale, transform.scale);
-      this.cameraRoot.pos(transform.x, transform.y);
+      this.applyCameraTransform();
       return this.cameraState;
+    }
+    /**
+     * Screen/CSS zoom view used by the tactical controller: a close-up is the
+     * same perceived size on desktop and on a DPR-2 phone because it is converted
+     * through the real outer fit instead of applied as a raw local number.
+     */
+    setCameraScreenView(view) {
+      const screenZoom = view.screenZoom ?? this.cameraScreenZoom;
+      return this.setCameraView({
+        focus: view.focus,
+        zoom: battleCameraLocalZoom(screenZoom, this._cameraDisplayScale)
+      });
     }
     /** Complete battlefield, letterboxed inside the usable display rect. */
     setOverviewCamera() {
       const bounds = this.worldBounds;
       this._camera = overviewBattleCamera(bounds, this.overviewZoom);
-      const transform = battleCameraTransform(
-        this._camera,
-        bounds,
-        this.cameraCenter,
-        this.overviewZoom
-      );
-      this.cameraRoot.scale(transform.scale, transform.scale);
-      this.cameraRoot.pos(transform.x, transform.y);
+      this.applyCameraTransform();
       return this.cameraState;
     }
     resetCamera() {
       this._camera = overviewBattleCamera(this.worldBounds, this.overviewZoom);
       this.setCameraView(this._camera);
+    }
+    applyCameraTransform() {
+      const transform = battleCameraTransformViewport(
+        this._camera,
+        this.worldBounds,
+        this._cameraViewport,
+        this.overviewZoom,
+        this.cameraMaxZoom
+      );
+      this.cameraRoot.scale(transform.scale, transform.scale);
+      this.cameraRoot.pos(transform.x, transform.y);
+    }
+    /** BattleView local point for a stage/CSS point (outer fit inverse only). */
+    toLocalPoint(stageX, stageY) {
+      const local = this.globalToLocal(new Laya.Point(stageX, stageY));
+      return { x: local.x, y: local.y };
     }
     /**
      * Stage/logical UI point -> real core world point. Composes the outer fit on
@@ -21019,26 +21279,55 @@
      * ignores the short hit shake on `world`.
      */
     toWorldPoint(stageX, stageY) {
-      const local = this.globalToLocal(new Laya.Point(stageX, stageY));
-      return battleLocalToWorld(
+      const local = this.toLocalPoint(stageX, stageY);
+      return battleLocalToWorldViewport(
         this._camera,
         this.worldBounds,
-        { x: local.x, y: local.y },
-        this.cameraCenter,
-        this.overviewZoom
+        local,
+        this._cameraViewport,
+        this.overviewZoom,
+        this.cameraMaxZoom
       );
     }
     /** Inverse of `toWorldPoint`, for HUD projections and acceptance probes. */
     toStagePoint(world) {
-      const local = battleWorldToLocal(
+      const local = battleWorldToLocalViewport(
         this._camera,
         this.worldBounds,
         world,
-        this.cameraCenter,
-        this.overviewZoom
+        this._cameraViewport,
+        this.overviewZoom,
+        this.cameraMaxZoom
       );
       const stage = this.localToGlobal(new Laya.Point(local.x, local.y));
       return { x: stage.x, y: stage.y };
+    }
+    /**
+     * Real CSS height of a drawn fighter's feet -> head band, through the exact
+     * camera the player sees. Acceptance can compare one battle before/after a
+     * close-up instead of trusting a raw camera zoom number.
+     */
+    projectedBodyHeight(unitId) {
+      const unit2 = this._sim.units.find((entry) => entry.id === unitId);
+      if (!unit2) return null;
+      const scale = peopleFigureScale(unit2.params);
+      const top = this.toStagePoint({
+        x: unit2.x,
+        y: unit2.y + PEOPLE_BODY_BAND_TOP_LOCAL * scale
+      });
+      const bottom = this.toStagePoint({
+        x: unit2.x,
+        y: unit2.y + PEOPLE_BODY_BAND_BOTTOM_LOCAL * scale
+      });
+      return { top, bottom, height: Math.abs(bottom.y - top.y) };
+    }
+    /** Live hero projection for browser/acceptance diagnostics. */
+    get heroProjection() {
+      const heroId = this.tacticalSnapshot?.heroId;
+      if (heroId === null || heroId === void 0) return null;
+      const projection = this.projectedBodyHeight(heroId);
+      if (!projection) return null;
+      return { unitId: heroId, ...projection };
     }
     /** Read-only tap diagnosis: where it lands and whether a command is legal. */
     probePoint(stageX, stageY) {
@@ -28611,70 +28900,191 @@
   };
 
   // src/ui/screens/confirm-dialog.ts
+  var ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
+  function readCssSafeInsets() {
+    if (typeof document === "undefined" || !document.body) return ZERO_INSETS;
+    const probe = document.createElement("div");
+    if (!probe || !probe.style || typeof document.body.appendChild !== "function") return ZERO_INSETS;
+    probe.style.cssText = [
+      "position:fixed",
+      "left:0",
+      "top:0",
+      "width:1px",
+      "height:1px",
+      "visibility:hidden",
+      "pointer-events:none",
+      "padding-top:env(safe-area-inset-top,0px)",
+      "padding-right:env(safe-area-inset-right,0px)",
+      "padding-bottom:env(safe-area-inset-bottom,0px)",
+      "padding-left:env(safe-area-inset-left,0px)"
+    ].join(";");
+    document.body.appendChild(probe);
+    try {
+      if (typeof window === "undefined" || typeof window.getComputedStyle !== "function") return ZERO_INSETS;
+      const style = window.getComputedStyle(probe);
+      return {
+        top: Number.parseFloat(style.paddingTop) || 0,
+        right: Number.parseFloat(style.paddingRight) || 0,
+        bottom: Number.parseFloat(style.paddingBottom) || 0,
+        left: Number.parseFloat(style.paddingLeft) || 0
+      };
+    } catch {
+      return ZERO_INSETS;
+    } finally {
+      try {
+        probe.remove();
+      } catch {
+      }
+    }
+  }
+  var DESIGN_LAYOUT = {
+    width: DESIGN_SPACE.width,
+    height: DESIGN_SPACE.height,
+    panel: { x: (DESIGN_SPACE.width - 620) / 2, y: (DESIGN_SPACE.height - 300) / 2, w: 620, h: 300 },
+    pad: 40,
+    titleY: 48,
+    titleSize: 28,
+    bodyY: 96,
+    bodyW: 540,
+    bodyH: 102,
+    cancel: { x: 350, y: 210, w: 200, h: 50 },
+    confirm: { x: 70, y: 210, w: 200, h: 50 }
+  };
+  function confirmDialogLayout(space, insets = ZERO_INSETS) {
+    if (space.kind === "design") return DESIGN_LAYOUT;
+    const safeLeft = Math.max(8, insets.left);
+    const safeRight = Math.max(8, insets.right);
+    const safeTop = Math.max(8, insets.top);
+    const safeBottom = Math.max(8, insets.bottom);
+    const availableW = Math.max(1, space.width - safeLeft - safeRight);
+    const availableH = Math.max(1, space.height - safeTop - safeBottom);
+    const panelW = Math.max(1, Math.round(Math.min(availableW, 620)));
+    const panelH = Math.max(1, Math.round(Math.min(availableH, 300)));
+    const x = Math.round(safeLeft + (availableW - panelW) / 2);
+    const y = Math.round(safeTop + (availableH - panelH) / 2);
+    const pad = panelW < 420 ? 16 : 20;
+    const gap = 12;
+    const buttonH = 48;
+    const buttonW = Math.max(44, Math.floor((panelW - pad * 2 - gap) / 2));
+    const buttonY = panelH - pad - buttonH;
+    const bodyY = 54;
+    return {
+      width: space.width,
+      height: space.height,
+      panel: { x, y, w: panelW, h: panelH },
+      pad,
+      titleY: 14,
+      titleSize: MOBILE_FONT.heading,
+      bodyY,
+      bodyW: panelW - pad * 2,
+      bodyH: Math.max(24, buttonY - 12 - bodyY),
+      // Safe action is left, destructive action is right. Neither is a default or
+      // sits on the screen's bottom/right gesture edge.
+      cancel: { x: pad, y: buttonY, w: buttonW, h: buttonH },
+      confirm: { x: pad + buttonW + gap, y: buttonY, w: buttonW, h: buttonH }
+    };
+  }
   var ConfirmDialog = class {
     constructor(options) {
       this.view = new Laya.Sprite();
+      this.panel = null;
+      this.dim = null;
       this.buttons = [];
       this.destroyed = false;
-      this.view.size(DESIGN.width, DESIGN.height);
-      const dim = new Laya.Sprite();
-      dim.size(DESIGN.width, DESIGN.height);
-      dim.graphics.drawRect(0, 0, DESIGN.width, DESIGN.height, Palette.charcoalDeep);
-      dim.alpha = 0.5;
-      dim.mouseEnabled = true;
-      this.view.addChild(dim);
-      const width = 620;
-      const height = 300;
-      this.panel = new Panel(width, height, { accent: options.danger ? Palette.heart : Palette.inkSoft });
-      this.panel.view.pos((DESIGN.width - width) / 2, (DESIGN.height - height) / 2);
-      this.view.addChild(this.panel.view);
-      const title = makeText2(options.title, 28, options.danger ? Palette.heart : Palette.textDark, {
-        font: Fonts.title,
-        bold: true,
-        align: "center",
-        width
-      });
-      title.y = 48;
-      title.mouseEnabled = false;
-      this.panel.content.addChild(title);
-      const message = makeText2(options.message, 17, Palette.textDark, {
-        width: width - 80,
-        align: "center",
-        wordWrap: true,
-        leading: 24
-      });
-      message.pos(40, 96);
-      message.mouseEnabled = false;
-      this.panel.content.addChild(message);
-      const confirm = new Button(options.confirmLabel, {
-        width: 200,
-        height: 50,
-        variant: options.danger ? "dark" : "paper",
-        fontSize: 17,
-        onClick: () => options.onConfirm()
-      });
-      confirm.view.pos(70, 210);
-      this.panel.content.addChild(confirm.view);
-      this.buttons.push(confirm);
-      const cancel = new Button(options.cancelLabel ?? "\u53D6\u6D88", {
-        width: 200,
-        height: 50,
-        variant: "dark",
-        fontSize: 17,
-        onClick: () => options.onCancel()
-      });
-      cancel.view.pos(width - 270, 210);
-      this.panel.content.addChild(cancel.view);
-      this.buttons.push(cancel);
+      this.options = options;
+      this.space = options.space ?? DESIGN_SPACE;
+      this.view.name = "confirm-dialog";
+      this.build();
+    }
+    /** Rebuild in place after rotation/resize without firing either callback. */
+    setUiSpace(space) {
+      if (this.destroyed || sameUiSpace(this.space, space)) return;
+      this.space = space;
+      this.build();
     }
     destroy() {
       if (this.destroyed) return;
       this.destroyed = true;
-      for (const button of this.buttons) button.destroy();
-      this.buttons.length = 0;
-      this.panel.destroy();
+      this.clear();
       this.view.removeSelf();
       this.view.destroy(true);
+    }
+    build() {
+      this.clear();
+      const layout = confirmDialogLayout(this.space, readCssSafeInsets());
+      this.view.size(layout.width, layout.height);
+      const dim = new Laya.Sprite();
+      dim.name = "confirm-dialog-dim";
+      dim.size(layout.width, layout.height);
+      dim.graphics.drawRect(0, 0, layout.width, layout.height, Palette.charcoalDeep);
+      dim.alpha = 0.5;
+      dim.mouseEnabled = true;
+      this.view.addChild(dim);
+      this.dim = dim;
+      const panel = new Panel(layout.panel.w, layout.panel.h, {
+        accent: this.options.danger ? Palette.heart : Palette.inkSoft
+      });
+      panel.view.name = "confirm-dialog-panel";
+      panel.view.pos(layout.panel.x, layout.panel.y);
+      this.view.addChild(panel.view);
+      this.panel = panel;
+      const title = makeText2(
+        this.options.title,
+        layout.titleSize,
+        this.options.danger ? Palette.heart : Palette.textDark,
+        {
+          font: Fonts.title,
+          bold: true,
+          align: "center",
+          width: layout.bodyW
+        }
+      );
+      title.name = "confirm-dialog-title";
+      title.pos(layout.pad, layout.titleY);
+      title.mouseEnabled = false;
+      panel.content.addChild(title);
+      const message = makeText2(this.options.message, this.space.kind === "viewport" ? MOBILE_FONT.body : 17, Palette.textDark, {
+        width: layout.bodyW,
+        height: layout.bodyH,
+        align: "center",
+        wordWrap: true,
+        leading: 24
+      });
+      message.name = "confirm-dialog-message";
+      message.pos(layout.pad, layout.bodyY);
+      message.mouseEnabled = false;
+      panel.content.addChild(message);
+      const cancel = new Button(this.options.cancelLabel ?? "\u53D6\u6D88", {
+        width: layout.cancel.w,
+        height: layout.cancel.h,
+        variant: "paper",
+        fontSize: 17,
+        onClick: () => this.options.onCancel()
+      });
+      cancel.view.name = "confirm-dialog-cancel";
+      cancel.view.pos(layout.cancel.x, layout.cancel.y);
+      panel.content.addChild(cancel.view);
+      this.buttons.push(cancel);
+      const confirm = new Button(this.options.confirmLabel, {
+        width: layout.confirm.w,
+        height: layout.confirm.h,
+        variant: this.options.danger ? "dark" : "paper",
+        fontSize: 17,
+        onClick: () => this.options.onConfirm()
+      });
+      confirm.view.name = "confirm-dialog-confirm";
+      confirm.view.pos(layout.confirm.x, layout.confirm.y);
+      panel.content.addChild(confirm.view);
+      this.buttons.push(confirm);
+    }
+    clear() {
+      for (const button of this.buttons) button.destroy();
+      this.buttons.length = 0;
+      this.panel?.destroy();
+      this.panel = null;
+      this.dim?.removeSelf();
+      this.dim?.destroy(true);
+      this.dim = null;
     }
   };
 
@@ -35212,11 +35622,11 @@
     drawInkRoundRect(g, 0, 0, w, h, 5, CONQUEST_COLORS.night, accent, 1, 47);
   }
   var CONQUEST_MAP_LABELS_MOBILE = {
-    townNameFont: MOBILE_FONT.mapLabel,
+    townNameFont: 16,
     townNameY: -52,
-    townDetailFont: MOBILE_FONT.mapLabelDetail,
+    townDetailFont: 13,
     townDetailY: 20,
-    partyNameFont: MOBILE_FONT.mapLabel,
+    partyNameFont: 16,
     partyNameY: 22,
     playerNameY: -76
   };
@@ -38799,6 +39209,57 @@
     };
   }
 
+  // src/ui/screens/conquest/map-labels.ts
+  var MOBILE_LABEL_TIERS = {
+    /** A 390x640 map's cover zoom is ~0.29, so its opening view earns names. */
+    regional: 0.28,
+    close: 0.65
+  };
+  function mapLabelMode(zoom) {
+    if (!Number.isFinite(zoom) || zoom < MOBILE_LABEL_TIERS.regional) return "overview";
+    if (zoom < MOBILE_LABEL_TIERS.close) return "regional";
+    return "close";
+  }
+  function townLabelEligible(mode, town) {
+    if (mode === "overview") return town.selected || town.isCapital || town.home;
+    return true;
+  }
+  function partyLabelEligible(mode, facts) {
+    if (facts.player || facts.selected) return true;
+    return mode !== "overview";
+  }
+  function markerArtScale(zoom) {
+    const value = 0.26 + Math.max(0, Math.min(1, (zoom - 0.2) / 0.35)) * 0.74;
+    return Math.max(0.26, Math.min(1, value));
+  }
+  function overlaps(a, b, gap = 2) {
+    return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
+  }
+  function rectOverlapsAny(rect2, others, gap = 2) {
+    return others.some((other) => overlaps(rect2, other, gap));
+  }
+  function chooseLabelPlacement(input) {
+    const margin = 8;
+    const { width, height, viewport } = input;
+    const x = Math.min(
+      Math.max(input.left, margin),
+      Math.max(margin, viewport.width - margin - width)
+    );
+    const maxY = Math.max(margin, viewport.height - margin - height);
+    const offsets = [0, 24, -24, 46, -46];
+    let fallback = null;
+    for (const base of [input.below, input.above]) {
+      for (const offset of offsets) {
+        const y = base + offset;
+        if (y < margin || y > maxY) continue;
+        const rect2 = { x, y, w: width, h: height };
+        if (!rectOverlapsAny(rect2, input.occupied)) return { x, y };
+        if (!fallback) fallback = { x, y };
+      }
+    }
+    return input.priority ? fallback : null;
+  }
+
   // src/ui/screens/conquest/conquest-tooltip.ts
   var CONQUEST_TOOLTIP = {
     hoverDelayMs: 180,
@@ -39428,6 +39889,18 @@
       minZoom
     );
   }
+  function worldCoverZoom(viewport = DEFAULT_VIEWPORT) {
+    return Math.max(
+      Math.max(1, viewport.width) / WORLD_SIZE.width,
+      Math.max(1, viewport.height) / WORLD_SIZE.height
+    );
+  }
+  function initialRegionalCamera(focus, viewport = DEFAULT_VIEWPORT, minZoom) {
+    const zoom = clampZoom(worldCoverZoom(viewport), minZoom);
+    const x = viewport.width / 2 - focus.x * zoom;
+    const y = viewport.height / 2 - focus.y * zoom;
+    return clampCamera({ x, y, zoom }, viewport, minZoom);
+  }
   function screenToWorld(camera, sx, sy) {
     return {
       x: (sx - camera.x) / camera.zoom,
@@ -39457,6 +39930,43 @@
     return clampCamera({ ...camera, x: camera.x + dx, y: camera.y + dy }, viewport, minZoom);
   }
 
+  // src/ui/screens/conquest/map-gesture.ts
+  function fingerCentre(points) {
+    if (points.length < 2) return null;
+    let x = 0;
+    let y = 0;
+    for (const point of points) {
+      x += point.x;
+      y += point.y;
+    }
+    return { x: x / points.length, y: y / points.length };
+  }
+  function fingerDistance(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  var PINCH_RECOGNIZE_RATIO = 0.03;
+  function pinchRecognised(startDistance, currentDistance) {
+    if (!(startDistance > 0) || !(currentDistance > 0)) return false;
+    return Math.abs(currentDistance / startDistance - 1) >= PINCH_RECOGNIZE_RATIO;
+  }
+  function pinchCamera(input) {
+    const { startCamera, startCentre, currentCentre, viewport, minZoom } = input;
+    const zoom = clampZoom(
+      startCamera.zoom * (Number.isFinite(input.distanceRatio) ? input.distanceRatio : 1),
+      minZoom
+    );
+    const anchor = screenToWorld(startCamera, startCentre.x, startCentre.y);
+    return clampCamera(
+      {
+        x: currentCentre.x - anchor.x * zoom,
+        y: currentCentre.y - anchor.y * zoom,
+        zoom
+      },
+      viewport,
+      minZoom
+    );
+  }
+
   // src/ui/screens/conquest/conquest-map.ts
   function routeSignature(points, camera) {
     let signature = `${camera.zoom}`;
@@ -39480,6 +39990,12 @@
   function labelInsideOverlay(x, y, overlay) {
     if (!overlay) return false;
     return x >= overlay.x && x <= overlay.x + overlay.w && y >= overlay.y && y <= overlay.y + overlay.h;
+  }
+  function glyphWidth(node) {
+    const measured = Number(node.textWidth);
+    const size = Number(node.fontSize) || 15;
+    const estimated = (node.text?.length ?? 0) * size;
+    return Math.max(12, Math.min(node.width, Math.max(Number.isFinite(measured) ? measured : 0, estimated)));
   }
   var MAP_POINTER = {
     /** Pan starts past this real-CSS-pixel travel (mouse / touch). */
@@ -39667,9 +40183,10 @@
     content.addChild(layer);
   }
   var TownMarker = class {
-    constructor(town, onSelect, showName = true, labelLayer, intel = () => null, hitBox = MAP_POINTER.hitCssPx) {
+    constructor(town, onSelect, showName = true, labelLayer, intel = () => null, hitBox = MAP_POINTER.hitCssPx, mobile = false) {
       this.town = town;
       this.intel = intel;
+      this.mobile = mobile;
       this.view = new Laya.Sprite();
       this.hit = new Laya.Sprite();
       this.selected = false;
@@ -39681,6 +40198,10 @@
       this.artOverlay = new Laya.Sprite();
       this.artHitBounds = null;
       this.hitBoxRect = { x: 0, y: 0, w: 0, h: 0 };
+      this.artScale = 1;
+      this.labelAllowed = true;
+      /** Map-local y of this marker's foot; label slots must use the same frame as `below`. */
+      this.anchorY = 0;
       this.onSelect = onSelect;
       this.showName = showName;
       this.labelLayer = labelLayer ?? new Laya.Sprite();
@@ -39706,7 +40227,8 @@
       this.view.addChild(this.hit);
       this.view.mouseEnabled = true;
       this.view.mouseThrough = true;
-      this.name = makeText2(town.name, CONQUEST_MAP_LABELS.townNameFont, Palette.textLight, {
+      const labels = this.mobile ? CONQUEST_MAP_LABELS_MOBILE : CONQUEST_MAP_LABELS;
+      this.name = makeText2(town.name, labels.townNameFont, Palette.textLight, {
         font: Fonts.title,
         bold: true,
         width: 180,
@@ -39720,7 +40242,7 @@
       this.name.visible = showName;
       this.name.on(Laya.Event.CLICK, this, this.onSelect);
       this.labelLayer.addChild(this.name);
-      this.detail = makeText2("", CONQUEST_MAP_LABELS.townDetailFont, Palette.paperLight, {
+      this.detail = makeText2("", labels.townDetailFont, Palette.paperLight, {
         width: 180,
         align: "center",
         stroke: 3,
@@ -39745,9 +40267,45 @@
      * baisong's painted pixels the player's own label used to win and select qinghe).
      */
     applyHitArea() {
-      const box = minHitBox(this.artHitBounds ?? this.visualBounds, this.hitBox);
+      const bounds = this.scaledBounds(this.artHitBounds ?? this.visualBounds);
+      const box = minHitBox(bounds, this.hitBox);
       this.hitBoxRect = { x: box.x, y: box.y, w: box.width, h: box.height };
       this.hit.hitArea = new Laya.Rectangle(box.x, box.y, box.width, box.height);
+    }
+    scaledBounds(bounds) {
+      return {
+        x: bounds.x * this.artScale,
+        y: bounds.y * this.artScale,
+        width: bounds.width * this.artScale,
+        height: bounds.height * this.artScale
+      };
+    }
+    /** Visible painted icon box after the phone marker-scale is applied. */
+    effectiveVisualBounds() {
+      return this.scaledBounds(this.visualBounds);
+    }
+    /**
+     * Shrink only the painted icon (never the text or the 44/54 CSS px target) at
+     * overview. Twelve 96 px castles cannot be separated at a 0.16 zoom; a 0.55x
+     * icon keeps each world position distinct while the label pass can still drop
+     * names that would collide.
+     */
+    setArtScale(scale) {
+      const next = Math.max(0.2, Math.min(1, Number.isFinite(scale) ? scale : 1));
+      if (Math.abs(next - this.artScale) < 1e-6) return;
+      this.artScale = next;
+      this.art.scale(next, next);
+      this.artOverlay.scale(next, next);
+      this.applyHitArea();
+    }
+    setLabelAllowed(value) {
+      this.labelAllowed = value;
+      this.name.visible = value && this.showName && this.view.visible;
+      if (!this.name.visible) this.detail.visible = false;
+    }
+    setLabelVisible(value) {
+      this.name.visible = value && this.labelAllowed && this.showName && this.view.visible;
+      if (!this.name.visible) this.detail.visible = false;
     }
     setHitBox(size) {
       if (size === this.hitBox) return;
@@ -39785,15 +40343,31 @@
     }
     /** Keep 18px screen-space labels inside the clipped viewport and out of a context card. */
     layout(sx, sy, overlay = null, viewport = DEFAULT_VIEWPORT) {
+      this.anchorY = sy;
       this.view.visible = sx >= -12 && sx <= viewport.width + 12 && sy >= -12 && sy <= viewport.height + 12;
       const covered = labelInsideOverlay(sx, sy, overlay);
       this.view.visible = this.view.visible && !covered;
-      this.name.visible = this.showName && this.view.visible;
+      this.name.visible = this.showName && this.labelAllowed && this.view.visible;
       if (!this.view.visible) {
         this.detail.visible = false;
         return;
       }
       const margin = 8;
+      if (this.mobile) {
+        const glyphs = glyphWidth(this.name);
+        const nameLeft2 = Math.min(
+          Math.max(sx - glyphs / 2, margin),
+          Math.max(margin, viewport.width - margin - glyphs)
+        );
+        const nameTop2 = Math.min(
+          Math.max(sy + 8, margin),
+          Math.max(margin, viewport.height - margin - 22)
+        );
+        this.name.pos(nameLeft2 - (this.name.width - glyphs) / 2, nameTop2);
+        this.detail.visible = false;
+        this.name.visible = this.name.visible && !labelHitsOverlay(this.labelBounds(), overlay);
+        return;
+      }
       const nameH = 26;
       const rightLimit = overlay ? Math.max(margin + 180, overlay.x - margin) : viewport.width - margin;
       const nameLeft = Math.min(Math.max(sx - 90, margin), Math.max(margin, rightLimit - 180));
@@ -39816,17 +40390,37 @@
     }
     setCompact(compact) {
       this.compact = compact;
-      this.detail.visible = !compact && this.detail.text.length > 0 && this.view.visible;
+      this.detail.visible = !this.mobile && !compact && this.detail.text.length > 0 && this.view.visible;
     }
     labelBounds() {
+      if (!this.mobile) return { x: this.name.x, y: this.name.y, w: 180, h: 26 };
+      const glyphs = glyphWidth(this.name);
       return {
-        x: this.name.x,
+        x: this.name.x + (this.name.width - glyphs) / 2,
         y: this.name.y,
-        w: 180,
-        h: 26
+        w: glyphs,
+        h: 22
+      };
+    }
+    /** Two close slots the collision pass may try: under the foot, or above the flag. */
+    labelSlots() {
+      const glyphs = glyphWidth(this.name);
+      return {
+        below: this.name.y,
+        // Both slots are map-local: `above` adds the marker's foot y to the
+        // foot-anchored art box. Returning only the local art y put every above
+        // candidate near map y=8, which is exactly the "label detached at the top
+        // edge" bug the acceptance audit caught.
+        above: this.anchorY + this.effectiveVisualBounds().y - 6 - 22,
+        left: this.name.x + (this.name.width - glyphs) / 2,
+        width: glyphs,
+        height: 22
       };
     }
     hasVisibleName() {
+      return this.name.visible;
+    }
+    hasVisibleLabel() {
       return this.name.visible;
     }
     /**
@@ -39838,7 +40432,8 @@
       const texts = [];
       if (this.view.visible && this.name.visible) texts.push(this.textRect(this.name));
       if (this.view.visible && this.detail.visible) texts.push(this.textRect(this.detail));
-      const art = this.view.visible ? [{ x: this.visualBounds.x, y: this.visualBounds.y, w: this.visualBounds.width, h: this.visualBounds.height }] : [];
+      const visible = this.effectiveVisualBounds();
+      const art = this.view.visible ? [{ x: visible.x, y: visible.y, w: visible.width, h: visible.height }] : [];
       return {
         textHost: this.labelLayer,
         texts,
@@ -39854,7 +40449,7 @@
      * press from the badge (or a neighbour) underneath it.
      */
     textRect(node) {
-      const glyphs = Math.max(12, Math.min(node.width, node.textWidth || node.width));
+      const glyphs = glyphWidth(node);
       const centered = node.align === "center";
       return {
         x: node.x + (centered ? (node.width - glyphs) / 2 : 0),
@@ -39866,6 +40461,12 @@
     placeLabelTop(top) {
       this.name.y = top;
       this.detail.y = top + (CONQUEST_MAP_LABELS.townDetailY - CONQUEST_MAP_LABELS.townNameY);
+    }
+    /** Collision pass moves a phone label's glyph box directly; desktop unchanged. */
+    placeLabelAt(x, y) {
+      const glyphs = glyphWidth(this.name);
+      this.name.x = x - (this.name.width - glyphs) / 2;
+      this.name.y = y;
     }
     paint() {
       this.artOverlay.graphics.clear();
@@ -39912,13 +40513,14 @@
     }
   };
   var PartyMarker = class {
-    constructor(party, player, onSelect, labelLayer, intel = () => null, ownLoad = () => null, ownPace = () => null, hitBox = MAP_POINTER.hitCssPx) {
+    constructor(party, player, onSelect, labelLayer, intel = () => null, ownLoad = () => null, ownPace = () => null, hitBox = MAP_POINTER.hitCssPx, mobile = false) {
       this.party = party;
       this.player = player;
       this.onSelect = onSelect;
       this.intel = intel;
       this.ownLoad = ownLoad;
       this.ownPace = ownPace;
+      this.mobile = mobile;
       this.view = new Laya.Sprite();
       this.hit = new Laya.Sprite();
       this.selected = false;
@@ -39932,6 +40534,9 @@
       this.artOverlay = new Laya.Sprite();
       this.artHitBounds = null;
       this.hitBoxRect = { x: 0, y: 0, w: 0, h: 0 };
+      this.artScale = 1;
+      this.labelAllowed = true;
+      this.anchorY = 0;
       this.labelLayer = labelLayer ?? new Laya.Sprite();
       this.view.size(120, 40);
       this.hitBox = hitBox;
@@ -39956,9 +40561,10 @@
       this.view.addChild(this.art);
       this.view.addChild(this.artOverlay);
       this.view.addChild(this.hit);
+      const labels = this.mobile ? CONQUEST_MAP_LABELS_MOBILE : CONQUEST_MAP_LABELS;
       this.label = makeText2(
         player ? "\u4F60\u7684\u961F\u4F0D" : party.name,
-        CONQUEST_MAP_LABELS.partyNameFont,
+        labels.partyNameFont,
         player ? Palette.paperLight : Palette.textLight,
         {
           font: Fonts.title,
@@ -39996,9 +40602,38 @@
      * phantom pressable pixels below their feet.
      */
     applyHitArea() {
-      const box = minHitBox(this.artHitBounds ?? this.visualBounds, this.hitBox);
+      const bounds = this.scaledBounds(this.artHitBounds ?? this.visualBounds);
+      const box = minHitBox(bounds, this.hitBox);
       this.hitBoxRect = { x: box.x, y: box.y, w: box.width, h: box.height };
       this.hit.hitArea = new Laya.Rectangle(box.x, box.y, box.width, box.height);
+    }
+    scaledBounds(bounds) {
+      return {
+        x: bounds.x * this.artScale,
+        y: bounds.y * this.artScale,
+        width: bounds.width * this.artScale,
+        height: bounds.height * this.artScale
+      };
+    }
+    effectiveVisualBounds() {
+      return this.scaledBounds(this.visualBounds);
+    }
+    setArtScale(scale) {
+      const next = Math.max(0.2, Math.min(1, Number.isFinite(scale) ? scale : 1));
+      if (Math.abs(next - this.artScale) < 1e-6) return;
+      this.artScale = next;
+      this.art.scale(next, next);
+      this.artOverlay.scale(next, next);
+      this.applyHitArea();
+    }
+    setLabelAllowed(value) {
+      this.labelAllowed = value;
+      this.label.visible = value && this.view.visible;
+      if (!this.label.visible) this.speedLabel.visible = false;
+    }
+    setLabelVisible(value) {
+      this.label.visible = value && this.labelAllowed && this.view.visible;
+      if (!this.label.visible) this.speedLabel.visible = false;
     }
     setHitBox(size) {
       if (size === this.hitBox) return;
@@ -40051,12 +40686,28 @@
     }
     /** Clamp the 15px party label to the map viewport and outside a context card. */
     layout(sx, sy, overlay = null, viewport = DEFAULT_VIEWPORT) {
+      this.anchorY = sy;
       this.view.visible = sx >= -12 && sx <= viewport.width + 12 && sy >= -12 && sy <= viewport.height + 12;
       this.view.visible = this.view.visible && !labelInsideOverlay(sx, sy, overlay);
-      this.label.visible = this.view.visible;
-      this.speedLabel.visible = this.view.visible && this.showSpeed && !this.compact;
+      this.label.visible = this.labelAllowed && this.view.visible;
+      this.speedLabel.visible = !this.mobile && this.view.visible && this.showSpeed && !this.compact;
       if (!this.view.visible) return;
       const margin = 8;
+      if (this.mobile) {
+        const glyphs = glyphWidth(this.label);
+        const left2 = Math.min(
+          Math.max(sx - glyphs / 2, margin),
+          Math.max(margin, viewport.width - margin - glyphs)
+        );
+        const base = this.player ? sy + this.effectiveVisualBounds().y - 6 - 22 : sy + 6;
+        const top2 = Math.min(
+          Math.max(base, margin),
+          Math.max(margin, viewport.height - margin - 22)
+        );
+        this.label.pos(left2 - (this.label.width - glyphs) / 2, top2);
+        this.label.visible = this.label.visible && !labelHitsOverlay(this.labelBounds(), overlay);
+        return;
+      }
       const rightLimit = overlay ? Math.max(margin + 140, overlay.x - margin) : viewport.width - margin;
       const left = Math.min(Math.max(sx - 70, margin), Math.max(margin, rightLimit - 140));
       const baseY = this.player ? CONQUEST_MAP_LABELS.playerNameY : CONQUEST_MAP_LABELS.partyNameY;
@@ -40076,20 +40727,40 @@
     setCompact(compact) {
       this.compact = compact;
       this.applyText();
-      this.label.visible = this.view.visible;
-      this.speedLabel.visible = this.view.visible && this.showSpeed && !compact;
+      this.label.visible = this.labelAllowed && this.view.visible;
+      this.speedLabel.visible = !this.mobile && this.view.visible && this.showSpeed && !compact;
     }
     /** Camera threshold; never changes the precision of the value itself. */
     setSpeedVisible(show) {
       this.showSpeed = show;
-      this.speedLabel.visible = show && !this.compact && this.view.visible && this.label.visible;
+      this.speedLabel.visible = !this.mobile && show && !this.compact && this.view.visible && this.label.visible;
     }
     labelBounds() {
+      if (!this.mobile) {
+        return {
+          x: this.label.x,
+          y: this.label.y,
+          w: 140,
+          h: this.labelHeight()
+        };
+      }
+      const glyphs = glyphWidth(this.label);
       return {
-        x: this.label.x,
+        x: this.label.x + (this.label.width - glyphs) / 2,
         y: this.label.y,
-        w: 140,
-        h: this.labelHeight()
+        w: glyphs,
+        h: 22
+      };
+    }
+    /** Two close slots the collision pass may try: under the foot, or above the flag. */
+    labelSlots() {
+      const glyphs = glyphWidth(this.label);
+      return {
+        below: this.label.y,
+        above: this.effectiveVisualBounds().y - 6 - 22,
+        left: this.label.x + (this.label.width - glyphs) / 2,
+        width: glyphs,
+        height: 22
       };
     }
     hasVisibleLabel() {
@@ -40103,7 +40774,8 @@
       const texts = [];
       if (this.view.visible && this.label.visible) texts.push(this.textRect(this.label));
       if (this.view.visible && this.speedLabel.visible) texts.push(this.textRect(this.speedLabel));
-      const art = this.view.visible ? [{ x: this.visualBounds.x, y: this.visualBounds.y, w: this.visualBounds.width, h: this.visualBounds.height }] : [];
+      const visible = this.effectiveVisualBounds();
+      const art = this.view.visible ? [{ x: visible.x, y: visible.y, w: visible.width, h: visible.height }] : [];
       return {
         textHost: this.labelLayer,
         texts,
@@ -40119,7 +40791,7 @@
      * press from the badge (or a neighbour) underneath it.
      */
     textRect(node) {
-      const glyphs = Math.max(12, Math.min(node.width, node.textWidth || node.width));
+      const glyphs = glyphWidth(node);
       const centered = node.align === "center";
       return {
         x: node.x + (centered ? (node.width - glyphs) / 2 : 0),
@@ -40131,6 +40803,11 @@
     placeLabelTop(top) {
       this.label.y = top;
       this.speedLabel.y = top + 20;
+    }
+    placeLabelAt(x, y) {
+      const glyphs = glyphWidth(this.label);
+      this.label.x = x - (this.label.width - glyphs) / 2;
+      this.label.y = y;
     }
     /** Hover/long-press card: only intel-allowed fields, own party always exact. */
     tooltip() {
@@ -40263,6 +40940,23 @@
       this.hoverBindings = [];
       this.gestureSelections = /* @__PURE__ */ new Set();
       this.domListeners = [];
+      /** Phone-only +/- controls; desktop keeps the shipped wheel path. */
+      this.zoomControls = new Laya.Sprite();
+      this.zoomInButton = null;
+      this.zoomOutButton = null;
+      /**
+       * Native fingers currently on the map surface, keyed by touch identifier.
+       * Browser client coordinates are CSS px; the camera receives map-local points.
+       */
+      this.fingers = /* @__PURE__ */ new Map();
+      this.pinchStartCamera = null;
+      this.pinchStartCentre = null;
+      this.pinchStartDistance = 0;
+      this.pinchActive = false;
+      /** True from the second finger down until every finger is lifted. */
+      this.multiTouchGesture = false;
+      /** After a pinch, a remaining/next release must never select a marker. */
+      this.suppressTapAfterPinch = false;
       this.callbacks = callbacks;
       this.view.name = "conquest-map";
       this.view.size(MAP_VIEW.width, MAP_VIEW.height);
@@ -40305,18 +40999,111 @@
         // left of the card anyway.
         avoid: () => this.overlayBounds ? [this.overlayBounds] : []
       });
+      this.buildZoomControls();
       this.refreshHitBox();
       this.bindReleaseSafetyNet();
       this.applyCamera();
     }
     /**
+     * Phone-only zoom HUD. The shipped top strip already owns 全图/定位; these two
+     * 44 px controls add the missing discoverable zoom step without duplicating
+     * either. Desktop hides the layer and keeps wheel zoom exactly as before.
+     */
+    buildZoomControls() {
+      this.zoomControls.name = "conquest-map-zoom-controls";
+      this.zoomControls.mouseEnabled = true;
+      this.zoomControls.mouseThrough = true;
+      this.zoomControls.visible = false;
+      const make = (label2, name, onClick) => {
+        const button = new Button(label2, {
+          width: 44,
+          height: 44,
+          variant: "dark",
+          fontSize: 25,
+          onClick
+        });
+        button.view.name = name;
+        return button;
+      };
+      this.zoomInButton = make("+", "conquest-map-zoom-in", () => this.zoomStep(1));
+      this.zoomOutButton = make("-", "conquest-map-zoom-out", () => this.zoomStep(-1));
+      this.zoomControls.size(94, 44);
+      this.zoomInButton.view.pos(0, 0);
+      this.zoomOutButton.view.pos(50, 0);
+      this.zoomControls.addChild(this.zoomInButton.view);
+      this.zoomControls.addChild(this.zoomOutButton.view);
+      this.positionZoomControls();
+    }
+    /** Screen-owned layer; the map still owns the two real buttons and camera step. */
+    get zoomHudView() {
+      return this.zoomControls;
+    }
+    /**
+     * Phone HUD placement, in SCREEN coordinates (the screen parents the layer to
+     * `mapUi`). Preferred: two 44px buttons side by side at the map's top-right,
+     * fully above the target card. When a bottom sheet starts above that band (short
+     * landscape), move the same pair into the empty left of the top strip, where
+     * the clock is hidden by the merged landscape status.
+     *
+     * The old vertical stack's lower button used map-local (w-52, 58): on a
+     * 390x720 selected screen that is stage y 156..200 while the card starts at
+     * 182, leaving only 18px of its 44px target exposed.
+     */
+    positionZoomControls() {
+      if (!this.zoomInButton) return;
+      const inset = 8;
+      const overlayTop = this.overlayBounds ? this.viewport.y + this.overlayBounds.y : Number.POSITIVE_INFINITY;
+      const preferred = {
+        x: this.viewport.x + this.viewport.width - inset - 44 * 2 - 6,
+        y: this.viewport.y + inset
+      };
+      const clearsCard = preferred.y + 44 + inset <= overlayTop;
+      if (clearsCard) {
+        this.zoomControls.pos(preferred.x, preferred.y);
+        return;
+      }
+      const narrowTopStrip = this.viewport.width < 620;
+      const stripX = this.viewport.x + (narrowTopStrip ? 322 : 108);
+      if (this.viewport.y >= 52 && stripX + 94 <= this.viewport.width - inset) {
+        this.zoomControls.pos(stripX, 8);
+        return;
+      }
+      this.zoomControls.pos(preferred.x, preferred.y);
+    }
+    zoomStep(direction) {
+      const factor = direction > 0 ? 1.25 : 0.8;
+      const next = this.camera.zoom * factor;
+      this.camera = zoomAt(
+        this.camera,
+        this.viewport.width / 2,
+        this.viewport.height / 2,
+        next,
+        this.viewport,
+        this.fitZoomFloor
+      );
+      this.applyCamera();
+      this.callbacks.onCameraChange?.(this.currentCamera);
+    }
+    /**
      * The map only owns a gesture that STARTED on its own surface: a press on the
      * dock, the top strip, the target card or a modal overlay must never be read
      * as a blank map click (it used to dismiss the selected target card).
+     *
+     * `touchend` is special: two fingers release one at a time, and the DOM safety
+     * net runs after Laya's canvas listener. Ending the whole map gesture on the
+     * first touchend would kill the remaining finger's pan and make the next tap
+     * random. Only an event with no remaining touches is terminal.
      */
     bindReleaseSafetyNet() {
       if (typeof document === "undefined" || typeof document.addEventListener !== "function") return;
-      const endOnRelease = () => this.endGesture();
+      const endOnRelease = (event) => {
+        const type = event.type;
+        if (type === "touchend" || type === "touchcancel") {
+          const remaining = event.touches;
+          if (type === "touchend" && Array.isArray(remaining) && remaining.length > 0) return;
+        }
+        this.endGesture();
+      };
       for (const type of ["mouseup", "touchend", "touchcancel", "pointercancel"]) {
         document.addEventListener(type, endOnRelease);
         this.domListeners.push({ type, handler: endOnRelease, target: "document" });
@@ -40370,6 +41157,7 @@
       this.fitZoomFloor = this.mobileUi ? zoomFloorFor(this.fitPoints, this.viewport) : MIN_ZOOM;
       this.camera = clampCamera(this.camera, this.viewport, this.fitZoomFloor);
       this.overlayGeneration += 1;
+      this.positionZoomControls();
       this.applyCamera();
       this.updateMarkerPositions();
     }
@@ -40381,8 +41169,10 @@
     setMobileUi(mobile) {
       if (this.mobileUi === mobile) return;
       this.mobileUi = mobile;
+      this.zoomControls.visible = mobile;
       this.fitZoomFloor = mobile ? zoomFloorFor(this.fitPoints, this.viewport) : MIN_ZOOM;
       this.camera = clampCamera(this.camera, this.viewport, this.fitZoomFloor);
+      this.positionZoomControls();
       this.applyCamera();
     }
     get currentViewport() {
@@ -40395,9 +41185,10 @@
     hideTooltip() {
       this.tooltips.hide();
     }
-    /** True while this gesture must not select anything (long-press release). */
+    /** True while this gesture must not select anything (long-press or pinch release). */
     tapArmed() {
       if (this.suppressSelect) return true;
+      if (this.suppressTapAfterPinch) return true;
       if (!this.gestureActive) return false;
       return this.tooltips.isArmed || this.callbacks.isTapArmed?.() === true;
     }
@@ -40411,6 +41202,7 @@
     setOverlayBounds(bounds) {
       this.overlayBounds = bounds;
       this.overlayGeneration += 1;
+      this.positionZoomControls();
       this.updateMarkerPositions();
     }
     setCamera(camera) {
@@ -40436,6 +41228,26 @@
       const fitted = fitCamera(points, 56, this.viewport, this.fitZoomFloor);
       this.setCamera(fitted);
     }
+    /**
+     * Phone opening view: terrain-filling regional camera centred on the player.
+     * The deliberate all-settlements stamp stays behind 全图 (`overview`) but is
+     * no longer what a player first sees (it made 12 fixed-size icons overlap on a
+     * 390-wide portrait surface and left most of the map as blank parchment).
+     */
+    initialView(points, focus) {
+      const bounds = boundsOfPoints(points, FIT_CONTENT_MARGIN);
+      this.fitPoints = bounds ? [
+        { x: bounds.minX, y: bounds.minY },
+        { x: bounds.maxX, y: bounds.maxY }
+      ] : [];
+      this.fitZoomFloor = this.mobileUi ? zoomFloorFor(this.fitPoints, this.viewport) : MIN_ZOOM;
+      if (!this.mobileUi) {
+        this.overview(points);
+        return;
+      }
+      const camera = initialRegionalCamera(focus, this.viewport, this.fitZoomFloor);
+      this.setCamera(camera);
+    }
     /** Selection changes must not destroy the marker that is dispatching a click. */
     setSelection(townId, partyId) {
       if (!this.snapshot) return;
@@ -40453,6 +41265,8 @@
       for (const marker of this.partyMarkers.values()) {
         marker.setSelected(marker.party.id === partyId);
       }
+      this.overlayGeneration += 1;
+      this.updateMarkerPositions();
     }
     /** Rebuild only when the static settlement network changed. */
     setSnapshot(snapshot) {
@@ -40541,7 +41355,7 @@
       for (const town of snapshot.towns) {
         const marker = new TownMarker(town, (event) => {
           this.selectFromPointer(event, town.id, "town");
-        }, true, this.labelLayer, () => settlementIntel2(town.id), hitBox);
+        }, true, this.labelLayer, () => settlementIntel2(town.id), hitBox, this.mobileUi);
         marker.setSelected(town.id === snapshot.selectedTownId);
         this.bindMarkerInput(marker.hit, marker.view, () => marker.tooltip(), town.id, "town");
         this.townMarkers.set(town.id, marker);
@@ -40551,7 +41365,7 @@
         if (party.factionId === "player") continue;
         const marker = new PartyMarker(party, false, (event) => {
           this.selectFromPointer(event, party.id, "party");
-        }, this.labelLayer, () => partyIntelOf(party.id), () => null, () => null, hitBox);
+        }, this.labelLayer, () => partyIntelOf(party.id), () => null, () => null, hitBox, this.mobileUi);
         marker.paint();
         this.bindMarkerInput(marker.hit, marker.view, () => marker.tooltip(), party.id, "party");
         this.partyMarkers.set(party.id, marker);
@@ -40567,7 +41381,7 @@
       };
       this.playerMarker = new PartyMarker(player, true, (event) => {
         this.selectFromPointer(event, "player-party", "player");
-      }, this.labelLayer, () => partyIntelOf("player"), snapshot.intel?.ownLoad ?? (() => null), snapshot.intel?.ownPace ?? (() => null), hitBox);
+      }, this.labelLayer, () => partyIntelOf("player"), snapshot.intel?.ownLoad ?? (() => null), snapshot.intel?.ownPace ?? (() => null), hitBox, this.mobileUi);
       this.playerMarker.paint();
       this.bindMarkerInput(
         this.playerMarker.hit,
@@ -40650,10 +41464,24 @@
         return;
       }
       const cameraChanged = this.placedCameraX !== this.camera.x || this.placedCameraY !== this.camera.y || this.placedCameraZoom !== this.camera.zoom || this.placedOverlayGeneration !== this.overlayGeneration;
+      const mode = mapLabelMode(this.camera.zoom);
+      const artScale = this.mobileUi ? markerArtScale(this.camera.zoom) : 1;
+      const selectedTownId = this.snapshot.selectedTownId ?? null;
+      const selectedPartyId = this.snapshot.selectedPartyId ?? null;
+      const home = this.snapshot.player.locationId ?? null;
       for (const town of this.snapshot.towns) {
         const marker = this.townMarkers.get(town.id);
         if (!marker) continue;
         marker.setCompact(compact);
+        marker.setArtScale(artScale);
+        marker.setLabelAllowed(
+          !this.mobileUi || townLabelEligible(mode, {
+            id: town.id,
+            isCapital: town.isCapital,
+            selected: town.id === selectedTownId,
+            home: town.id === home
+          })
+        );
         if (!cameraChanged) continue;
         const screen = worldToScreen(this.camera, town.x, town.y);
         marker.view.pos(screen.x, screen.y);
@@ -40666,6 +41494,13 @@
         if (!marker) continue;
         const screen = worldToScreen(this.camera, party.x, party.y);
         placed.set(party.id, positionKey(screen.x, screen.y));
+        marker.setArtScale(artScale);
+        marker.setLabelAllowed(
+          !this.mobileUi || partyLabelEligible(mode, {
+            player: false,
+            selected: party.id === selectedPartyId
+          })
+        );
         marker.view.pos(screen.x, screen.y);
         marker.layout(screen.x, screen.y, this.overlayBounds, this.viewport);
         marker.setCompact(compact);
@@ -40673,14 +41508,24 @@
       }
       if (this.playerMarker) {
         this.playerMarker.view.pos(player.x, player.y);
+        this.playerMarker.setArtScale(artScale);
+        this.playerMarker.setLabelAllowed(true);
         this.playerMarker.layout(player.x, player.y, this.overlayBounds, this.viewport);
         this.playerMarker.setCompact(false);
         this.playerMarker.setSpeedVisible(showSpeed);
       }
-      this.resolveLabelCollisions(
-        cameraChanged || !this.labelsPlaced,
-        this.placedPlayerX !== player.x || this.placedPlayerY !== player.y
-      );
+      if (this.mobileUi) {
+        this.resolveMobileLabels(cameraChanged || !this.labelsPlaced, {
+          selectedTownId,
+          selectedPartyId,
+          home
+        });
+      } else {
+        this.resolveLabelCollisions(
+          cameraChanged || !this.labelsPlaced,
+          this.placedPlayerX !== player.x || this.placedPlayerY !== player.y
+        );
+      }
       this.placedCameraX = this.camera.x;
       this.placedCameraY = this.camera.y;
       this.placedCameraZoom = this.camera.zoom;
@@ -40715,13 +41560,13 @@
       const playerMovedIntoLabel = this.placeOwnLabel(player, playerMoved, clampTop);
       if (!relayoutStatic && !playerMovedIntoLabel) return;
       const occupied = [];
-      const overlaps = (a, b) => a.x < b.x + b.w + 2 && a.x + a.w + 2 > b.x && a.y < b.y + b.h + 2 && a.y + a.h + 2 > b.y;
+      const overlaps2 = (a, b) => a.x < b.x + b.w + 2 && a.x + a.w + 2 > b.x && a.y < b.y + b.h + 2 && a.y + a.h + 2 > b.y;
       const place = (base, placeTop) => {
         const maxTop = this.viewport.height - 8 - base.h;
         for (const offset of [0, 28, -28, 56, -56, 84, -84, 112, -112, 140, -140]) {
           const top = Math.min(Math.max(base.y + offset, 8), maxTop);
           const candidate = { ...base, y: top };
-          if (!occupied.some((entry) => overlaps(candidate, entry))) {
+          if (!occupied.some((entry) => overlaps2(candidate, entry))) {
             occupied.push(candidate);
             placeTop(top);
             return;
@@ -40742,6 +41587,84 @@
       }
     }
     /**
+     * Phone collision pass. It never pushes a label far from its marker: each one
+     * gets its under-foot slot or above-flag slot (+/- 46 px at most), avoids all
+     * painted icons and already-placed labels, and is hidden if neither slot fits.
+     * Player and selected labels are placed first and may fall back to their
+     * closest in-viewport slot, so the important target can never disappear.
+     */
+    resolveMobileLabels(relayout, priority) {
+      if (!relayout) return;
+      const occupied = [];
+      for (const marker of this.townMarkers.values()) {
+        if (!marker.view.visible) continue;
+        for (const rect2 of marker.geometry().art) {
+          const surface = this.surfaceRect(marker.view, rect2);
+          occupied.push({ x: surface.x, y: surface.y, w: surface.w, h: surface.h });
+        }
+      }
+      for (const marker of this.partyMarkers.values()) {
+        if (!marker.view.visible) continue;
+        for (const rect2 of marker.geometry().art) {
+          const surface = this.surfaceRect(marker.view, rect2);
+          occupied.push({ x: surface.x, y: surface.y, w: surface.w, h: surface.h });
+        }
+      }
+      if (this.playerMarker?.view.visible) {
+        for (const rect2 of this.playerMarker.geometry().art) {
+          const surface = this.surfaceRect(this.playerMarker.view, rect2);
+          occupied.push({ x: surface.x, y: surface.y, w: surface.w, h: surface.h });
+        }
+      }
+      if (this.overlayBounds) {
+        occupied.push({
+          x: this.overlayBounds.x,
+          y: this.overlayBounds.y,
+          w: this.overlayBounds.w,
+          h: this.overlayBounds.h
+        });
+      }
+      const place = (marker, important) => {
+        if (!marker.hasVisibleLabel()) return;
+        const slots = marker.labelSlots();
+        const found = chooseLabelPlacement({
+          left: slots.left,
+          width: slots.width,
+          height: slots.height,
+          below: slots.below,
+          above: slots.above,
+          viewport: this.viewport,
+          occupied,
+          priority: important
+        });
+        if (!found) {
+          marker.setLabelVisible(false);
+          return;
+        }
+        marker.placeLabelAt(found.x, found.y);
+        occupied.push({ x: found.x, y: found.y, w: slots.width, h: slots.height });
+      };
+      if (this.playerMarker) place(this.playerMarker, true);
+      const selectedTown = priority.selectedTownId ? this.townMarkers.get(priority.selectedTownId) : null;
+      const selectedParty = priority.selectedPartyId ? this.partyMarkers.get(priority.selectedPartyId) : null;
+      if (selectedTown) place(selectedTown, true);
+      if (selectedParty) place(selectedParty, true);
+      for (const [id, marker] of this.townMarkers) {
+        const town = marker.town;
+        if (id === priority.selectedTownId) continue;
+        if (town.isCapital || id === priority.home) place(marker, false);
+      }
+      for (const [id, marker] of this.townMarkers) {
+        const town = marker.town;
+        if (id === priority.selectedTownId || town.isCapital || id === priority.home) continue;
+        place(marker, false);
+      }
+      for (const [id, marker] of this.partyMarkers) {
+        if (id === priority.selectedPartyId) continue;
+        place(marker, false);
+      }
+    }
+    /**
      * The player's own label, placed exactly as the shipped pass placed it first
      * (clamped into the viewport). Returns true when the label really moved into a
      * region the static labels may own, which is the only case that needs the
@@ -40758,14 +41681,14 @@
     }
     /** A cheap, allocation-free probe: does the own label now touch another label? */
     playerLabelTouchesOther(rect2) {
-      const overlaps = (a, b) => a.x < b.x + b.w + 2 && a.x + a.w + 2 > b.x && a.y < b.y + b.h + 2 && a.y + a.h + 2 > b.y;
+      const overlaps2 = (a, b) => a.x < b.x + b.w + 2 && a.x + a.w + 2 > b.x && a.y < b.y + b.h + 2 && a.y + a.h + 2 > b.y;
       for (const marker of this.townMarkers.values()) {
         if (!marker.view.visible || !marker.hasVisibleName()) continue;
-        if (overlaps(rect2, marker.labelBounds())) return true;
+        if (overlaps2(rect2, marker.labelBounds())) return true;
       }
       for (const marker of this.partyMarkers.values()) {
         if (!marker.view.visible || !marker.hasVisibleLabel()) continue;
-        if (overlaps(rect2, marker.labelBounds())) return true;
+        if (overlaps2(rect2, marker.labelBounds())) return true;
       }
       return false;
     }
@@ -40862,23 +41785,74 @@
     dragThresholdCss() {
       return this.pointerTouch ? MAP_POINTER.touchDragCssPx : MAP_POINTER.mouseDragCssPx;
     }
+    touchIdOf(event) {
+      const id = Number(event.touchId);
+      return Number.isFinite(id) ? id : 0;
+    }
+    /** Both fingers' current map-local points. */
+    fingerPoints() {
+      return [...this.fingers.values()].map((point) => ({ x: point.x, y: point.y }));
+    }
+    beginPinch() {
+      const points = this.fingerPoints();
+      const centre = fingerCentre(points);
+      if (!centre || points.length < 2) return;
+      this.pinchStartCamera = { ...this.camera };
+      this.pinchStartCentre = centre;
+      this.pinchStartDistance = fingerDistance(points[0], points[1]);
+      this.pinchActive = false;
+    }
+    startMultiTouch(local) {
+      this.multiTouchGesture = true;
+      this.suppressTapAfterPinch = true;
+      this.dragged = true;
+      this.panning = true;
+      this.markerClicked = true;
+      this.tooltips.consumeTap();
+      this.tooltips.hide();
+      this.gestureSelections.clear();
+      this.beginPinch();
+      this.lastX = local.x;
+      this.lastY = local.y;
+    }
     onDown(event) {
       const local = this.pointerLocal(event);
-      if (this.clickTimer !== null) {
-        clearTimeout(this.clickTimer);
-        this.clickTimer = null;
+      const touch = pointerIsTouch(event);
+      if (!this.panning && this.fingers.size === 0) {
+        if (this.clickTimer !== null) {
+          clearTimeout(this.clickTimer);
+          this.clickTimer = null;
+        }
+        this.gestureActive = false;
+        this.suppressTapAfterPinch = false;
+        this.multiTouchGesture = false;
       }
       this.refreshHitBox();
       this.applyHitBoxToMarkers();
+      if (touch) {
+        this.fingers.set(this.touchIdOf(event), { x: local.x, y: local.y });
+        this.pointerTouch = true;
+        if (this.fingers.size >= 2) {
+          this.startMultiTouch(local);
+          return;
+        }
+      } else {
+        this.fingers.clear();
+      }
       this.downX = event.stageX;
       this.downY = event.stageY;
       this.downLocal = { x: local.x, y: local.y };
       this.lastX = local.x;
       this.lastY = local.y;
       this.downCss = nativePointer(event);
-      this.pointerTouch = pointerIsTouch(event);
+      this.pointerTouch = touch;
       this.gestureActive = true;
       this.suppressSelect = false;
+      this.multiTouchGesture = false;
+      this.pinchActive = false;
+      this.pinchStartCamera = null;
+      this.pinchStartCentre = null;
+      this.suppressTapAfterPinch = false;
       this.tooltips.consumeTap();
       this.gestureSelections.clear();
       this.panning = true;
@@ -40889,11 +41863,60 @@
     }
     onMove(event) {
       if (!this.panning) return;
+      const local = this.pointerLocal(event);
+      if (this.pointerTouch) {
+        const id = this.touchIdOf(event);
+        if (this.fingers.has(id)) this.fingers.set(id, { x: local.x, y: local.y });
+      }
+      if (this.multiTouchGesture && this.fingers.size >= 2) {
+        const points = this.fingerPoints();
+        const centre = fingerCentre(points);
+        if (!centre || points.length < 2) return;
+        if (!this.pinchStartCamera || !this.pinchStartCentre) {
+          this.beginPinch();
+          return;
+        }
+        const distance2 = fingerDistance(points[0], points[1]);
+        const ratio = this.pinchStartDistance > 0 ? distance2 / this.pinchStartDistance : 1;
+        const centreTravel = Math.hypot(
+          centre.x - this.pinchStartCentre.x,
+          centre.y - this.pinchStartCentre.y
+        );
+        if (!this.pinchActive && !pinchRecognised(this.pinchStartDistance, distance2) && centreTravel <= 3) {
+          return;
+        }
+        this.pinchActive = true;
+        this.dragged = true;
+        this.camera = pinchCamera({
+          startCamera: this.pinchStartCamera,
+          startCentre: this.pinchStartCentre,
+          currentCentre: centre,
+          distanceRatio: ratio,
+          viewport: this.viewport,
+          minZoom: this.fitZoomFloor
+        });
+        this.lastX = centre.x;
+        this.lastY = centre.y;
+        this.applyCamera();
+        this.callbacks.onCameraChange?.(this.currentCamera);
+        return;
+      }
+      if (this.multiTouchGesture) {
+        const dx2 = local.x - this.lastX;
+        const dy2 = local.y - this.lastY;
+        this.lastX = local.x;
+        this.lastY = local.y;
+        if (dx2 !== 0 || dy2 !== 0) {
+          this.camera = panBy(this.camera, dx2, dy2, this.viewport, this.fitZoomFloor);
+          this.applyCamera();
+          this.callbacks.onCameraChange?.(this.currentCamera);
+        }
+        return;
+      }
       if (!this.dragged && this.pressTravel(event) > this.dragThresholdCss()) {
         this.dragged = true;
       }
       if (!this.dragged) return;
-      const local = this.pointerLocal(event);
       const dx = local.x - this.lastX;
       const dy = local.y - this.lastY;
       this.lastX = local.x;
@@ -40903,8 +41926,48 @@
       this.applyCamera();
       this.callbacks.onCameraChange?.(this.currentCamera);
     }
+    finishMultiTouch() {
+      this.panning = false;
+      Laya.stage.off(Laya.Event.MOUSE_MOVE, this, this.onMove);
+      Laya.stage.off(Laya.Event.MOUSE_UP, this, this.onUp);
+      this.dragged = true;
+      this.markerClicked = true;
+      if (this.clickTimer !== null) clearTimeout(this.clickTimer);
+      this.clickTimer = window.setTimeout(() => {
+        this.clickTimer = null;
+        this.pinchActive = false;
+        this.multiTouchGesture = false;
+        this.pinchStartCamera = null;
+        this.pinchStartCentre = null;
+        this.suppressTapAfterPinch = false;
+        this.dragged = false;
+        this.markerClicked = false;
+        this.gestureActive = false;
+        this.gestureSelections.clear();
+      }, 0);
+    }
     onUp(event) {
       if (!this.panning) return;
+      let releasedFinger = false;
+      if (this.pointerTouch) {
+        const id = event ? this.touchIdOf(event) : -1;
+        if (this.fingers.delete(id)) releasedFinger = true;
+      }
+      if (this.multiTouchGesture && this.fingers.size > 0) {
+        const remaining = this.fingers.values().next().value;
+        if (remaining) {
+          this.lastX = remaining.x;
+          this.lastY = remaining.y;
+        }
+        this.dragged = true;
+        this.pinchActive = false;
+        return;
+      }
+      if (this.multiTouchGesture || this.suppressTapAfterPinch) {
+        this.fingers.clear();
+        this.finishMultiTouch();
+        return;
+      }
       this.panning = false;
       Laya.stage.off(Laya.Event.MOUSE_MOVE, this, this.onMove);
       Laya.stage.off(Laya.Event.MOUSE_UP, this, this.onUp);
@@ -40915,6 +41978,7 @@
       } else if (!this.dragged) {
         this.resolvePress(event);
       }
+      void releasedFinger;
       if (this.clickTimer !== null) clearTimeout(this.clickTimer);
       this.clickTimer = window.setTimeout(() => {
         this.clickTimer = null;
@@ -40964,6 +42028,10 @@
      */
     selectFromPointer(event, fallbackId, fallbackKind) {
       if (this.destroyed || this.dragged) return;
+      if (this.suppressTapAfterPinch) {
+        this.markerClicked = true;
+        return;
+      }
       if (this.tapArmed()) {
         this.markerClicked = true;
         return;
@@ -41154,6 +42222,7 @@
     endGesture() {
       const stuck = this.panning;
       this.panning = false;
+      this.fingers.clear();
       Laya.stage.off(Laya.Event.MOUSE_MOVE, this, this.onMove);
       Laya.stage.off(Laya.Event.MOUSE_UP, this, this.onUp);
       if (!stuck) return;
@@ -41163,6 +42232,11 @@
       }
       this.gestureActive = false;
       this.suppressSelect = false;
+      this.suppressTapAfterPinch = false;
+      this.multiTouchGesture = false;
+      this.pinchActive = false;
+      this.pinchStartCamera = null;
+      this.pinchStartCentre = null;
       this.dragged = false;
       this.markerClicked = false;
       this.gestureSelections.clear();
@@ -41207,6 +42281,12 @@
       }
       Laya.stage.off(Laya.Event.MOUSE_MOVE, this, this.onMove);
       Laya.stage.off(Laya.Event.MOUSE_UP, this, this.onUp);
+      this.zoomInButton?.destroy();
+      this.zoomOutButton?.destroy();
+      this.zoomInButton = null;
+      this.zoomOutButton = null;
+      this.zoomControls.removeSelf();
+      this.zoomControls.destroy(true);
       this.unmount();
       this.content.destroyChildren();
       this.clip.removeSelf();
@@ -46470,6 +47550,18 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
   function at(id, x, y, w, h) {
     return { id, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
   }
+  var TACTICAL_PORTRAIT_STATUS_H = 38;
+  var TACTICAL_BOTTOM_RESERVE = 48 + 8;
+  function tacticalUsableViewport(input) {
+    const { frame, portrait, inset, touch } = input;
+    const top = inset + touch + 6 + (portrait ? TACTICAL_PORTRAIT_STATUS_H + 4 : 0);
+    return {
+      x: frame.x,
+      y: frame.y + top,
+      w: frame.w,
+      h: Math.max(120, frame.h - top - (inset + TACTICAL_BOTTOM_RESERVE))
+    };
+  }
   function buildTacticalLayout(input) {
     const { width, height, mobile, portrait, frame, touch, inset } = input;
     const tapArea = { ...frame };
@@ -46493,7 +47585,10 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         at("command-skirmish", 1070, rowY, 64, 44)
       ];
       const camera2 = at("conquest-tactical-camera", 1152, rowY, 64, 44);
-      const skill2 = at("conquest-tactical-skill", 1228, rowY, 112, 44);
+      const follow2 = at("conquest-tactical-follow", 1222, rowY, 68, 44);
+      const zoomOut2 = at("conquest-tactical-zoom-out", 1296, rowY, 44, 44);
+      const zoomIn2 = at("conquest-tactical-zoom-in", 1346, rowY, 44, 44);
+      const skill2 = at("conquest-tactical-skill", 1402, rowY, 112, 44);
       const sheetW = 560;
       const sheetH2 = 520;
       return {
@@ -46506,6 +47601,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         mode: mode2,
         squad: squad2,
         camera: camera2,
+        follow: follow2,
+        zoomOut: zoomOut2,
+        zoomIn: zoomIn2,
         skill: skill2,
         start: start2,
         commands: commands2,
@@ -46518,9 +47616,14 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
     const skillW = 96;
     const topY = frame.y + inset;
-    const mode = at("conquest-tactical-mode", frame.x + 8, topY, 88, touch);
-    const squad = at("conquest-tactical-squad", mode.x + mode.w + 6, topY, 64, touch);
-    const camera = at("conquest-tactical-camera", squad.x + squad.w + 6, topY, 44, touch);
+    const modeW = portrait ? 80 : 88;
+    const squadW = portrait ? 60 : 64;
+    const cameraW = portrait ? 50 : 52;
+    const followW = portrait ? 66 : 68;
+    const mode = at("conquest-tactical-mode", frame.x + 8, topY, modeW, touch);
+    const squad = at("conquest-tactical-squad", mode.x + mode.w + 6, topY, squadW, touch);
+    const camera = at("conquest-tactical-camera", squad.x + squad.w + 6, topY, cameraW, touch);
+    const follow = at("conquest-tactical-follow", camera.x + camera.w + 6, topY, followW, touch);
     const skill = at(
       "conquest-tactical-skill",
       frame.x + frame.w - inset - skillW,
@@ -46532,7 +47635,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       x: frame.x + 8,
       y: topY + touch + 6,
       w: Math.max(1, frame.w - 16),
-      h: 38
+      // Landscape drops the second status line so the whole top overlay stays
+      // one compact row; portrait keeps two lines for longer, readable hints.
+      h: portrait ? 38 : 24
     };
     const bottom = frame.y + frame.h;
     const start = at(
@@ -46550,6 +47655,20 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       at("command-charge", frame.x + frame.w - inset - (commandW * 2 + commandGap * 1), commandY, commandW, 44),
       at("command-skirmish", frame.x + frame.w - inset - commandW, commandY, commandW, 44)
     ];
+    const zoomOut = at(
+      "conquest-tactical-zoom-out",
+      frame.x + frame.w - inset - touch,
+      frame.y + Math.round(frame.h / 2) - touch - 4,
+      touch,
+      touch
+    );
+    const zoomIn = at(
+      "conquest-tactical-zoom-in",
+      frame.x + frame.w - inset - touch,
+      frame.y + Math.round(frame.h / 2) + 4,
+      touch,
+      touch
+    );
     const joystickBase = {
       x: frame.x + 72,
       y: bottom - 76,
@@ -46578,6 +47697,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       mode,
       squad,
       camera,
+      follow,
+      zoomOut,
+      zoomIn,
       skill,
       start,
       commands,
@@ -46687,6 +47809,16 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.activeCommand = "move";
       this.target = null;
       this.cameraFollow = false;
+      this.cameraMode = "deploy";
+      /** Screen/CSS-space camera values are the only source for gestures/rotation. */
+      this.manualScreenZoom = null;
+      this.manualFocus = null;
+      this.cameraGesture = new BattleCameraGesture();
+      this.gestureCameraStart = null;
+      this.gestureAnchorWorld = null;
+      this.gesturePanStart = null;
+      this.gestureStageBound = false;
+      this.gestureSuppressTap = false;
       this.paused = false;
       this.destroyed = false;
       this.initializedSelection = false;
@@ -46699,6 +47831,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.joystickZone = null;
       this.joystickBase = null;
       this.joystickKnob = null;
+      this.joystickHint = null;
       this.buttons = /* @__PURE__ */ new Map();
       this.sheet = null;
       this.sheetPanel = null;
@@ -46726,16 +47859,23 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       };
       this.onWindowPointerCancel = (event) => {
         this.tapDown = null;
+        this.cancelCameraGesture();
         void event;
       };
       this.onWindowTouchCancel = (event) => {
         const touches = event?.touches;
         this.tapDown = null;
+        this.cancelCameraGesture();
         if (!touches || touches.length === 0) this.releaseInput();
       };
       this.onWindowTouchEnd = (event) => {
         const touches = event?.touches;
-        if ((!touches || touches.length === 0) && this.joystick.active) this.releaseJoystick();
+        if (!touches || touches.length === 0) {
+          if (this.joystick.active) this.releaseJoystick();
+          if (this.cameraGesture.suppressTap && this.cameraGesture.pointerCount > 0) {
+            this.cancelCameraGesture();
+          }
+        }
       };
       /** Window-level keydown: stops WASD page scroll while a real battle is live. */
       this.onKeyDown = (event) => {
@@ -46817,6 +47957,14 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
           active: skill.active
         } : null,
         camera: battle ? { focus: { ...battle.cameraState.focus }, zoom: battle.cameraState.zoom } : null,
+        cameraScreenZoom: battle ? battle.cameraScreenZoom : null,
+        cameraMaxScreenZoom: battle ? battle.cameraMaxScreenZoom : null,
+        cameraMode: this.cameraMode,
+        gesture: {
+          pointers: this.cameraGesture.pointerCount,
+          pinching: this.cameraGesture.isPinching,
+          panning: this.cameraGesture.isPanning
+        },
         cameraTransform: battle ? {
           scale: battle.cameraTransform.scale,
           x: battle.cameraTransform.x,
@@ -46829,6 +47977,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
           mode: this.layout.mode,
           squad: copyRect(this.layout.squad),
           camera: copyRect(this.layout.camera),
+          follow: copyRect(this.layout.follow),
+          zoomOut: copyRect(this.layout.zoomOut),
+          zoomIn: copyRect(this.layout.zoomIn),
           skill: copyRect(this.layout.skill),
           start: copyRect(this.layout.start),
           commands: this.layout.commands.map((entry) => copyRect(entry)),
@@ -46902,6 +48053,11 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.applyCameraView();
     }
     clearControls() {
+      this.unbindGestureStage();
+      this.cameraGesture.cancel();
+      this.gestureCameraStart = null;
+      this.gestureAnchorWorld = null;
+      this.gesturePanStart = null;
       for (const button of this.buttons.values()) button.destroy();
       this.buttons.clear();
       this.closeSheet();
@@ -46924,6 +48080,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.joystickKnob?.removeSelf();
       this.joystickKnob?.destroy(true);
       this.joystickKnob = null;
+      this.joystickHint?.removeSelf();
+      this.joystickHint?.destroy();
+      this.joystickHint = null;
       clearChildren(this.joystickRoot);
       clearChildren(this.root);
     }
@@ -46974,10 +48133,25 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.joystickBase.name = "conquest-tactical-joystick-base";
       this.joystickBase.mouseEnabled = false;
       this.joystickBase.visible = false;
+      this.joystickBase.alpha = 0.55;
       this.joystickBase.size(base.r * 2, base.r * 2);
+      this.joystickBase.pos(base.x - base.r, base.y - base.r);
       this.joystickBase.graphics.drawCircle(base.r, base.r, base.r, CONQUEST_COLORS.charcoalSoft, CONQUEST_COLORS.gold, 2);
       this.joystickBase.graphics.drawCircle(base.r, base.r, base.r * 0.62, CONQUEST_COLORS.night, CONQUEST_COLORS.inkSoft, 1);
       this.joystickRoot.addChild(this.joystickBase);
+      this.joystickHint = makeText2("\u6447\u6746", 13, Palette.paperLight, {
+        font: Fonts.ui,
+        bold: true,
+        width: 48,
+        height: 18,
+        align: "center",
+        stroke: 2,
+        strokeColor: Palette.ink
+      });
+      this.joystickHint.name = "conquest-tactical-joystick-hint";
+      this.joystickHint.mouseEnabled = false;
+      this.joystickHint.pos(base.x - 24, base.y - 9);
+      this.joystickRoot.addChild(this.joystickHint);
       this.joystickKnob = new Laya.Sprite();
       this.joystickKnob.name = "conquest-tactical-joystick-knob";
       this.joystickKnob.mouseEnabled = false;
@@ -47030,9 +48204,12 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
     buildButtons() {
       this.makeButton(this.layout.start, "\u5F00\u59CB\u4EA4\u6218", () => this.startBattle(), "paper", this.mobile ? 15 : 16);
-      this.makeButton(this.layout.mode, "\u6307\u6325\u6A21\u5F0F", () => this.toggleMode(), "dark", this.mobile ? 13 : 14);
+      this.makeButton(this.layout.mode, "\u5207\u6307\u6325", () => this.toggleMode(), "dark", this.mobile ? 13 : 14);
       this.makeButton(this.layout.squad, "\u7F16\u961F", () => this.openSheet(), "dark", this.mobile ? 13 : 14);
-      this.makeButton(this.layout.camera, "\u8DDF\u968F", () => this.toggleCamera(), "dark", this.mobile ? 12 : 14);
+      this.makeButton(this.layout.camera, "\u5168\u56FE", () => this.showOverviewCamera(), "dark", this.mobile ? 13 : 14);
+      this.makeButton(this.layout.follow, "\u56DE\u82F1\u96C4", () => this.followHeroCamera(), "dark", this.mobile ? 13 : 14);
+      this.makeButton(this.layout.zoomOut, "\u2212", () => this.stepCameraZoom(1 / 1.25), "dark", 18);
+      this.makeButton(this.layout.zoomIn, "+", () => this.stepCameraZoom(1.25), "dark", 18);
       const skill = this.makeButton(
         this.layout.skill,
         "\u6280\u80FD",
@@ -47058,8 +48235,10 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       if (this.joystickBase) {
         const base = this.layout.joystickBase;
         this.joystickBase.visible = true;
+        this.joystickBase.alpha = 0.92;
         if (base) this.joystickBase.pos(this.joystick.baseX - base.r, this.joystick.baseY - base.r);
       }
+      if (this.joystickHint) this.joystickHint.visible = false;
       if (this.joystickKnob) {
         this.joystickKnob.visible = true;
         this.joystickKnob.pos(this.joystick.baseX - 22, this.joystick.baseY - 22);
@@ -47100,33 +48279,171 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       if (!this.joystick.active) return;
       this.joystick.active = false;
       this.joystick.touchId = 0;
-      if (this.joystickBase) this.joystickBase.visible = false;
       if (this.joystickKnob) this.joystickKnob.visible = false;
       Laya.stage.off(Laya.Event.MOUSE_MOVE, this, this.onJoystickMove);
       Laya.stage.off(Laya.Event.MOUSE_UP, this, this.onJoystickUp);
       this.getBattleSafe()?.setHeroMove(null);
+      this.refreshJoystickPresentation();
     }
-    // ------------------------------------------------------------ ground taps
+    /**
+     * The idle joystick stays a visible, labelled ring in hero mode. It is hidden
+     * only when command mode, a sheet, pause or a dead battle makes it inert.
+     */
+    refreshJoystickPresentation() {
+      const visible = this.mobile && this.mode === "hero" && !this.paused && !this.sheetOpen && this.phase !== "ended" && !this.destroyed;
+      if (this.joystickBase) {
+        this.joystickBase.visible = visible;
+        this.joystickBase.alpha = this.joystick.active ? 0.92 : 0.55;
+        if (!this.joystick.active) {
+          const base = this.layout.joystickBase;
+          if (base) this.joystickBase.pos(base.x - base.r, base.y - base.r);
+        }
+      }
+      if (this.joystickHint) {
+        this.joystickHint.visible = visible && !this.joystick.active;
+      }
+    }
+    // --------------------------------------------------- camera gestures/taps
+    setCameraMode(mode) {
+      this.cameraMode = mode;
+      this.cameraFollow = mode === "follow";
+    }
+    eventPoint(event) {
+      return {
+        x: event.stageX,
+        y: event.stageY,
+        id: typeof event.touchId === "number" ? event.touchId : 0
+      };
+    }
     onTapDown(event) {
-      if (this.paused || this.sheetOpen || this.destroyed) return;
-      const id = typeof event.touchId === "number" ? event.touchId : 0;
-      this.tapDown = { x: event.stageX, y: event.stageY, at: Date.now(), id, dragged: false };
+      if (this.paused || this.sheetOpen || this.destroyed || this.joystick.active) return;
+      const { x, y, id } = this.eventPoint(event);
+      if (this.cameraGesture.has(id)) return;
+      const wasPinching = this.cameraGesture.isPinching;
+      const begin = this.cameraGesture.begin(id, x, y);
+      if (begin.first) {
+        this.gestureSuppressTap = false;
+        this.gesturePanStart = null;
+        this.gestureCameraStart = null;
+        this.gestureAnchorWorld = null;
+        this.bindGestureStage();
+        this.tapDown = { x, y, at: Date.now(), id, dragged: false };
+        return;
+      }
+      if (begin.pinch && !wasPinching) {
+        this.tapDown = null;
+        this.gestureSuppressTap = true;
+        this.beginCameraPinch();
+      }
+    }
+    bindGestureStage() {
+      if (this.gestureStageBound) return;
+      this.gestureStageBound = true;
+      Laya.stage.on(Laya.Event.MOUSE_MOVE, this, this.onGestureStageMove);
+      Laya.stage.on(Laya.Event.MOUSE_UP, this, this.onGestureStageUp);
+    }
+    unbindGestureStage() {
+      if (!this.gestureStageBound) return;
+      this.gestureStageBound = false;
+      Laya.stage.off(Laya.Event.MOUSE_MOVE, this, this.onGestureStageMove);
+      Laya.stage.off(Laya.Event.MOUSE_UP, this, this.onGestureStageUp);
+    }
+    onGestureStageMove(event) {
+      const { x, y, id } = this.eventPoint(event);
+      if (!this.cameraGesture.has(id)) return;
+      this.applyGestureMove(this.cameraGesture.move(id, x, y));
+    }
+    onGestureStageUp(event) {
+      const { id } = this.eventPoint(event);
+      if (!this.cameraGesture.has(id)) return;
+      const ended = this.cameraGesture.end(id);
+      if (ended.wasPinch || ended.wasPan) this.tapDown = null;
+      if (ended.pointerCount === 0) this.unbindGestureStage();
     }
     onTapMove(event) {
-      const down = this.tapDown;
-      if (!down) return;
-      const id = typeof event.touchId === "number" ? event.touchId : 0;
-      if (id !== down.id) return;
-      if (Math.hypot(event.stageX - down.x, event.stageY - down.y) > 10) down.dragged = true;
+      if (!this.cameraGesture.has(this.eventPoint(event).id)) return;
+      this.onGestureStageMove(event);
     }
     onTapUp(event) {
       const down = this.tapDown;
+      const { x, y, id } = this.eventPoint(event);
+      const hadPointer = this.cameraGesture.has(id);
+      const ended = hadPointer ? this.cameraGesture.end(id) : null;
+      if (ended && ended.pointerCount === 0) this.unbindGestureStage();
       this.tapDown = null;
-      if (!down || this.paused || this.sheetOpen || this.joystick.active) return;
-      const id = typeof event.touchId === "number" ? event.touchId : 0;
+      if (!down || this.paused || this.sheetOpen || this.joystick.active || this.gestureSuppressTap || ended && (ended.wasPinch || ended.wasPan)) {
+        return;
+      }
       if (id !== down.id || down.dragged) return;
       if (Date.now() - down.at > 900) return;
-      this.handleGroundTap(event.stageX, event.stageY);
+      this.handleGroundTap(x, y);
+    }
+    beginCameraPinch() {
+      const battle = this.getBattleSafe();
+      if (!battle) return;
+      const midpoint = this.cameraGesture.midpoint;
+      this.gestureCameraStart = battle.cameraState;
+      this.gestureAnchorWorld = battle.toWorldPoint(midpoint.x, midpoint.y);
+      this.gesturePanStart = null;
+      this.setCameraMode("manual");
+      this.rememberManualCamera();
+    }
+    applyGestureMove(change) {
+      if (change.kind === "none") return;
+      const battle = this.getBattleSafe();
+      if (!battle) return;
+      if (change.kind === "pinch") {
+        if (!this.gestureCameraStart || !this.gestureAnchorWorld) {
+          this.beginCameraPinch();
+          return;
+        }
+        const displayScale = battle.cameraDisplayScale;
+        const startScreenZoom = this.gestureCameraStart.zoom * displayScale;
+        const targetScreen = clampBattleZoom(
+          startScreenZoom * change.scale,
+          battle.overviewScreenZoom,
+          battle.cameraMaxScreenZoom
+        );
+        const localZoom = battleCameraLocalZoom(targetScreen, displayScale);
+        const localMid = battle.toLocalPoint(change.midpoint.x, change.midpoint.y);
+        const center = battle.cameraCenter;
+        const focus = {
+          x: this.gestureAnchorWorld.x - (localMid.x - center.x) / localZoom,
+          y: this.gestureAnchorWorld.y - (localMid.y - center.y) / localZoom
+        };
+        battle.setCameraView({ focus, zoom: localZoom });
+        this.rememberManualCamera();
+        return;
+      }
+      if (!this.gesturePanStart) {
+        this.gesturePanStart = {
+          camera: battle.cameraState,
+          local: battle.toLocalPoint(change.midpoint.x, change.midpoint.y)
+        };
+        this.setCameraMode("manual");
+        this.rememberManualCamera();
+        return;
+      }
+      const local = battle.toLocalPoint(change.midpoint.x, change.midpoint.y);
+      const next = panBattleCameraBy(
+        this.gesturePanStart.camera,
+        battle.worldBounds,
+        battle.cameraViewport,
+        {
+          x: local.x - this.gesturePanStart.local.x,
+          y: local.y - this.gesturePanStart.local.y
+        },
+        battle.overviewZoom,
+        battle.cameraMaxZoom
+      );
+      battle.setCameraView(next);
+      this.rememberManualCamera();
+    }
+    rememberManualCamera() {
+      const battle = this.getBattleSafe();
+      if (!battle) return;
+      this.manualScreenZoom = battle.cameraScreenZoom;
+      this.manualFocus = { ...battle.cameraState.focus };
     }
     /** One real ground tap: Hero move or a selected-squad command. */
     handleGroundTap(stageX, stageY) {
@@ -47211,7 +48528,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         return;
       }
       this.mode = "hero";
-      this.cameraFollow = true;
+      this.setCameraMode("follow");
       this.onNotice("\u5F00\u59CB\u4EA4\u6218\uFF1A\u82F1\u96C4\u53EF\u76F4\u63A7\uFF0C\u53EF\u968F\u65F6\u5207\u56DE\u6307\u6325\u3002");
       this.refresh();
     }
@@ -47231,42 +48548,106 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.refreshPresentation();
       this.pushOverlay();
     }
-    toggleCamera() {
+    /** The one-tap complete-field action; never shows only a "whole map" fake. */
+    showOverviewCamera() {
       const battle = this.getBattleSafe();
       if (!battle) return;
-      this.cameraFollow = !this.cameraFollow;
-      this.applyCameraView();
+      this.setCameraMode("overview");
+      this.manualScreenZoom = null;
+      this.manualFocus = null;
+      battle.setOverviewCamera();
       this.refreshPresentation();
+    }
+    /** The one-tap return to the hero, with the readable close-up zoom. */
+    followHeroCamera() {
+      const battle = this.getBattleSafe();
+      if (!battle) return;
+      this.setCameraMode("follow");
+      this.manualScreenZoom = null;
+      this.manualFocus = null;
+      this.applyFollowCamera();
+      this.refreshPresentation();
+    }
+    /** One-hand +/− fallback: zoom at the current focus, never a page zoom. */
+    stepCameraZoom(factor) {
+      const battle = this.getBattleSafe();
+      if (!battle) return;
+      const target = clampBattleZoom(
+        battle.cameraScreenZoom * factor,
+        battle.overviewScreenZoom,
+        battle.cameraMaxScreenZoom
+      );
+      battle.setCameraScreenView({
+        focus: battle.cameraState.focus,
+        screenZoom: target
+      });
+      this.setCameraMode("manual");
+      this.rememberManualCamera();
+      this.refreshPresentation();
+    }
+    applyFollowCamera() {
+      const battle = this.getBattleSafe();
+      if (!battle) return;
+      const hero = this.heroPosition();
+      if (!hero) {
+        this.setCameraMode("overview");
+        if (this.manualScreenZoom === null) battle.setOverviewCamera();
+        return;
+      }
+      battle.setCameraScreenView({
+        focus: { x: hero.x, y: hero.y },
+        screenZoom: BATTLE_CAMERA_FOLLOW_SCREEN_ZOOM
+      });
+    }
+    applyDeployCamera() {
+      const battle = this.getBattleSafe();
+      if (!battle) return;
+      const zone = battle.tacticalDeployZone;
+      if (!zone || zone.w <= 0 || zone.h <= 0) {
+        battle.setOverviewCamera();
+        return;
+      }
+      const frame = this.getGeometry().frame;
+      const target = Math.min(
+        BATTLE_CAMERA_MAX_SCREEN_ZOOM,
+        Math.max(
+          battle.overviewScreenZoom,
+          Math.min(
+            frame.w * 0.82 / zone.w,
+            frame.h * 0.82 / zone.h,
+            BATTLE_CAMERA_DEPLOY_SCREEN_ZOOM
+          )
+        )
+      );
+      battle.setCameraScreenView({
+        focus: { x: zone.x + zone.w / 2, y: zone.y + zone.h / 2 },
+        screenZoom: target
+      });
     }
     applyCameraView() {
       const battle = this.getBattleSafe();
       if (!battle) return;
-      const overviewZoom = battle.overviewZoom;
-      if (this.cameraFollow) {
-        const hero = this.heroPosition();
-        if (hero) {
-          battle.setCameraView({
-            focus: { x: hero.x, y: hero.y },
-            zoom: Math.min(2.4, overviewZoom * 1.35)
-          });
-          return;
-        }
-      }
-      const bounds = battle.worldBounds;
-      const zone = battle.tacticalDeployZone;
-      if (this.phase === "deploy" && zone && zone.w > 0 && zone.h > 0) {
-        const fitZoom = Math.min(bounds.w / zone.w, bounds.h / zone.h);
-        const zoom = Math.min(2.4, Math.max(overviewZoom, overviewZoom * Math.min(1.7, fitZoom)));
-        battle.setCameraView({
-          focus: { x: zone.x + zone.w / 2, y: zone.y + zone.h / 2 },
-          zoom
+      if (this.cameraMode === "manual" && this.manualScreenZoom !== null) {
+        battle.setCameraScreenView({
+          focus: this.manualFocus ?? battle.cameraState.focus,
+          screenZoom: this.manualScreenZoom
         });
+        this.rememberManualCamera();
         return;
       }
-      battle.setCameraView({
-        focus: { x: bounds.x + bounds.w / 2, y: bounds.y + bounds.h / 2 },
-        zoom: overviewZoom
-      });
+      if (this.cameraMode === "follow" && this.heroPosition()) {
+        this.applyFollowCamera();
+        return;
+      }
+      if (this.cameraMode === "overview") {
+        battle.setOverviewCamera();
+        return;
+      }
+      if (this.phase === "deploy") {
+        this.applyDeployCamera();
+        return;
+      }
+      battle.setOverviewCamera();
     }
     onSkillDown() {
       if (this.paused || this.phase === "ended") return;
@@ -47281,6 +48662,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
      */
     onRootPointerDown(event) {
       if (this.destroyed || this.paused || this.sheetOpen || this.phase === "ended") return;
+      if (this.cameraGesture.isPinching) return;
       const skill = this.buttons.get("conquest-tactical-skill");
       if (!skill?.view.mouseEnabled) return;
       const rect2 = this.layout.skill;
@@ -47336,7 +48718,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         this.recomputeSelectedIds();
         if (previousPhase === "deploy" && snapshot.phase === "combat") {
           this.mode = "hero";
-          this.cameraFollow = true;
+          this.setCameraMode("follow");
+        } else if (previousPhase === null && snapshot.phase === "combat") {
+          this.setCameraMode("follow");
         }
         if (previousPhase !== snapshot.phase) this.applyCameraView();
       }
@@ -47364,6 +48748,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       const mode = this.buttons.get("conquest-tactical-mode");
       const squad = this.buttons.get("conquest-tactical-squad");
       const camera = this.buttons.get("conquest-tactical-camera");
+      const follow = this.buttons.get("conquest-tactical-follow");
+      const zoomOut = this.buttons.get("conquest-tactical-zoom-out");
+      const zoomIn = this.buttons.get("conquest-tactical-zoom-in");
       const skill = this.buttons.get("conquest-tactical-skill");
       const ended = this.phase === "ended";
       const blocked = this.paused || ended;
@@ -47373,7 +48760,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         start.view.mouseEnabled = start.view.visible && !blocked;
       }
       if (mode) {
-        mode.setLabel(this.mode === "hero" ? "\u82F1\u96C4\u6A21\u5F0F" : "\u6307\u6325\u6A21\u5F0F");
+        mode.setLabel(this.mode === "hero" ? "\u5207\u6307\u6325" : "\u5207\u82F1\u96C4");
         mode.setDisabled(blocked);
       }
       if (squad) {
@@ -47381,8 +48768,19 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         squad.setDisabled(blocked);
       }
       if (camera) {
-        camera.setLabel(this.cameraFollow ? "\u603B\u89C8" : "\u8DDF\u968F");
+        camera.setLabel("\u5168\u56FE");
         camera.setDisabled(blocked || !this.lastSnapshot);
+        camera.view.mouseEnabled = !blocked && Boolean(this.lastSnapshot);
+      }
+      if (follow) {
+        follow.setLabel("\u56DE\u82F1\u96C4");
+        follow.setDisabled(blocked || !this.lastSnapshot);
+        follow.view.mouseEnabled = !blocked && Boolean(this.lastSnapshot);
+      }
+      for (const zoom of [zoomOut, zoomIn]) {
+        if (!zoom) continue;
+        zoom.setDisabled(blocked || !this.lastSnapshot);
+        zoom.view.mouseEnabled = !blocked && Boolean(this.lastSnapshot);
       }
       const skillView = this.lastSnapshot?.heroSkill;
       if (skill) {
@@ -47409,15 +48807,22 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         this.joystickZone.mouseEnabled = this.mobile && this.mode === "hero" && !blocked && !this.sheetOpen;
       }
       if (this.tapSurface) this.tapSurface.mouseEnabled = !this.sheetOpen && !blocked;
+      this.refreshJoystickPresentation();
       const status = this.statusText;
       if (status) {
         const skillText = skillView ? skillView.state === "deploy" ? "\u5F85\u5F00\u6218" : skillView.ready && skillView.remaining <= 0 ? "\u6280\u80FD\u5C31\u7EEA" : `\u6280\u80FD ${Math.max(0, skillView.remaining).toFixed(1)}s` : "\u6280\u80FD\u672A\u63A5\u901A";
+        const cameraText = this.cameraMode === "follow" ? "\u955C\u5934\u8DDF\u968F" : this.cameraMode === "overview" ? "\u955C\u5934\u5168\u56FE" : this.cameraMode === "deploy" ? "\u955C\u5934\u90E8\u7F72" : "\u955C\u5934\u81EA\u7531";
         const line1 = this.mode === "hero" ? `${this.phaseLabel()} \xB7 \u82F1\u96C4 \xB7 ${skillText}` : `${this.phaseLabel()} \xB7 \u6307\u6325 \xB7 ${this.squadLabel()} ${this.selectedIds.length}\u4EBA \xB7 ${this.formationLabel()}`;
         const passive = this.lastSnapshot?.heroPassive;
         const passiveText = passive ? `\u88AB\u52A8\xB7${passive.label}${passive.active ? "\u751F\u6548" : "\u672A\u6FC0\u6D3B"}` : "\u88AB\u52A8\u672A\u63A5\u901A";
-        const line2 = this.mode === "hero" ? `${passiveText} \xB7 \u70B9\u5730\u79FB\u52A8` : this.selectedIds.length === 0 ? "\u5C1A\u65E0\u58EB\u5175\uFF1A\u70B9\u5730\u79FB\u52A8\u82F1\u96C4\uFF0C\u6216\u76F4\u63A5\u5F00\u59CB\u4EA4\u6218" : `\u70B9\u5730\uFF1A${this.activeCommand === "move" ? "\u79FB\u52A8/\u843D\u4F4D" : COMMAND_LABELS[this.activeCommand]} \xB7 ${this.paused ? "\u5DF2\u6682\u505C" : "\u53EF\u4E0B\u4EE4"}`;
-        status.text = `${line1}
-${line2}`;
+        const line2 = this.mode === "hero" ? `${cameraText} \xB7 \u53CC\u6307\u7F29\u653E/\u62D6\u52A8 \xB7 \u6447\u6746/\u70B9\u5730` : this.selectedIds.length === 0 ? "\u5C1A\u65E0\u58EB\u5175\uFF1A\u53CC\u6307\u7F29\u653E/\u62D6\u52A8 \xB7 \u70B9\u5730\u79FB\u52A8\u82F1\u96C4" : `${cameraText} \xB7 \u53CC\u6307\u7F29\u653E/\u62D6\u52A8 \xB7 \u70B9\u5730${this.activeCommand === "move" ? "\u843D\u4F4D" : COMMAND_LABELS[this.activeCommand]} \xB7 ${this.paused ? "\u5DF2\u6682\u505C" : "\u53EF\u4E0B\u4EE4"}`;
+        if (this.mobile && !this.layout.portrait) {
+          const hint = this.mode === "hero" ? `\u70B9\u5730/\u6447\u6746 \xB7 ${cameraText} \xB7 \u53CC\u6307\u7F29\u653E` : `\u70B9\u5730\u843D\u4F4D \xB7 ${cameraText} \xB7 \u53CC\u6307\u7F29\u653E`;
+          status.text = `${line1} \xB7 ${hint}`;
+        } else {
+          status.text = `${line1}
+${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
+        }
         status.width = this.layout.status.w;
         status.fontSize = this.mobile ? 13 : 15;
         status.height = this.layout.status.h;
@@ -47466,9 +48871,14 @@ ${line2}`;
         this.keyboardActive = false;
         battle.setHeroMove(null);
       }
-      if (this.cameraFollow) {
+      if (this.cameraMode === "follow" && !this.cameraGesture.isPinching && !this.cameraGesture.isPanning) {
         const hero = this.heroPosition();
-        if (hero) battle.setCameraView({ focus: { x: hero.x, y: hero.y }, zoom: 1.35 });
+        if (hero) {
+          battle.setCameraScreenView({
+            focus: { x: hero.x, y: hero.y },
+            screenZoom: BATTLE_CAMERA_FOLLOW_SCREEN_ZOOM
+          });
+        }
       }
     }
     pollKeyboard() {
@@ -47504,9 +48914,18 @@ ${line2}`;
     /** Clear held keys/pointer, move order and pending tap without changing phase. */
     releaseInput() {
       this.tapDown = null;
+      this.cancelCameraGesture();
       this.keyboardActive = false;
       this.releaseJoystick();
       this.getBattleSafe()?.setHeroMove(null);
+    }
+    cancelCameraGesture() {
+      this.cameraGesture.cancel();
+      this.unbindGestureStage();
+      this.gestureCameraStart = null;
+      this.gestureAnchorWorld = null;
+      this.gesturePanStart = null;
+      this.gestureSuppressTap = true;
     }
     cancelInput() {
       this.releaseInput();
@@ -47716,6 +49135,8 @@ ${line2}`;
       this.battleStage = null;
       this.mapViewportInjected = false;
       this.battleRect = null;
+      /** Outer display scale the battle stage currently applies (1 on desktop). */
+      this.battleFitScale = 1;
       this.battleTimeText = null;
       this.battleHpSprite = null;
       this.battlePhaseText = null;
@@ -47797,7 +49218,10 @@ ${line2}`;
       });
       this.mapHolder.addChild(this.map.view);
       this.applyMapViewport();
-      this.map.overview(this.store.state.world.settlements);
+      this.map.initialView(this.store.state.world.settlements, {
+        x: this.store.state.world.party.x,
+        y: this.store.state.world.party.y
+      });
       this.tooltips = new ConquestTooltipController({
         parent: this.view,
         // Cards live in stage space; keep them off the top strip, dock and any
@@ -47895,6 +49319,7 @@ ${line2}`;
             command: this.tactical.activeCommandKind,
             sheetOpen: this.tactical.isSheetOpen,
             cameraFollow: this.tactical.diagnostics().cameraFollow,
+            cameraMode: this.tactical.diagnostics().cameraMode,
             skill: this.tactical.diagnostics().skill
           } : null,
           dock: {
@@ -47983,6 +49408,12 @@ ${line2}`;
         paused: battle.paused,
         elapsed: battle.sim.time,
         camera: { focus: { x: camera.focus.x, y: camera.focus.y }, zoom: camera.zoom },
+        cameraScreenZoom: battle.cameraScreenZoom,
+        cameraOverviewScreenZoom: battle.overviewScreenZoom,
+        cameraMaxScreenZoom: battle.cameraMaxScreenZoom,
+        cameraDisplayScale: battle.cameraDisplayScale,
+        /** Real feet->head CSS height through the painter's own camera. */
+        heroProjection: battle.heroProjection,
         cameraTransform: { scale: transform.scale, x: transform.x, y: transform.y },
         bounds: { x: bounds.x, y: bounds.y, w: bounds.w, h: bounds.h },
         deployZone: deployZone ? { x: deployZone.x, y: deployZone.y, w: deployZone.w, h: deployZone.h } : null,
@@ -48436,6 +49867,7 @@ ${line2}`;
         this.returnButton.view.pos(1436, 8);
         this.topLayer.addChild(this.returnButton.view);
       }
+      if (this.mobile) this.mapUi.addChild(this.map.zoomHudView);
     }
     buildDock() {
       const layout = this.layout;
@@ -49497,12 +50929,14 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         message,
         confirmLabel,
         danger,
+        space: this.uiSpace,
         onConfirm,
         onCancel: () => {
           this.closeConfirm();
           onCancel?.();
         }
       });
+      this.confirm.view.name = "conquest-confirm-layer";
       this.overlay.addChild(this.confirm.view);
     }
     checkBlockingState() {
@@ -49881,15 +51315,16 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         primary: { x: 40, y: 260, w: 250, h: 52 },
         secondary: { x: 310, y: 260, w: 220, h: 52 }
       });
+      shell.root.name = "conquest-pending-modal";
+      shell.title.name = "conquest-pending-title";
       const { content, metrics } = shell;
       const text2 = makeText2(
-        `\u4E0A\u4E00\u573A\u6218\u6597\u5C1A\u672A\u7ED3\u7B97\uFF08${pending.battleId}\uFF09\u3002
-\u7EE7\u7EED\u4F1A\u4F7F\u7528\u540C\u4E00 pending \u5FEB\u7167\u8FDB\u5165\u6218\u573A\uFF1B\u653E\u5F03\u5C06\u6309\u5F03\u6218\u5904\u7406\u5E76\u5931\u53BB\u672C\u573A\u643A\u5E26/\u6295\u5165\u7684\u88C5\u5907\u4E0E\u5175\u529B\u3002
-\u5728\u7ED3\u7B97\u524D\u4E0D\u80FD\u5F00\u59CB\u53E6\u4E00\u573A\u6218\u6597\u3002`,
+        "\u4E0A\u4E00\u573A\u6218\u6597\u8FD8\u6CA1\u6709\u7ED3\u7B97\uFF1B\u7ED3\u7B97\u524D\u4E0D\u80FD\u5F00\u59CB\u53E6\u4E00\u573A\u6218\u6597\u3002\n\u7EE7\u7EED\u4F1A\u56DE\u5230\u539F\u6765\u90A3\u573A\u6218\u6597\uFF0C\u4F7F\u7528\u5F53\u65F6\u643A\u5E26\u7684\u88C5\u5907\u4E0E\u5175\u529B\u3002\n\u653E\u5F03\u5C06\u6309\u5F03\u6218\u5904\u7406\uFF0C\u5931\u53BB\u672C\u573A\u643A\u5E26\u548C\u6295\u5165\u7684\u88C5\u5907\u4E0E\u5175\u529B\uFF0C\u4E14\u6CA1\u6709\u6218\u5229\u54C1\u3002",
         metrics.bodySize,
         Palette.textDark,
-        { width: metrics.bodyW, height: metrics.textH, leading: 26, wordWrap: true }
+        { width: metrics.bodyW, height: metrics.textH, leading: this.mobile ? 22 : 26, wordWrap: true }
       );
+      text2.name = "conquest-pending-body";
       text2.pos(metrics.pad, metrics.bodyY);
       content.addChild(text2);
       const resume = new Button("\u7EE7\u7EED\u6218\u6597", {
@@ -49920,7 +51355,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       const setup = this.store.resumeBattle();
       const pending = this.store.state.world.pendingBattle;
       if (!setup || !pending) {
-        this.setNotice("\u65E0\u6CD5\u6062\u590D\u5F85\u7ED3\u7B97\u6218\u6597\u5FEB\u7167\u3002");
+        this.setNotice("\u65E0\u6CD5\u6062\u590D\u8FD9\u573A\u672A\u7ED3\u7B97\u7684\u6218\u6597\u3002");
         return;
       }
       this.closePending();
@@ -49929,7 +51364,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     confirmAbandonPending() {
       this.confirmDialog(
         "\u653E\u5F03\u672C\u573A\u6218\u6597",
-        "\u6309\u5F03\u6218\u5904\u7406\uFF1A\u5931\u53BB\u672C\u573A\u643A\u5E26/\u6295\u5165\u7684\u88C5\u5907\u4E0E\u5175\u529B\uFF0C\u4E14\u6CA1\u6709\u6218\u5229\u54C1\u3002\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002",
+        "\u6309\u5F03\u6218\u5904\u7406\uFF1A\u5931\u53BB\u672C\u573A\u643A\u5E26\u548C\u6295\u5165\u7684\u88C5\u5907\u4E0E\u5175\u529B\uFF0C\u4E14\u6CA1\u6709\u6218\u5229\u54C1\u3002\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002",
         "\u786E\u8BA4\u653E\u5F03",
         () => {
           const result = this.store.abandonBattle();
@@ -50074,28 +51509,38 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     battleUsableViewport() {
       const frame = this.battleViewport();
       if (!this.mobile) {
-        const top2 = CONQUEST_BATTLE_CONTROLS.y + 56;
+        const top = CONQUEST_BATTLE_CONTROLS.y + 56;
         const bottomBar = 88;
         return {
           x: 0,
-          y: top2,
+          y: top,
           w: this.layout.width,
-          h: Math.max(120, this.layout.height - top2 - bottomBar)
+          h: Math.max(120, this.layout.height - top - bottomBar)
         };
       }
       const portrait = this.layout.portrait;
-      const top = this.layout.inset + this.layout.touch + 6 + (portrait ? 38 + 4 : 0);
-      const bottom = this.layout.inset + 48 + 8;
-      return {
-        x: frame.x,
-        y: frame.y + top,
-        w: frame.w,
-        h: Math.max(120, frame.h - top - bottom)
-      };
+      return tacticalUsableViewport({
+        frame,
+        portrait,
+        inset: this.layout.inset,
+        touch: this.layout.touch
+      });
     }
-    prepareBattleCamera() {
+    prepareBattleCamera(preserveView = false) {
       if (!this.battle) return;
-      this.battle.setCameraViewport(this.mobile ? null : this.battleUsableViewport());
+      this.battle.setCameraDisplayScale(this.mobile ? this.battleFitScale : 1);
+      this.battle.setCameraViewport(this.battleCameraLocalViewport(), preserveView);
+    }
+    /** Usable battle rect in BattleView local units (outer fit + stage offset). */
+    battleCameraLocalViewport() {
+      const usable = this.battleUsableViewport();
+      if (!this.mobile || !this.battleRect || !this.battle) return usable;
+      const scale = this.battleFitScale > 0 ? this.battleFitScale : 1;
+      return battleLocalViewportFromStage(
+        usable,
+        { x: this.battleRect.x + this.battle.x, y: this.battleRect.y + this.battle.y },
+        scale
+      );
     }
     /**
      * New conquest battles (real frozen battlefield) get the tactical layer:
@@ -50209,6 +51654,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         });
         this.battle.scale(legacyFit.scale, legacyFit.scale);
         this.battle.pos(legacyFit.offsetX, legacyFit.offsetY);
+        this.battleFitScale = legacyFit.scale;
         return;
       }
       const usable = this.battleUsableViewport();
@@ -50222,6 +51668,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       const offsetY = usable.y - this.battleRect.y + (usable.h - frozenBounds.h * fit.scale) / 2;
       this.battle.scale(fit.scale, fit.scale);
       this.battle.pos(offsetX, offsetY);
+      this.battleFitScale = fit.scale;
     }
     relayoutBattle() {
       if (!this.battle) return;
@@ -50237,15 +51684,22 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
           this.battleStage.scrollRect = new Laya.Rectangle(0, 0, rect2.w, rect2.h);
           this.applyBattleFit();
         }
+        this.prepareBattleCamera(true);
       } else if (this.battleStage) {
         this.battleStage.removeSelf();
         this.battleStage.destroy(true);
         this.battleStage = null;
         this.battleRect = null;
+        this.battleFitScale = 1;
         this.battle.showHud = true;
         this.battle.showFeedbackHud = true;
+        this.battle.scale(1, 1);
+        this.battle.pos(0, 0);
         this.view.addChild(this.battle);
         this.applyBattleFit();
+        this.prepareBattleCamera(true);
+      } else {
+        this.prepareBattleCamera(true);
       }
       this.buildBattleHud();
       this.raiseTacticalLayer();
@@ -50491,7 +51945,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       const battleId = this.battleId;
       if (!battleId) {
         this.battleResultPending = false;
-        this.setNotice("\u6218\u6597\u7F3A\u5C11 battleId\uFF0C\u65E0\u6CD5\u7ED3\u7B97\u3002");
+        this.setNotice("\u8FD9\u573A\u6218\u6597\u7F3A\u5C11\u8BB0\u5F55\uFF0C\u65E0\u6CD5\u7ED3\u7B97\u3002");
         return;
       }
       const completed = this.store.completeBattle(battleId, result);
@@ -50501,7 +51955,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         this.mode = "map";
         this.mapUi.visible = true;
         this.bottomLayer.visible = true;
-        this.setNotice(completed.message ?? "\u6218\u6597\u7ED3\u7B97\u5931\u8D25\uFF0Cpending \u5DF2\u4FDD\u7559\u3002");
+        this.setNotice(completed.message ?? "\u6218\u6597\u7ED3\u7B97\u5931\u8D25\uFF0C\u8FD9\u573A\u6218\u6597\u4ECD\u4FDD\u7559\uFF0C\u53EF\u7EE7\u7EED\u3002");
         this.showPending();
         return;
       }
@@ -50529,6 +51983,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         this.battleStage = null;
       }
       this.battleRect = null;
+      this.battleFitScale = 1;
       this.battleId = null;
       this.battleResultPending = false;
       stopSounds();
@@ -50551,6 +52006,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       shade2.mouseEnabled = true;
       root.addChild(shade2);
       const panel = new Panel(metrics.w, metrics.h);
+      panel.view.name = "conquest-modal-panel";
       panel.view.pos(metrics.x, metrics.y);
       root.addChild(panel.view);
       const content = new Laya.Sprite();
@@ -50562,9 +52018,10 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         width: metrics.w - metrics.pad * 2,
         align: "center"
       });
+      titleText.name = "conquest-modal-title";
       titleText.pos(metrics.pad, 18);
       content.addChild(titleText);
-      return { root, content, metrics };
+      return { root, content, title: titleText, metrics };
     }
     modalMetrics(designW, designH, legacy) {
       if (!this.mobile) {
@@ -50583,29 +52040,42 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
           secondary: legacy.secondary ? { ...legacy.secondary } : null
         };
       }
-      const w = Math.min(this.layout.width - 16, designW);
-      const h = Math.min(this.layout.height - 16, designH);
-      const pad = 16;
+      const insets = readCssSafeInsets();
+      const safeTop = Math.max(8, insets.top);
+      const safeRight = Math.max(8, insets.right);
+      const safeBottom = Math.max(8, insets.bottom);
+      const safeLeft = Math.max(8, insets.left);
+      const availableW = Math.max(1, this.layout.width - safeLeft - safeRight);
+      const availableH = Math.max(1, this.layout.height - safeTop - safeBottom);
+      const w = Math.round(Math.min(availableW, designW));
+      const h = Math.round(Math.min(availableH, designH));
+      const pad = w < 460 ? 16 : 20;
+      const gap = 12;
+      const buttonH = 48;
+      const buttonY = h - pad - buttonH;
       const stacked = Boolean(legacy.secondary);
-      const bottom = h - 64;
+      const buttonW = stacked ? Math.max(44, Math.floor((w - pad * 2 - gap) / 2)) : w - pad * 2;
       const primary = {
         x: pad,
-        y: stacked ? bottom - 56 : bottom,
-        w: w - pad * 2,
-        h: 48
+        y: buttonY,
+        w: buttonW,
+        h: buttonH
       };
-      const secondary = stacked ? { x: pad, y: bottom, w: w - pad * 2, h: 48 } : null;
+      const secondary = stacked ? { x: pad + buttonW + gap, y: buttonY, w: buttonW, h: buttonH } : null;
+      const bodyY = legacy.mobileBodyY ?? 56;
       return {
         w,
         h,
-        x: Math.round((this.layout.width - w) / 2),
-        y: Math.round((this.layout.height - h) / 2),
+        x: Math.round(safeLeft + (availableW - w) / 2),
+        y: Math.round(safeTop + (availableH - h) / 2),
         titleSize: this.layout.fonts.heading,
         bodySize: this.layout.fonts.body,
         pad,
         bodyW: w - pad * 2,
-        bodyY: legacy.mobileBodyY ?? 56,
-        textH: Math.max(60, (stacked ? bottom - 56 : bottom) - (legacy.mobileBodyY ?? 56) - 16),
+        bodyY,
+        // The title and both actions stay fixed; only the wrapped body gives way
+        // on a short landscape window.
+        textH: Math.max(48, buttonY - 12 - bodyY),
         primary,
         secondary
       };
@@ -50618,19 +52088,19 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
           this.mode = "encounter";
           this.buildEncounterPanel();
         }
-        return;
-      }
-      if (this.pendingPanel) {
+      } else if (this.pendingPanel) {
         this.closePending();
         this.mode = "pending";
         this.buildPendingPanel();
-        return;
-      }
-      if (this.resultPanel && this.lastBattleResult) {
+      } else if (this.resultPanel && this.lastBattleResult) {
         this.closeResult();
         this.mode = "result";
         this.mapUi.visible = false;
         this.buildResultPanel(this.lastBattleResult);
+      }
+      if (this.confirm) {
+        this.confirm.setUiSpace(this.uiSpace);
+        this.overlay.addChild(this.confirm.view);
       }
     }
     /**
