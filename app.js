@@ -16256,8 +16256,8 @@
       h: bounds.h + marginY * 2
     };
   }
-  function insideRect(x, y, rect2, pad = 0) {
-    return x >= rect2.x + pad && y >= rect2.y + pad && x <= rect2.x + rect2.w - pad && y <= rect2.y + rect2.h - pad;
+  function insideRect(x, y, rect4, pad = 0) {
+    return x >= rect4.x + pad && y >= rect4.y + pad && x <= rect4.x + rect4.w - pad && y <= rect4.y + rect4.h - pad;
   }
   function polylineLength(points) {
     let total = 0;
@@ -16336,8 +16336,8 @@
     }
     return `${hashString3(parts.join("|")).toString(16).padStart(8, "0")}:${layout.props.length}:${layout.obstacles.length}`;
   }
-  function rectKey(rect2) {
-    return `${rect2.x},${rect2.y},${rect2.w},${rect2.h}`;
+  function rectKey(rect4) {
+    return `${rect4.x},${rect4.y},${rect4.w},${rect4.h}`;
   }
   function spawnKey(spawn) {
     return `${spawn.x},${spawn.y},${spawn.w},${spawn.h}`;
@@ -26724,9 +26724,9 @@
   function rectsOverlap(a, b, gap) {
     return !(a.x + a.w + gap <= b.x || b.x + b.w + gap <= a.x || a.y + a.h + gap <= b.y || b.y + b.h + gap <= a.y);
   }
-  function pointRectDistance(point, rect2) {
-    const dx = Math.max(rect2.x - point.x, 0, point.x - (rect2.x + rect2.w));
-    const dy = Math.max(rect2.y - point.y, 0, point.y - (rect2.y + rect2.h));
+  function pointRectDistance(point, rect4) {
+    const dx = Math.max(rect4.x - point.x, 0, point.x - (rect4.x + rect4.w));
+    const dy = Math.max(rect4.y - point.y, 0, point.y - (rect4.y + rect4.h));
     return Math.hypot(dx, dy);
   }
   function pointSegmentDistance2(point, a, b) {
@@ -26737,11 +26737,11 @@
     const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSq));
     return Math.hypot(point.x - (a.x + dx * t), point.y - (a.y + dy * t));
   }
-  function obstacleToRectDistance(obstacle, rect2) {
-    if (obstacle.shape === "circle") return pointRectDistance(obstacle, rect2) - obstacle.radius;
+  function obstacleToRectDistance(obstacle, rect4) {
+    if (obstacle.shape === "circle") return pointRectDistance(obstacle, rect4) - obstacle.radius;
     const box = obstacleBounds(obstacle);
-    const dx = Math.max(box.x - (rect2.x + rect2.w), 0, rect2.x - (box.x + box.w));
-    const dy = Math.max(box.y - (rect2.y + rect2.h), 0, rect2.y - (box.y + box.h));
+    const dx = Math.max(box.x - (rect4.x + rect4.w), 0, rect4.x - (box.x + box.w));
+    const dy = Math.max(box.y - (rect4.y + rect4.h), 0, rect4.y - (box.y + box.h));
     return Math.hypot(dx, dy);
   }
   function roadClearance(obstacle, roads) {
@@ -29851,8 +29851,8 @@
   }
   function warehouseItemAt(items, cell, contentX, contentY) {
     for (const item of items) {
-      const rect2 = warehouseCellRect(item, cell);
-      if (contentX >= rect2.x && contentX < rect2.x + rect2.width && contentY >= rect2.y && contentY < rect2.y + rect2.height) {
+      const rect4 = warehouseCellRect(item, cell);
+      if (contentX >= rect4.x && contentX < rect4.x + rect4.width && contentY >= rect4.y && contentY < rect4.y + rect4.height) {
         return item;
       }
     }
@@ -30375,8 +30375,8 @@
   }
   function peopleEquipSlotAt(x, y) {
     for (const slot of PEOPLE_EQUIP_SLOT_ORDER) {
-      const rect2 = peopleEquipSlotRect(slot);
-      if (x >= rect2.x && x < rect2.x + rect2.w && y >= rect2.y && y < rect2.y + rect2.h) return slot;
+      const rect4 = peopleEquipSlotRect(slot);
+      if (x >= rect4.x && x < rect4.x + rect4.w && y >= rect4.y && y < rect4.y + rect4.h) return slot;
     }
     return null;
   }
@@ -31753,18 +31753,18 @@
       }
     }
     renderOwnerCard(layer, state, soldier, index) {
-      const rect2 = peopleOwnerCardRect(index);
+      const rect4 = peopleOwnerCardRect(index);
       const selected = sameOwner(state.selectedOwner, { kind: "soldier", soldierId: soldier.id });
       const card = new Laya.Sprite();
       card.name = `people-owner-card-${soldier.id}`;
-      card.size(rect2.w, rect2.h);
-      card.pos(rect2.x, rect2.y);
+      card.size(rect4.w, rect4.h);
+      card.pos(rect4.x, rect4.y);
       drawInkRoundRect(
         card.graphics,
         0,
         0,
-        rect2.w,
-        rect2.h,
+        rect4.w,
+        rect4.h,
         8,
         selected ? Palette.blue.hpGhost : Palette.paperLight,
         selected ? Palette.blue.accent : Palette.inkSoft,
@@ -31778,7 +31778,7 @@
       const person = new Laya.Sprite();
       person.name = `people-owner-card-person-${soldier.id}`;
       person.size(personRect.w, personRect.h);
-      person.pos(personRect.x - rect2.x, personRect.y - rect2.y);
+      person.pos(personRect.x - rect4.x, personRect.y - rect4.y);
       person.mouseEnabled = false;
       const appearance = this.soldierAppearance(state, soldier);
       drawHallUnit(
@@ -31794,11 +31794,11 @@
         appearance.weapon
       );
       card.addChild(person);
-      const name = text(soldier.label, 13, selected ? Palette.blue.accent : Palette.textDark, rect2.w - 8, "center");
+      const name = text(soldier.label, 13, selected ? Palette.blue.accent : Palette.textDark, rect4.w - 8, "center");
       name.name = `people-owner-card-name-${soldier.id}`;
       name.pos(4, personRect.h + 2);
       card.addChild(name);
-      const gear = text(this.soldierGearLine(state, soldier), 12, Palette.textMuted, rect2.w - 8, "center");
+      const gear = text(this.soldierGearLine(state, soldier), 12, Palette.textMuted, rect4.w - 8, "center");
       gear.pos(4, personRect.h + 18);
       card.addChild(gear);
     }
@@ -31875,7 +31875,7 @@
       hint.addChild(note);
     }
     renderSlot(layer, slot, state) {
-      const rect2 = peopleEquipSlotRect(slot);
+      const rect4 = peopleEquipSlotRect(slot);
       const gear = state.gear.find((entry) => entry.slot === slot);
       const hover = state.hoverSlot === slot;
       const dragPlan = state.dragTargets?.slots[slot];
@@ -31885,14 +31885,14 @@
       const dragValidHover = hover && dragPlaceable;
       const card = new Laya.Sprite();
       card.name = `people-prep-slot-${slot}`;
-      card.size(rect2.w, rect2.h);
-      card.pos(rect2.x, rect2.y);
+      card.size(rect4.w, rect4.h);
+      card.pos(rect4.x, rect4.y);
       drawInkRoundRect(
         card.graphics,
         0,
         0,
-        rect2.w,
-        rect2.h,
+        rect4.w,
+        rect4.h,
         8,
         dragInvalid ? Palette.red.hpGhost : dragValidHover ? "rgba(94,140,58,0.16)" : hover ? Palette.blue.hpGhost : dragCompatible ? "rgba(47,111,179,0.10)" : Palette.paperLight,
         dragInvalid ? Palette.heart : dragValidHover ? Palette.good : hover ? Palette.blue.accent : dragCompatible ? Palette.blue.accent : Palette.inkSoft,
@@ -31914,7 +31914,7 @@
           "right"
         );
         badge.name = `people-slot-drop-${slot}`;
-        badge.pos(rect2.w - 66, 6);
+        badge.pos(rect4.w - 66, 6);
         card.addChild(badge);
       }
       if (gear?.item) {
@@ -31948,7 +31948,7 @@
           }
         });
         off.view.name = `people-unequip-${slot}`;
-        off.view.pos(rect2.w - 58, rect2.h - 26);
+        off.view.pos(rect4.w - 58, rect4.h - 26);
         card.addChild(off.view);
       } else {
         drawInkRoundRect(card.graphics, 6, 24, 44, 44, 7, Palette.paper, Palette.inkSoft, 1, 25);
@@ -32759,32 +32759,32 @@
       this.chips().forEach((box, index) => this.renderChip(box, index));
     }
     renderChip(box, index) {
-      const rect2 = peopleWarehouseBoxRect(index);
+      const rect4 = peopleWarehouseBoxRect(index);
       const chip = new Laya.Sprite();
       chip.name = box.purchased ? `people-warehouse-box-${box.id}` : `people-warehouse-buy-${box.id}`;
-      chip.size(rect2.w, rect2.h);
-      chip.pos(localX(rect2.x), localY(rect2.y));
+      chip.size(rect4.w, rect4.h);
+      chip.pos(localX(rect4.x), localY(rect4.y));
       const selected = box.purchased && box.id === this.selectedBoxId;
       chip.mouseEnabled = true;
       drawInkRoundRect(
         chip.graphics,
         0,
         0,
-        rect2.w,
-        rect2.h,
+        rect4.w,
+        rect4.h,
         7,
         selected ? Palette.paperLight : Palette.paper,
         selected ? Palette.blue.accent : Palette.inkSoft,
         selected ? 2.4 : 1.2,
         58 + index
       );
-      if (selected) chip.graphics.drawRect(4, 6, 3, rect2.h - 12, Palette.blue.accent);
+      if (selected) chip.graphics.drawRect(4, 6, 3, rect4.h - 12, Palette.blue.accent);
       chip.on(Laya.Event.CLICK, this, () => {
         if (box.purchased) this.selectBox(box.id);
         else this.purchase(box.id);
       });
       this.view.addChild(chip);
-      const titleRect = peopleWarehouseChipTitleRect(rect2);
+      const titleRect = peopleWarehouseChipTitleRect(rect4);
       const name = makeText2(
         fitText2(box.name, 6),
         13,
@@ -32792,10 +32792,10 @@
         { bold: true, width: titleRect.w }
       );
       name.name = `people-warehouse-box-title-${box.id}`;
-      name.pos(titleRect.x - rect2.x, titleRect.y - rect2.y);
+      name.pos(titleRect.x - rect4.x, titleRect.y - rect4.y);
       name.mouseEnabled = false;
       chip.addChild(name);
-      const metaRect = peopleWarehouseChipMetaRect(rect2);
+      const metaRect = peopleWarehouseChipMetaRect(rect4);
       if (box.purchased) {
         const meta = makeText2(
           `${box.columns}\xD7${box.rows} \xB7 ${box.usedCells}/${box.totalCells}`,
@@ -32804,19 +32804,19 @@
           { width: metaRect.w }
         );
         meta.name = `people-warehouse-box-meta-${box.id}`;
-        meta.pos(metaRect.x - rect2.x, metaRect.y - rect2.y);
+        meta.pos(metaRect.x - rect4.x, metaRect.y - rect4.y);
         meta.mouseEnabled = false;
         chip.addChild(meta);
         const label2 = makeText2("\u6574\u7406", 9, Palette.textMuted, { width: 24 });
         label2.name = `people-warehouse-organize-label-${box.id}`;
-        label2.pos(rect2.w - 50, 18);
+        label2.pos(rect4.w - 50, 18);
         label2.mouseEnabled = false;
         chip.addChild(label2);
         const mark = new Laya.Sprite();
-        const organize = peopleWarehouseOrganizeRect(rect2);
+        const organize = peopleWarehouseOrganizeRect(rect4);
         const checked = this.organize.includes(box.id);
         mark.size(organize.w, organize.h);
-        mark.pos(organize.x - rect2.x, organize.y - rect2.y);
+        mark.pos(organize.x - rect4.x, organize.y - rect4.y);
         mark.mouseEnabled = false;
         drawInkRoundRect(
           mark.graphics,
@@ -32843,7 +32843,7 @@
         const hit = new Laya.Sprite();
         hit.name = `people-warehouse-organize-${box.id}`;
         hit.size(54, 18);
-        hit.pos(rect2.w - 54, 16);
+        hit.pos(rect4.w - 54, 16);
         hit.mouseEnabled = true;
         hit.on(Laya.Event.CLICK, this, (event) => {
           event.stopPropagation();
@@ -32855,9 +32855,9 @@
           `${box.columns}\xD7${box.rows} \xB7 ${box.price} \u91D1\u5E01`,
           10,
           Palette.textMuted,
-          { width: rect2.w - 16 }
+          { width: rect4.w - 16 }
         );
-        price.pos(8, metaRect.y - rect2.y);
+        price.pos(8, metaRect.y - rect4.y);
         price.mouseEnabled = false;
         chip.addChild(price);
       }
@@ -32884,20 +32884,20 @@
     }
     /** Visible protection toggle for the selected warehouse item. */
     renderLockToggle() {
-      const rect2 = peopleWarehouseLockRect();
+      const rect4 = peopleWarehouseLockRect();
       const selected = this.selectedId ? this.gear(this.selectedId) : null;
       const locked = isAutoEquipLocked(selected);
       const label2 = !selected ? "\u4FDD\u62A4\u88C5\u5907" : locked ? "\u53D6\u6D88\u4FDD\u62A4" : "\u4FDD\u62A4\u6B64\u88C5\u5907";
       const button = new Button(label2, {
-        width: rect2.w,
-        height: rect2.h,
+        width: rect4.w,
+        height: rect4.h,
         variant: locked ? "paper" : selected ? "dark" : "paper",
         fontSize: 11,
         disabled: !selected,
         onClick: () => this.toggleAutoEquipLock()
       });
       button.view.name = "people-warehouse-lock-toggle";
-      button.view.pos(localX(rect2.x), localY(rect2.y));
+      button.view.pos(localX(rect4.x), localY(rect4.y));
       this.view.addChild(button.view);
     }
     /** Flip the protected flag; the host owns the store write and the repaint. */
@@ -33031,8 +33031,8 @@
       );
       bar.mouseEnabled = true;
       this.view.addChild(bar);
-      const place = (button, rect2) => {
-        button.view.pos(rect2.x - layout.bar.x, rect2.y - layout.bar.y);
+      const place = (button, rect4) => {
+        button.view.pos(rect4.x - layout.bar.x, rect4.y - layout.bar.y);
         bar.addChild(button.view);
       };
       const active = this.selection.active;
@@ -33320,8 +33320,8 @@
       );
       this.actionBar.mouseEnabled = true;
       this.view.addChild(this.actionBar);
-      const place = (button, rect2) => {
-        button.view.pos(rect2.x - 24, rect2.y - 836);
+      const place = (button, rect4) => {
+        button.view.pos(rect4.x - 24, rect4.y - 836);
         this.actionBar.addChild(button.view);
       };
       this.tidyButton = new Button("\u4E00\u952E\u6574\u7406", {
@@ -33649,11 +33649,11 @@
       title.pos(22, 20);
       title.mouseEnabled = false;
       root.addChild(title);
-      const panel = (rect2, alpha) => {
+      const panel = (rect4, alpha) => {
         const plate = new Laya.Sprite();
-        plate.size(rect2.w, rect2.h);
-        plate.pos(rect2.x, rect2.y);
-        drawInkRoundRect(plate.graphics, 0, 0, rect2.w, rect2.h, 10, Palette.paper, Palette.inkSoft, 1.4, 40);
+        plate.size(rect4.w, rect4.h);
+        plate.pos(rect4.x, rect4.y);
+        drawInkRoundRect(plate.graphics, 0, 0, rect4.w, rect4.h, 10, Palette.paper, Palette.inkSoft, 1.4, 40);
         plate.alpha = alpha;
         plate.mouseEnabled = false;
         root.addChild(plate);
@@ -34187,17 +34187,17 @@
       drawInkRoundRect(icon.graphics, 1, 9, 16, 12, 3, Palette.paperDark, Palette.textMuted, 1.2, 59);
       parent.addChild(icon);
     }
-    drawCheckbox(parent, rect2, checked) {
+    drawCheckbox(parent, rect4, checked) {
       const mark = new Laya.Sprite();
-      mark.size(rect2.width, rect2.height);
-      mark.pos(rect2.x, rect2.y);
+      mark.size(rect4.width, rect4.height);
+      mark.pos(rect4.x, rect4.y);
       mark.mouseEnabled = false;
       drawInkRoundRect(
         mark.graphics,
         0,
         0,
-        rect2.width,
-        rect2.height,
+        rect4.width,
+        rect4.height,
         4,
         checked ? Palette.blue.accent : Palette.paperLight,
         Palette.ink,
@@ -34209,12 +34209,12 @@
           0,
           0,
           [
-            rect2.width * 0.24,
-            rect2.height * 0.52,
-            rect2.width * 0.44,
-            rect2.height * 0.72,
-            rect2.width * 0.78,
-            rect2.height * 0.3
+            rect4.width * 0.24,
+            rect4.height * 0.52,
+            rect4.width * 0.44,
+            rect4.height * 0.72,
+            rect4.width * 0.78,
+            rect4.height * 0.3
           ],
           Palette.paperLight,
           2.2
@@ -35127,20 +35127,20 @@
       PEOPLE_PREP_SLOTS.forEach((slot, index) => {
         const column = index % 2;
         const row = Math.floor(index / 2);
-        const rect2 = { x: 10 + column * 350, y: 32 + row * 46, width: 340, height: 42 };
+        const rect4 = { x: 10 + column * 350, y: 32 + row * 46, width: 340, height: 42 };
         const itemId = loadoutSlotId(this.state.loadouts[hero], slot);
         const item = itemId ? this.state.inventory.find((entry) => entry.id === itemId) : void 0;
         const durability = item ? getGearDurability(item) : null;
         const cell = new Laya.Sprite();
         cell.name = `warehouse-loadout-slot-${slot}`;
-        cell.size(rect2.width, rect2.height);
-        cell.pos(rect2.x, rect2.y);
+        cell.size(rect4.width, rect4.height);
+        cell.pos(rect4.x, rect4.y);
         drawInkRoundRect(
           cell.graphics,
           0,
           0,
-          rect2.width,
-          rect2.height,
+          rect4.width,
+          rect4.height,
           6,
           Palette.paper,
           this.selectedId && item?.id === this.selectedId ? Palette.blue.accent : Palette.inkSoft,
@@ -35161,7 +35161,7 @@
           `${prepSlotLabel(slot)}${slot === "shield" ? "\xB7\u72EC\u7ACB" : ""}\u3000${item ? shortName(item.blueprint.name, 7) : "\u7A7A"}`,
           12,
           durability?.broken ? Palette.heart : item ? Palette.textDark : Palette.textMuted,
-          { width: rect2.width - (item ? 66 : 12), align: "left" }
+          { width: rect4.width - (item ? 66 : 12), align: "left" }
         );
         label2.pos(8, 5);
         label2.mouseEnabled = false;
@@ -35170,7 +35170,7 @@
           item ? `${QUALITY_META[item.blueprint.quality].label} \xB7 ${durability?.current ?? 0}/${durability?.max ?? 0}` : "\u7A7A\u69FD\u4F4D",
           10,
           Palette.textMuted,
-          { width: rect2.width - 70 }
+          { width: rect4.width - 70 }
         );
         meta.pos(8, 23);
         meta.mouseEnabled = false;
@@ -35187,7 +35187,7 @@
             }
           });
           off.view.name = `warehouse-unequip-${slot}`;
-          off.view.pos(rect2.width - 58, 9);
+          off.view.pos(rect4.width - 58, 9);
           cell.addChild(off.view);
           this.loadoutButtons.push(off);
         }
@@ -35659,11 +35659,11 @@
     const entry = CONQUEST_DOCK_LAYOUT.entry;
     const originX = CONQUEST_LAYOUT.bottom.x;
     const originY = CONQUEST_LAYOUT.bottom.y;
-    const at2 = (rect2) => ({
-      x: originX + rect2.x,
-      y: originY + rect2.y,
-      w: rect2.w,
-      h: rect2.h
+    const at2 = (rect4) => ({
+      x: originX + rect4.x,
+      y: originY + rect4.y,
+      w: rect4.w,
+      h: rect4.h
     });
     return {
       entries: Array.from(
@@ -35789,53 +35789,20 @@
     };
   }
   function buildMobileBattleLayout(profile) {
-    const { width, height, portrait, inset, touch } = profile;
-    if (portrait) {
-      const bandH2 = inset * 2 + touch * 2 + 6;
-      const frame = { x: 0, y: bandH2, w: width, h: Math.max(120, height - bandH2) };
-      const row1 = inset;
-      const row2 = inset + touch + 6;
-      return {
-        frame,
-        dockHidden: true,
-        band: {
-          h: bandH2,
-          compact: false,
-          time: { x: inset + 4, y: row1 + 10, w: 140, h: touch },
-          phase: { x: 150, y: row1 + 12, w: Math.max(0, width - inset * 2 - touch * 2 - 156), h: touch },
-          hp: { x: inset, y: row2 + 13, w: Math.max(1, width - inset * 2 - touch * 3 - 12), h: 18 },
-          pause: { x: width - inset - touch * 2 - 6, y: row1, w: touch, h: touch },
-          exit: { x: width - inset - touch, y: row1, w: touch, h: touch },
-          speed: {
-            x: width - inset - touch * 3 - 12,
-            y: row2,
-            w: touch,
-            h: touch
-          }
-        }
-      };
-    }
-    const bandH = Math.max(inset * 2 + touch, 56);
-    const buttonY = Math.max(Math.round((bandH - touch) / 2), 0);
-    const frameH = Math.max(120, height - bandH);
-    const exitX = width - inset - touch;
-    const speedX = exitX - touch - 6;
-    const pauseX = speedX - touch - 6;
-    const timeW = Math.min(140, Math.max(64, Math.round(width * 0.16)));
-    const hpW = Math.min(240, Math.max(96, Math.round(width * 0.3)));
-    const hpX = inset + 4 + timeW + 10;
+    const { width, height } = profile;
+    const zero = { x: 0, y: 0, w: 0, h: 0 };
     return {
-      frame: { x: 0, y: bandH, w: width, h: frameH },
+      frame: { x: 0, y: 0, w: width, h: Math.max(120, height) },
       dockHidden: true,
       band: {
-        h: bandH,
+        h: 0,
         compact: true,
-        time: { x: inset + 4, y: Math.round((bandH - 20) / 2), w: timeW, h: 20 },
+        time: zero,
         phase: null,
-        hp: { x: hpX, y: Math.round((bandH - 18) / 2), w: Math.max(96, Math.min(hpW, pauseX - 10 - hpX)), h: 18 },
-        pause: { x: pauseX, y: buttonY, w: touch, h: touch },
-        speed: { x: speedX, y: buttonY, w: touch, h: touch },
-        exit: { x: exitX, y: buttonY, w: touch, h: touch }
+        hp: { ...zero },
+        pause: { ...zero },
+        speed: { ...zero },
+        exit: { ...zero }
       }
     };
   }
@@ -39235,8 +39202,8 @@
   function overlaps(a, b, gap = 2) {
     return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
   }
-  function rectOverlapsAny(rect2, others, gap = 2) {
-    return others.some((other) => overlaps(rect2, other, gap));
+  function rectOverlapsAny(rect4, others, gap = 2) {
+    return others.some((other) => overlaps(rect4, other, gap));
   }
   function chooseLabelPlacement(input) {
     const margin = 8;
@@ -39252,8 +39219,8 @@
       for (const offset of offsets) {
         const y = base + offset;
         if (y < margin || y > maxY) continue;
-        const rect2 = { x, y, w: width, h: height };
-        if (!rectOverlapsAny(rect2, input.occupied)) return { x, y };
+        const rect4 = { x, y, w: width, h: height };
+        if (!rectOverlapsAny(rect4, input.occupied)) return { x, y };
         if (!fallback) fallback = { x, y };
       }
     }
@@ -39370,7 +39337,7 @@
     let y = anchor.y + anchorH + gap;
     let flippedY = false;
     const belowHitsAvoid = avoid.some(
-      (rect2) => intersects({ x, y, w: size.w, h: size.h }, rect2)
+      (rect4) => intersects({ x, y, w: size.w, h: size.h }, rect4)
     );
     if (y + size.h > maxY || belowHitsAvoid) {
       const above = anchor.y - gap - size.h;
@@ -39380,8 +39347,8 @@
       }
     }
     for (const avoidRect of avoid) {
-      const rect2 = { x, y, w: size.w, h: size.h };
-      if (!intersects(rect2, avoidRect)) continue;
+      const rect4 = { x, y, w: size.w, h: size.h };
+      if (!intersects(rect4, avoidRect)) continue;
       y = avoidRect.y - gap - size.h;
       flippedY = true;
     }
@@ -39983,9 +39950,9 @@
   var CONQUEST_DOCK_TOP_STAGE = CONQUEST_LAYOUT.bottom.y;
   var CONQUEST_MAP_ART_SEED = 20261130;
   var MAP_ART_PAPER_ALPHA = 0.3;
-  function labelHitsOverlay(rect2, overlay) {
+  function labelHitsOverlay(rect4, overlay) {
     if (!overlay) return false;
-    return rect2.x < overlay.x + overlay.w && rect2.x + rect2.w > overlay.x && rect2.y < overlay.y + overlay.h && rect2.y + rect2.h > overlay.y;
+    return rect4.x < overlay.x + overlay.w && rect4.x + rect4.w > overlay.x && rect4.y < overlay.y + overlay.h && rect4.y + rect4.h > overlay.y;
   }
   function labelInsideOverlay(x, y, overlay) {
     if (!overlay) return false;
@@ -40008,11 +39975,11 @@
     minStagePerCss: 0.5,
     maxStagePerCss: 2.5
   };
-  function rectContains2(rect2, x, y) {
-    return x >= rect2.x && x <= rect2.x + rect2.w && y >= rect2.y && y <= rect2.y + rect2.h;
+  function rectContains2(rect4, x, y) {
+    return x >= rect4.x && x <= rect4.x + rect4.w && y >= rect4.y && y <= rect4.y + rect4.h;
   }
   function rectsContain(rects, x, y) {
-    return rects.some((rect2) => rectContains2(rect2, x, y));
+    return rects.some((rect4) => rectContains2(rect4, x, y));
   }
   function pickMapHit(candidates, px, py) {
     const pick2 = (rectsOf) => {
@@ -40035,16 +40002,16 @@
     return pick2((candidate) => candidate.texts) ?? pick2((candidate) => candidate.art) ?? pick2((candidate) => candidate.badges);
   }
   function toScreenRects(rects) {
-    return rects.map((rect2) => ({ x: rect2.x, y: rect2.y, w: rect2.w, h: rect2.h }));
+    return rects.map((rect4) => ({ x: rect4.x, y: rect4.y, w: rect4.w, h: rect4.h }));
   }
   function diagnosticsOf(candidates, px, py) {
     const texts = [];
     const art = [];
     const badges = [];
     for (const candidate of candidates) {
-      for (const rect2 of candidate.texts) if (rectContains2(rect2, px, py)) texts.push({ id: candidate.id, rect: rect2 });
-      for (const rect2 of candidate.art) if (rectContains2(rect2, px, py)) art.push({ id: candidate.id, rect: rect2 });
-      for (const rect2 of candidate.badges) if (rectContains2(rect2, px, py)) badges.push({ id: candidate.id, rect: rect2 });
+      for (const rect4 of candidate.texts) if (rectContains2(rect4, px, py)) texts.push({ id: candidate.id, rect: rect4 });
+      for (const rect4 of candidate.art) if (rectContains2(rect4, px, py)) art.push({ id: candidate.id, rect: rect4 });
+      for (const rect4 of candidate.badges) if (rectContains2(rect4, px, py)) badges.push({ id: candidate.id, rect: rect4 });
     }
     const chosen = pickMapHit(candidates, px, py);
     const reason = (() => {
@@ -40717,8 +40684,8 @@
       );
       this.label.pos(left, top);
       this.speedLabel.pos(left, top + 20);
-      const rect2 = { x: left, y: top, w: 140, h: this.labelHeight() };
-      this.label.visible = this.label.visible && !labelHitsOverlay(rect2, overlay);
+      const rect4 = { x: left, y: top, w: 140, h: this.labelHeight() };
+      this.label.visible = this.label.visible && !labelHitsOverlay(rect4, overlay);
       this.speedLabel.visible = this.speedLabel.visible && this.label.visible;
     }
     labelHeight() {
@@ -41145,14 +41112,14 @@
      * (`MAP_POINTER.hitCssPx` / `hitTouchCssPx`, converted with the live
      * stage-per-CSS factor), never design-pixel sizes.
      */
-    setViewport(rect2) {
-      if (rect2.w <= 0 || rect2.h <= 0) return;
-      this.viewport = { x: rect2.x, y: rect2.y, width: rect2.w, height: rect2.h };
-      this.view.pos(rect2.x, rect2.y);
-      this.view.size(rect2.w, rect2.h);
-      this.clip.size(rect2.w, rect2.h);
-      this.clip.scrollRect = new Laya.Rectangle(0, 0, rect2.w, rect2.h);
-      this.backdrop.size(rect2.w, rect2.h);
+    setViewport(rect4) {
+      if (rect4.w <= 0 || rect4.h <= 0) return;
+      this.viewport = { x: rect4.x, y: rect4.y, width: rect4.w, height: rect4.h };
+      this.view.pos(rect4.x, rect4.y);
+      this.view.size(rect4.w, rect4.h);
+      this.clip.size(rect4.w, rect4.h);
+      this.clip.scrollRect = new Laya.Rectangle(0, 0, rect4.w, rect4.h);
+      this.backdrop.size(rect4.w, rect4.h);
       this.camera = clampCamera(this.camera, this.viewport, this.fitZoomFloor);
       this.fitZoomFloor = this.mobileUi ? zoomFloorFor(this.fitPoints, this.viewport) : MIN_ZOOM;
       this.camera = clampCamera(this.camera, this.viewport, this.fitZoomFloor);
@@ -41598,21 +41565,21 @@
       const occupied = [];
       for (const marker of this.townMarkers.values()) {
         if (!marker.view.visible) continue;
-        for (const rect2 of marker.geometry().art) {
-          const surface = this.surfaceRect(marker.view, rect2);
+        for (const rect4 of marker.geometry().art) {
+          const surface = this.surfaceRect(marker.view, rect4);
           occupied.push({ x: surface.x, y: surface.y, w: surface.w, h: surface.h });
         }
       }
       for (const marker of this.partyMarkers.values()) {
         if (!marker.view.visible) continue;
-        for (const rect2 of marker.geometry().art) {
-          const surface = this.surfaceRect(marker.view, rect2);
+        for (const rect4 of marker.geometry().art) {
+          const surface = this.surfaceRect(marker.view, rect4);
           occupied.push({ x: surface.x, y: surface.y, w: surface.w, h: surface.h });
         }
       }
       if (this.playerMarker?.view.visible) {
-        for (const rect2 of this.playerMarker.geometry().art) {
-          const surface = this.surfaceRect(this.playerMarker.view, rect2);
+        for (const rect4 of this.playerMarker.geometry().art) {
+          const surface = this.surfaceRect(this.playerMarker.view, rect4);
           occupied.push({ x: surface.x, y: surface.y, w: surface.w, h: surface.h });
         }
       }
@@ -41680,15 +41647,15 @@
       return after.y !== before || this.playerLabelTouchesOther(after);
     }
     /** A cheap, allocation-free probe: does the own label now touch another label? */
-    playerLabelTouchesOther(rect2) {
+    playerLabelTouchesOther(rect4) {
       const overlaps2 = (a, b) => a.x < b.x + b.w + 2 && a.x + a.w + 2 > b.x && a.y < b.y + b.h + 2 && a.y + a.h + 2 > b.y;
       for (const marker of this.townMarkers.values()) {
         if (!marker.view.visible || !marker.hasVisibleName()) continue;
-        if (overlaps2(rect2, marker.labelBounds())) return true;
+        if (overlaps2(rect4, marker.labelBounds())) return true;
       }
       for (const marker of this.partyMarkers.values()) {
         if (!marker.view.visible || !marker.hasVisibleLabel()) continue;
-        if (overlaps2(rect2, marker.labelBounds())) return true;
+        if (overlaps2(rect4, marker.labelBounds())) return true;
       }
       return false;
     }
@@ -42064,10 +42031,10 @@
      * included). Candidate rects and pointer points therefore can never describe
      * two different frames.
      */
-    surfaceRect(host, rect2) {
-      const topLeft = this.view.globalToLocal(host.localToGlobal(new Laya.Point(rect2.x, rect2.y)));
+    surfaceRect(host, rect4) {
+      const topLeft = this.view.globalToLocal(host.localToGlobal(new Laya.Point(rect4.x, rect4.y)));
       const bottomRight = this.view.globalToLocal(
-        host.localToGlobal(new Laya.Point(rect2.x + rect2.w, rect2.y + rect2.h))
+        host.localToGlobal(new Laya.Point(rect4.x + rect4.w, rect4.y + rect4.h))
       );
       return {
         x: topLeft.x,
@@ -42086,12 +42053,12 @@
       const candidates = [];
       const covered = this.blockedScreenRects();
       const viewport = this.stageViewport();
-      const usable = (rect2) => rect2.w > 0 && rect2.h > 0 && rect2.x + rect2.w > 0 && rect2.y + rect2.h > 0 && rect2.x < viewport.x + viewport.w && rect2.y < viewport.y + viewport.h && !covered.some((block) => labelHitsOverlay(rect2, block));
+      const usable = (rect4) => rect4.w > 0 && rect4.h > 0 && rect4.x + rect4.w > 0 && rect4.y + rect4.h > 0 && rect4.x < viewport.x + viewport.w && rect4.y < viewport.y + viewport.h && !covered.some((block) => labelHitsOverlay(rect4, block));
       const push = (id, kind, marker) => {
         if (!marker.view.visible) return;
         const geometry = marker.geometry();
-        const texts = geometry.texts.map((rect2) => this.surfaceRect(geometry.textHost, rect2)).filter(usable);
-        const art = geometry.art.map((rect2) => this.surfaceRect(geometry.artHost, rect2)).filter(usable);
+        const texts = geometry.texts.map((rect4) => this.surfaceRect(geometry.textHost, rect4)).filter(usable);
+        const art = geometry.art.map((rect4) => this.surfaceRect(geometry.artHost, rect4)).filter(usable);
         const target = this.surfaceRect(geometry.targetHost, geometry.target);
         const badges = usable(target) ? [target] : [];
         if (texts.length === 0 && art.length === 0 && badges.length === 0) return;
@@ -42180,8 +42147,8 @@
       const labels = [];
       for (const candidate of candidates) {
         if (candidate.kind !== "town") continue;
-        for (const rect2 of candidate.texts) {
-          if (rectContains2(rect2, px, py)) labels.push({ id: candidate.id, rect: rect2 });
+        for (const rect4 of candidate.texts) {
+          if (rectContains2(rect4, px, py)) labels.push({ id: candidate.id, rect: rect4 });
         }
       }
       return { ...diagnostics, labels };
@@ -47550,21 +47517,68 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
   function at(id, x, y, w, h) {
     return { id, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
   }
-  var TACTICAL_PORTRAIT_STATUS_H = 38;
+  function rect2(x, y, w, h) {
+    return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+  }
+  var TACTICAL_ACTION_SAFE_GAP = 20;
   var TACTICAL_BOTTOM_RESERVE = 48 + 8;
-  function tacticalUsableViewport(input) {
-    const { frame, portrait, inset, touch } = input;
-    const top = inset + touch + 6 + (portrait ? TACTICAL_PORTRAIT_STATUS_H + 4 : 0);
+  function tacticalSafeInsets(inset, safe) {
+    const edge = Math.max(0, inset, 8);
     return {
-      x: frame.x,
-      y: frame.y + top,
-      w: frame.w,
-      h: Math.max(120, frame.h - top - (inset + TACTICAL_BOTTOM_RESERVE))
+      top: Math.max(edge, safe?.top ?? 0),
+      right: Math.max(edge, safe?.right ?? 0),
+      bottom: Math.max(edge, safe?.bottom ?? 0),
+      left: Math.max(edge, safe?.left ?? 0)
     };
+  }
+  function tacticalUsableViewport(input) {
+    const safe = tacticalSafeInsets(input.inset, input.safe);
+    return {
+      x: input.frame.x + safe.left,
+      y: input.frame.y + safe.top,
+      w: Math.max(1, input.frame.w - safe.left - safe.right),
+      h: Math.max(1, input.frame.h - safe.top - safe.bottom)
+    };
+  }
+  var MORE_ACTIONS = [
+    "pause",
+    "speed",
+    "squad",
+    "overview",
+    "follow",
+    "zoom-out",
+    "zoom-in",
+    "retreat",
+    "help",
+    "close"
+  ];
+  var MORE_LABELS = {
+    pause: "\u6682\u505C",
+    speed: "\u901F\u5EA6 1\xD7",
+    squad: "\u7F16\u961F",
+    overview: "\u5168\u56FE",
+    follow: "\u56DE\u82F1\u96C4",
+    "zoom-out": "\u955C\u5934 \u2212",
+    "zoom-in": "\u955C\u5934 +",
+    retreat: "\u64A4\u9000",
+    help: "\u64CD\u4F5C\u63D0\u793A",
+    close: "\u6536\u8D77"
+  };
+  function tacticalMoreLabel(action) {
+    return MORE_LABELS[action];
+  }
+  function tacticalMoreId(action) {
+    return `tactical-more-${action}`;
   }
   function buildTacticalLayout(input) {
     const { width, height, mobile, portrait, frame, touch, inset } = input;
-    const tapArea = { ...frame };
+    const safe = tacticalSafeInsets(inset, input.safe);
+    const tapArea = {
+      x: frame.x + safe.left,
+      y: frame.y + safe.top,
+      w: Math.max(1, frame.w - safe.left - safe.right),
+      h: Math.max(1, frame.h - safe.top - safe.bottom)
+    };
     const formations = [
       at("formation-line", 0, 0, 52, 44),
       at("formation-column", 0, 0, 52, 44),
@@ -47575,9 +47589,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       const barH = 88;
       const bar = { x: 0, y: height - barH, w: width, h: barH };
       const rowY = bar.y + 22;
-      const status2 = { x: 20, y: bar.y + 10, w: 568, h: 42 };
+      const status = { x: 20, y: bar.y + 10, w: 568, h: 42 };
       const start2 = at("conquest-tactical-start", 604, rowY, 120, 44);
-      const mode2 = at("conquest-tactical-mode", 740, rowY, 96, 44);
+      const mode = at("conquest-tactical-mode", 740, rowY, 96, 44);
       const squad2 = at("conquest-tactical-squad", 848, rowY, 70, 44);
       const commands2 = [
         at("command-hold", 930, rowY, 64, 44),
@@ -47595,10 +47609,14 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         mobile,
         portrait,
         frame,
+        safe,
         tapArea,
         bar,
-        status: status2,
-        mode: mode2,
+        status,
+        badge: null,
+        mode,
+        modeHero: null,
+        modeCommand: null,
         squad: squad2,
         camera: camera2,
         follow: follow2,
@@ -47606,95 +47624,138 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         zoomIn: zoomIn2,
         skill: skill2,
         start: start2,
+        more: null,
+        morePanel: null,
+        moreColumns: 0,
+        moreItems: [],
         commands: commands2,
         formations,
         joystick: null,
         joystickBase: null,
-        sheet: { x: Math.round((width - sheetW) / 2), y: Math.round((height - sheetH2) / 2), w: sheetW, h: sheetH2 },
+        sheet: rect2((width - sheetW) / 2, (height - sheetH2) / 2, sheetW, sheetH2),
         sheetColumns: 3
       };
     }
-    const skillW = 96;
-    const topY = frame.y + inset;
-    const modeW = portrait ? 80 : 88;
-    const squadW = portrait ? 60 : 64;
-    const cameraW = portrait ? 50 : 52;
-    const followW = portrait ? 66 : 68;
-    const mode = at("conquest-tactical-mode", frame.x + 8, topY, modeW, touch);
-    const squad = at("conquest-tactical-squad", mode.x + mode.w + 6, topY, squadW, touch);
-    const camera = at("conquest-tactical-camera", squad.x + squad.w + 6, topY, cameraW, touch);
-    const follow = at("conquest-tactical-follow", camera.x + camera.w + 6, topY, followW, touch);
-    const skill = at(
-      "conquest-tactical-skill",
-      frame.x + frame.w - inset - skillW,
-      topY,
-      skillW,
-      touch
-    );
-    const status = {
-      x: frame.x + 8,
-      y: topY + touch + 6,
-      w: Math.max(1, frame.w - 16),
-      // Landscape drops the second status line so the whole top overlay stays
-      // one compact row; portrait keeps two lines for longer, readable hints.
-      h: portrait ? 38 : 24
-    };
-    const bottom = frame.y + frame.h;
+    const pad = Math.max(inset, 8);
+    const topY = frame.y + safe.top;
+    const rightX = frame.x + frame.w - safe.right;
+    const actionRight = portrait ? rightX - pad : frame.x + frame.w - Math.max(safe.right + 8, 56);
+    const actionBottom = frame.y + frame.h - safe.bottom - TACTICAL_ACTION_SAFE_GAP;
+    const topH = touch;
+    const startW = portrait ? 148 : 156;
+    const startH = 48;
     const start = at(
       "conquest-tactical-start",
-      frame.x + frame.w - inset - 132,
-      bottom - inset - 48,
-      132,
-      48
+      actionRight - startW,
+      actionBottom - startH,
+      startW,
+      startH
     );
-    const commandW = 68;
+    const moreW = 52;
+    const more = at("conquest-tactical-more", rightX - pad - moreW, topY, moreW, topH);
+    const modeW = 44;
+    const modeHero = at(
+      "conquest-tactical-mode-hero",
+      more.x - 8 - modeW * 2,
+      topY,
+      modeW,
+      topH
+    );
+    const modeCommand = at(
+      "conquest-tactical-mode-command",
+      modeHero.x + modeW,
+      topY,
+      modeW,
+      topH
+    );
+    const badgeW = portrait ? 124 : 144;
+    const badge = rect2(frame.x + safe.left + pad - 4, topY, badgeW, topH);
+    const squadW = 76;
+    const squad = at(
+      "conquest-tactical-squad",
+      badge.x + badge.w + 6,
+      topY,
+      squadW,
+      topH
+    );
+    const skillW = portrait ? 78 : 84;
+    const skillH = 52;
+    const skill = at(
+      "conquest-tactical-skill",
+      actionRight - skillW,
+      actionBottom - skillH,
+      skillW,
+      skillH
+    );
+    const commandW = portrait ? 62 : 68;
     const commandGap = 6;
-    const commandY = bottom - inset - 44;
+    const commandY = actionBottom - 44;
     const commands = [
-      at("command-hold", frame.x + frame.w - inset - (commandW * 3 + commandGap * 2), commandY, commandW, 44),
-      at("command-charge", frame.x + frame.w - inset - (commandW * 2 + commandGap * 1), commandY, commandW, 44),
-      at("command-skirmish", frame.x + frame.w - inset - commandW, commandY, commandW, 44)
+      at("command-hold", actionRight - (commandW * 3 + commandGap * 2), commandY, commandW, 44),
+      at("command-charge", actionRight - (commandW * 2 + commandGap), commandY, commandW, 44),
+      at("command-skirmish", actionRight - commandW, commandY, commandW, 44)
     ];
-    const zoomOut = at(
-      "conquest-tactical-zoom-out",
-      frame.x + frame.w - inset - touch,
-      frame.y + Math.round(frame.h / 2) - touch - 4,
-      touch,
-      touch
-    );
-    const zoomIn = at(
-      "conquest-tactical-zoom-in",
-      frame.x + frame.w - inset - touch,
-      frame.y + Math.round(frame.h / 2) + 4,
-      touch,
-      touch
-    );
     const joystickBase = {
-      x: frame.x + 72,
-      y: bottom - 76,
-      r: 52
+      x: frame.x + safe.left + 64,
+      y: actionBottom - 52,
+      r: 48
     };
     const joystick = {
-      x: frame.x,
-      y: frame.y + Math.round(frame.h * 0.6),
-      w: Math.round(frame.w * 0.42),
-      h: Math.max(1, bottom - (frame.y + Math.round(frame.h * 0.6)))
+      x: frame.x + safe.left,
+      y: frame.y + Math.round(frame.h * 0.55),
+      w: Math.round(frame.w * 0.44),
+      h: Math.max(1, actionBottom - (frame.y + Math.round(frame.h * 0.55)) + 8)
     };
-    const sheetH = portrait ? Math.min(Math.round(frame.h * 0.62), 520) : Math.min(Math.round(frame.h * 0.9), 300);
+    const moreColumns = portrait ? 2 : frame.w >= 720 ? 4 : 3;
+    const cellW = 64;
+    const cellGap = 4;
+    const panelPad = 8;
+    const panelHeader = 30;
+    const moreRows = Math.ceil(MORE_ACTIONS.length / moreColumns);
+    const morePanelW = panelPad * 2 + moreColumns * cellW + (moreColumns - 1) * cellGap;
+    const morePanelH = panelHeader + panelPad * 2 + moreRows * touch + Math.max(0, moreRows - 1) * cellGap;
+    let morePanelY = more.y + more.h + 6;
+    const maxPanelBottom = frame.y + frame.h - safe.bottom - TACTICAL_ACTION_SAFE_GAP;
+    if (morePanelY + morePanelH > maxPanelBottom) morePanelY = Math.max(topY, maxPanelBottom - morePanelH);
+    const morePanel = rect2(more.x + more.w - morePanelW, morePanelY, morePanelW, morePanelH);
+    const moreItems = MORE_ACTIONS.map((action, index) => {
+      const col = index % moreColumns;
+      const row = Math.floor(index / moreColumns);
+      return at(
+        tacticalMoreId(action),
+        morePanel.x + panelPad + col * (cellW + cellGap),
+        morePanel.y + panelHeader + panelPad + row * (touch + cellGap),
+        cellW,
+        touch
+      );
+    });
+    const moreItem = (action) => moreItems.find((entry) => entry.id === tacticalMoreId(action)) ?? moreItems[0];
+    const camera = moreItem("overview");
+    const follow = moreItem("follow");
+    const zoomOut = moreItem("zoom-out");
+    const zoomIn = moreItem("zoom-in");
+    const sheetH = Math.min(
+      portrait ? Math.round(frame.h * 0.62) : Math.round(frame.h * 0.9),
+      portrait ? 520 : 320
+    );
     const sheet = {
-      x: frame.x + (portrait ? 0 : 8),
-      y: bottom - sheetH,
-      w: portrait ? frame.w : Math.min(560, frame.w - 16),
+      x: frame.x + (portrait ? 0 : safe.left + 8),
+      y: frame.y + frame.h - safe.bottom - sheetH,
+      w: portrait ? frame.w : Math.min(560, frame.w - safe.left - safe.right - 16),
       h: sheetH
     };
     return {
       mobile,
       portrait,
       frame,
+      safe,
       tapArea,
       bar: null,
-      status,
-      mode,
+      status: null,
+      badge,
+      mode: null,
+      modeHero,
+      modeCommand,
       squad,
       camera,
       follow,
@@ -47702,6 +47763,10 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       zoomIn,
       skill,
       start,
+      more,
+      morePanel,
+      moreColumns,
+      moreItems,
       commands,
       formations,
       joystick,
@@ -47710,60 +47775,1264 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       sheetColumns: portrait ? 2 : 3
     };
   }
-  function tacticalSheetRows(input) {
-    const { sheet, columns } = input;
-    const pad = 12;
-    const gap = 8;
-    const cellW = Math.max(44, Math.floor((sheet.w - pad * 2 - gap * (columns - 1)) / columns));
-    const rowH = 44;
-    const titleH = 30;
-    const top = sheet.y + titleH + pad;
-    const squadRows = input.squads.map((squad, index) => {
-      const col = index % columns;
-      const row = Math.floor(index / columns);
+
+  // src/ui/screens/conquest/tactical-squad-sheet-layout.ts
+  var TACTICAL_SQUAD_SHEET_TOUCH = 44;
+  var TACTICAL_SQUAD_SHEET_SAFE_RIGHT = 56;
+  var TACTICAL_SQUAD_SHEET_KINDS = [
+    "infantry",
+    "archer",
+    "cavalry",
+    "horseArcher"
+  ];
+  var TACTICAL_SQUAD_SHEET_FORMATIONS = [
+    "line",
+    "column",
+    "wedge",
+    "loose"
+  ];
+  function rect3(x, y, w, h) {
+    return {
+      x: Math.round(x),
+      y: Math.round(y),
+      w: Math.max(1, Math.round(w)),
+      h: Math.max(1, Math.round(h))
+    };
+  }
+  function safeNumber(value, fallback) {
+    return Number.isFinite(value) ? value : fallback;
+  }
+  function buildTacticalSquadSheetLayout(input) {
+    const boxW = Math.max(1, safeNumber(input.box.w, 1));
+    const boxH = Math.max(1, safeNumber(input.box.h, 1));
+    const short = boxH < 400;
+    const margin = short ? 6 : input.mobile ? 8 : 24;
+    const maxW = input.empty ? input.mobile ? 540 : 640 : 960;
+    const maxH = input.empty ? input.mobile ? 320 : 300 : input.portrait ? 760 : 500;
+    let panelW = Math.min(Math.max(1, boxW - margin * 2), maxW);
+    let panelH = Math.min(Math.max(1, boxH - margin * 2), maxH);
+    if (!input.empty && !input.portrait && boxH <= 380) {
+      panelH = Math.max(1, boxH - margin * 2);
+    }
+    const compact = !input.empty && panelH < 380;
+    const panelX = Math.round((boxW - panelW) / 2);
+    const panelY = Math.round((boxH - panelH) / 2);
+    const panel = rect3(panelX, panelY, panelW, panelH);
+    const pad = input.empty ? input.mobile ? 11 : 15 : compact ? 8 : input.mobile ? 12 : 16;
+    const headerH = input.empty || compact ? 50 : input.mobile ? 60 : 64;
+    const footerH = input.empty || compact ? 44 : input.mobile ? 50 : 54;
+    const closeW = compact || input.empty ? 58 : 64;
+    const closeH = TACTICAL_SQUAD_SHEET_TOUCH;
+    const close = rect3(
+      panelX + panelW - pad - closeW,
+      panelY + Math.max(3, Math.round((headerH - closeH) / 2)),
+      closeW,
+      closeH
+    );
+    const titleX = panelX + pad + 32;
+    const title = rect3(
+      titleX,
+      panelY + (compact || input.empty ? 7 : 10),
+      Math.max(80, close.x - titleX - 8),
+      compact || input.empty ? 22 : 26
+    );
+    const subtitle = rect3(
+      titleX,
+      panelY + (compact || input.empty ? 29 : 37),
+      title.w,
+      compact || input.empty ? 12 : 14
+    );
+    const bodyTop = panelY + headerH + (compact || input.empty ? 6 : 8);
+    const footerY = panelY + panelH - pad - footerH;
+    const body = rect3(
+      panelX + pad,
+      bodyTop,
+      panelW - pad * 2,
+      Math.max(1, footerY - (compact || input.empty ? 6 : 8) - bodyTop)
+    );
+    const gap = compact || input.empty ? 8 : 12;
+    const baseApplyW = compact || input.empty ? 132 : input.mobile ? 140 : 152;
+    const baseDismissW = compact || input.empty ? 76 : input.mobile ? 88 : 96;
+    const safeRight = input.portrait ? 0 : TACTICAL_SQUAD_SHEET_SAFE_RIGHT;
+    const ctaRight = Math.min(panelX + panelW - pad, boxW - safeRight);
+    const ctaRoom = Math.max(1, ctaRight - (panelX + pad));
+    const applyW = Math.min(baseApplyW, Math.max(88, Math.floor(ctaRoom * 0.62)));
+    const dismissW = Math.min(baseDismissW, Math.max(56, ctaRoom - gap - applyW));
+    const apply = rect3(ctaRight - applyW, footerY, applyW, footerH);
+    const dismiss = rect3(apply.x - gap - dismissW, footerY, dismissW, footerH);
+    const help = rect3(
+      panelX + pad,
+      footerY,
+      Math.max(1, dismiss.x - gap - (panelX + pad)),
+      footerH
+    );
+    const header = rect3(panelX, panelY, panelW, headerH);
+    const footer = rect3(panelX, footerY, panelW, footerH);
+    const narrow = panelW < 420;
+    const emptyBadge = input.empty ? rect3(
+      panelX + Math.round((panelW - 54) / 2),
+      body.y + Math.max(0, Math.round((body.h - 116) / 2)),
+      54,
+      54
+    ) : null;
+    const emptyTitle = emptyBadge ? rect3(panelX + pad, emptyBadge.y + 61, panelW - pad * 2, 28) : null;
+    const emptyHint = emptyTitle ? rect3(panelX + pad, emptyTitle.y + 31, panelW - pad * 2, 18) : null;
+    if (input.empty) {
       return {
-        id: squad.id,
-        label: squad.label,
-        rect: {
-          x: sheet.x + pad + col * (cellW + gap),
-          y: top + row * (rowH + gap),
-          w: cellW,
-          h: rowH
-        }
+        mode: "empty",
+        compact: true,
+        scroll: false,
+        contentHeight: emptyHint ? emptyHint.y + emptyHint.h - body.y : body.h,
+        panel,
+        header,
+        title,
+        subtitle,
+        close,
+        body,
+        footer,
+        help,
+        dismiss,
+        apply,
+        squadsHeading: rect3(0, 0, 1, 1),
+        squadsSummary: rect3(0, 0, 1, 1),
+        formationsHeading: rect3(0, 0, 1, 1),
+        formationsHint: rect3(0, 0, 1, 1),
+        squadCells: [],
+        all: null,
+        formationCells: [],
+        emptyBadge,
+        emptyTitle,
+        emptyHint,
+        narrow
       };
+    }
+    const sectionH = compact ? 16 : input.mobile ? 20 : 22;
+    const columnMode = !input.portrait && panelW >= 560;
+    if (columnMode) {
+      const columnGap = compact ? 12 : 20;
+      const leftW = Math.max(210, Math.floor((body.w - columnGap) * 0.42));
+      const rightW = Math.max(1, body.w - leftW - columnGap);
+      const rightX = body.x + leftW + columnGap;
+      const cellGap2 = compact ? 6 : 8;
+      const cellH2 = compact ? TACTICAL_SQUAD_SHEET_TOUCH : 56;
+      const cellW2 = Math.max(TACTICAL_SQUAD_SHEET_TOUCH, Math.floor((leftW - cellGap2) / 2));
+      const gridTop2 = body.y + sectionH + (compact ? 4 : 6);
+      const cards2 = [];
+      for (let index = 0; index < TACTICAL_SQUAD_SHEET_KINDS.length; index += 1) {
+        const kind = TACTICAL_SQUAD_SHEET_KINDS[index];
+        cards2.push({
+          kind,
+          rect: rect3(
+            body.x + index % 2 * (cellW2 + cellGap2),
+            gridTop2 + Math.floor(index / 2) * (cellH2 + cellGap2),
+            cellW2,
+            cellH2
+          )
+        });
+      }
+      const allY = gridTop2 + cellH2 * 2 + cellGap2 + (compact ? 6 : 8);
+      const allH = compact ? TACTICAL_SQUAD_SHEET_TOUCH : 50;
+      const all2 = rect3(body.x, allY, leftW, allH);
+      const formTop2 = body.y + sectionH + (compact ? 4 : 6);
+      const formGap2 = compact ? 6 : 8;
+      const formW2 = Math.max(TACTICAL_SQUAD_SHEET_TOUCH, Math.floor((rightW - formGap2) / 2));
+      const formH2 = Math.max(
+        TACTICAL_SQUAD_SHEET_TOUCH,
+        Math.floor((body.y + body.h - formTop2 - formGap2) / 2)
+      );
+      const formations2 = [];
+      for (let index = 0; index < TACTICAL_SQUAD_SHEET_FORMATIONS.length; index += 1) {
+        const kind = TACTICAL_SQUAD_SHEET_FORMATIONS[index];
+        formations2.push({
+          kind,
+          rect: rect3(
+            rightX + index % 2 * (formW2 + formGap2),
+            formTop2 + Math.floor(index / 2) * (formH2 + formGap2),
+            formW2,
+            formH2
+          )
+        });
+      }
+      const headingSplit2 = Math.max(56, Math.floor(leftW * 0.42));
+      const contentBottom2 = Math.max(all2.y + all2.h, formations2.at(-1).rect.y + formations2.at(-1).rect.h);
+      return {
+        mode: "columns",
+        compact,
+        scroll: contentBottom2 - body.y > body.h + 0.5,
+        contentHeight: contentBottom2 - body.y,
+        panel,
+        header,
+        title,
+        subtitle,
+        close,
+        body,
+        footer,
+        help,
+        dismiss,
+        apply,
+        squadsHeading: rect3(body.x, body.y, headingSplit2, sectionH),
+        squadsSummary: rect3(body.x + headingSplit2, body.y, leftW - headingSplit2, sectionH),
+        formationsHeading: rect3(rightX, body.y, Math.max(64, Math.floor(rightW * 0.34)), sectionH),
+        formationsHint: rect3(
+          rightX + Math.max(64, Math.floor(rightW * 0.34)),
+          body.y,
+          rightW - Math.max(64, Math.floor(rightW * 0.34)),
+          sectionH
+        ),
+        squadCells: cards2,
+        all: all2,
+        formationCells: formations2,
+        emptyBadge: null,
+        emptyTitle: null,
+        emptyHint: null,
+        narrow
+      };
+    }
+    const stackGap = compact ? 8 : input.mobile ? 10 : 12;
+    const cellGap = compact ? 6 : 8;
+    const cellH = compact ? TACTICAL_SQUAD_SHEET_TOUCH : input.mobile ? 56 : 52;
+    const cellW = Math.max(TACTICAL_SQUAD_SHEET_TOUCH, Math.floor((body.w - cellGap) / 2));
+    const gridTop = body.y + sectionH + (compact ? 4 : 6);
+    const cards = [];
+    for (let index = 0; index < TACTICAL_SQUAD_SHEET_KINDS.length; index += 1) {
+      const kind = TACTICAL_SQUAD_SHEET_KINDS[index];
+      cards.push({
+        kind,
+        rect: rect3(
+          body.x + index % 2 * (cellW + cellGap),
+          gridTop + Math.floor(index / 2) * (cellH + cellGap),
+          cellW,
+          cellH
+        )
+      });
+    }
+    const all = rect3(
+      body.x,
+      gridTop + cellH * 2 + cellGap + stackGap,
+      body.w,
+      compact ? TACTICAL_SQUAD_SHEET_TOUCH : 50
+    );
+    const formHeadingY = all.y + all.h + stackGap;
+    const formTop = formHeadingY + sectionH + (compact ? 4 : 6);
+    const formGap = compact ? 6 : 8;
+    const formW = Math.max(TACTICAL_SQUAD_SHEET_TOUCH, Math.floor((body.w - formGap) / 2));
+    const formH = compact ? 78 : input.mobile ? 104 : 92;
+    const formations = [];
+    for (let index = 0; index < TACTICAL_SQUAD_SHEET_FORMATIONS.length; index += 1) {
+      const kind = TACTICAL_SQUAD_SHEET_FORMATIONS[index];
+      formations.push({
+        kind,
+        rect: rect3(
+          body.x + index % 2 * (formW + formGap),
+          formTop + Math.floor(index / 2) * (formH + formGap),
+          formW,
+          formH
+        )
+      });
+    }
+    const headingSplit = Math.max(64, Math.floor(body.w * 0.44));
+    const contentBottom = Math.max(all.y + all.h, formations.at(-1).rect.y + formations.at(-1).rect.h);
+    return {
+      mode: "stack",
+      compact,
+      scroll: contentBottom - body.y > body.h + 0.5,
+      contentHeight: contentBottom - body.y,
+      panel,
+      header,
+      title,
+      subtitle,
+      close,
+      body,
+      footer,
+      help,
+      dismiss,
+      apply,
+      squadsHeading: rect3(body.x, body.y, headingSplit, sectionH),
+      squadsSummary: rect3(body.x + headingSplit, body.y, body.w - headingSplit, sectionH),
+      formationsHeading: rect3(body.x, formHeadingY, headingSplit, sectionH),
+      formationsHint: rect3(body.x + headingSplit, formHeadingY, body.w - headingSplit, sectionH),
+      squadCells: cards,
+      all,
+      formationCells: formations,
+      emptyBadge: null,
+      emptyTitle: null,
+      emptyHint: null,
+      narrow
+    };
+  }
+
+  // src/ui/screens/conquest/tactical-squad-sheet.ts
+  var DEFAULT_SQUAD_LABELS = {
+    infantry: "\u6B65\u5175",
+    archer: "\u5F13\u624B",
+    cavalry: "\u9A91\u5175",
+    horseArcher: "\u9A91\u5C04"
+  };
+  var PHASE_LABELS = {
+    deploy: "\u90E8\u7F72",
+    combat: "\u4EA4\u6218",
+    ended: "\u7ED3\u675F"
+  };
+  var FORMATION_DOTS = {
+    line: [
+      [0.08, 0.56],
+      [0.29, 0.56],
+      [0.5, 0.56],
+      [0.71, 0.56],
+      [0.92, 0.56]
+    ],
+    column: [
+      [0.5, 0.08],
+      [0.5, 0.29],
+      [0.5, 0.5],
+      [0.5, 0.71],
+      [0.5, 0.92]
+    ],
+    wedge: [
+      [0.5, 0.07],
+      [0.31, 0.37],
+      [0.69, 0.37],
+      [0.13, 0.7],
+      [0.5, 0.7],
+      [0.87, 0.7]
+    ],
+    loose: [
+      [0.08, 0.18],
+      [0.41, 0.12],
+      [0.83, 0.2],
+      [0.24, 0.52],
+      [0.65, 0.47],
+      [0.92, 0.61],
+      [0.11, 0.85],
+      [0.52, 0.8]
+    ]
+  };
+  function clampCount3(value) {
+    if (!Number.isFinite(value)) return 0;
+    return Math.max(0, Math.floor(value));
+  }
+  function clearChildren(node) {
+    const target = node;
+    if (typeof target.destroyChildren === "function") target.destroyChildren();
+    else target.removeChildren?.();
+  }
+  function textBox(text2, fontSize, color, rect4, align = "left", bold = false, font = Fonts.ui) {
+    const label2 = makeText2(text2, fontSize, color, {
+      font,
+      bold,
+      align,
+      width: Math.max(1, rect4.w),
+      height: Math.max(1, rect4.h),
+      wordWrap: false
     });
-    const rows = Math.max(1, Math.ceil(input.squads.length / columns));
-    const afterSquads = top + rows * (rowH + gap);
-    const allRow = {
-      x: sheet.x + pad,
-      y: afterSquads,
-      w: sheet.w - pad * 2,
-      h: rowH
-    };
-    const formationY = afterSquads + rowH + gap;
-    const formationW = Math.max(44, Math.floor((sheet.w - pad * 2 - gap * 3) / 4));
-    const formationRow = {
-      x: sheet.x + pad,
-      y: formationY,
-      w: sheet.w - pad * 2,
-      h: rowH
-    };
-    const formationCells = Array.from({ length: 4 }, (_unused, index) => ({
-      x: formationRow.x + index * (formationW + gap),
-      y: formationRow.y,
-      w: formationW,
-      h: rowH
-    }));
-    const closeRow = {
-      x: sheet.x + pad,
-      y: Math.min(sheet.y + sheet.h - pad - rowH, formationY + rowH + gap),
-      w: sheet.w - pad * 2,
-      h: rowH
-    };
-    return { squadRows, allRow, formationRow, formationCells, closeRow };
+    label2.pos(rect4.x, rect4.y);
+    label2.mouseEnabled = false;
+    return label2;
+  }
+  function drawFormationDots(sprite, formation, width, height, active) {
+    const ink = active ? CONQUEST_COLORS.parchmentLight : CONQUEST_COLORS.inkSoft;
+    const leader = active ? CONQUEST_COLORS.goldBright : CONQUEST_COLORS.copper;
+    const points = FORMATION_DOTS[formation];
+    for (let index = 0; index < points.length; index += 1) {
+      const point = points[index];
+      const cx = Math.round(point[0] * width);
+      const cy = Math.round(point[1] * height);
+      const isLeader = index === 0;
+      drawInkCircle(
+        sprite.graphics,
+        cx,
+        cy,
+        isLeader ? 4 : 2.8,
+        isLeader ? leader : ink,
+        active ? CONQUEST_COLORS.charcoal : null,
+        isLeader ? 1.2 : 0.7,
+        0.35,
+        index + (active ? 11 : 3)
+      );
+    }
+  }
+  function drawSquadMark(sprite, kind, size, color, accent) {
+    const g = sprite.graphics;
+    const c = size / 2;
+    if (kind === "infantry") {
+      drawInkPoly(
+        g,
+        [c, 4, size - 5, 7, size - 7, c + 4, c, size - 4, 7, c + 4, 5, 7],
+        null,
+        color,
+        2
+      );
+      g.drawLines(0, 0, [c, 8, c, size - 9], color, 1.8);
+      g.drawLines(0, 0, [c - 5, 12, c, 9, c + 5, 12], accent, 1.2);
+    } else if (kind === "archer") {
+      g.drawLines(0, 0, [size - 8, 5, size - 12, 9, size - 13, c, size - 12, size - 9, size - 8, size - 5], color, 1.9);
+      g.drawLines(0, 0, [size - 8, 5, size - 8, size - 5], accent, 1.2);
+      g.drawLines(0, 0, [5, c, size - 6, c], color, 1.8);
+      drawInkPoly(g, [size - 6, c, size - 11, c - 3, size - 11, c + 3], color, null, 1);
+    } else {
+      g.drawLines(
+        0,
+        0,
+        [c - 6, size - 5, c - 5, c + 4, c - 1, 9, c - 2, 5, c + 2, 7, c + 4, 3, c + 7, 6, c + 10, 8, c + 9, c + 3, c + 4, c + 5, c + 4, size - 5],
+        color,
+        1.8
+      );
+      g.drawLines(0, 0, [c - 1, 9, c - 5, c + 2], color, 1.2);
+      drawInkCircle(g, c + 6, c + 1, 1.2, color, null, 0.7, 0.2, 4);
+      if (kind === "horseArcher") {
+        g.drawLines(0, 0, [size - 4, 7, size - 8, 11, size - 8, size - 11, size - 4, size - 7], accent, 1.2);
+        g.drawLines(0, 0, [size - 9, c, size - 1, c], accent, 1.1);
+      }
+    }
+  }
+  var TacticalSquadSheet = class {
+    constructor(options) {
+      this.view = new Laya.Sprite();
+      this.destroyed = false;
+      this.layoutValue = null;
+      this.scroller = null;
+      this.bodyClip = null;
+      this.onWheel = (event) => {
+        const delta = Number(event?.delta ?? 0);
+        this.scroller?.wheel(delta);
+      };
+      this.box = options.box;
+      this.mobile = options.mobile;
+      this.portrait = options.portrait;
+      this.phase = options.phase;
+      this.squads = options.squads;
+      this.selectedKinds = options.selectedKinds;
+      this.formation = options.formation;
+      this.onPick = options.onPick;
+      this.onAll = options.onAll;
+      this.onFormation = options.onFormation;
+      this.onClose = options.onClose;
+      this.onApply = options.onApply;
+      this.view.name = "tactical-squad-sheet";
+      this.view.mouseEnabled = true;
+      this.view.mouseThrough = false;
+      this.view.zOrder = 900;
+      this.render();
+      if (options.parent) options.parent.addChild(this.view);
+    }
+    get layout() {
+      return this.layoutValue;
+    }
+    /** Fresh selection/formation/state from the controller; keeps the scene node. */
+    update(patch) {
+      if (this.destroyed) return;
+      if (patch.box) this.box = patch.box;
+      if (patch.mobile !== void 0) this.mobile = patch.mobile;
+      if (patch.portrait !== void 0) this.portrait = patch.portrait;
+      if (patch.phase !== void 0) this.phase = patch.phase;
+      if (patch.squads !== void 0) this.squads = patch.squads;
+      if (patch.selectedKinds !== void 0) this.selectedKinds = patch.selectedKinds;
+      if (patch.formation !== void 0) this.formation = patch.formation;
+      this.render();
+    }
+    /** Rotation/resize: new CSS box and platform flags, same logical selection. */
+    relayout(box, mobile = this.mobile, portrait = this.portrait) {
+      this.update({ box, mobile, portrait });
+    }
+    /** Escape hook for the controller. Never binds a global key listener. */
+    handleEscape() {
+      if (this.destroyed) return false;
+      this.onClose();
+      return true;
+    }
+    destroy() {
+      if (this.destroyed) return;
+      this.destroyed = true;
+      this.scroller?.destroy();
+      this.scroller = null;
+      this.bodyClip?.off(Laya.Event.MOUSE_WHEEL, this, this.onWheel);
+      this.bodyClip = null;
+      clearChildren(this.view);
+      this.view.removeSelf();
+      this.view.destroy(true);
+    }
+    // --------------------------------------------------------------- rendering
+    normalizedSquads() {
+      const supplied = /* @__PURE__ */ new Map();
+      for (const squad of this.squads) supplied.set(squad.kind, squad);
+      return TACTICAL_SQUAD_SHEET_KINDS.map((kind) => {
+        const source = supplied.get(kind);
+        const count = clampCount3(source?.count ?? 0);
+        const canSelect = count > 0 && source?.available !== false;
+        return {
+          kind,
+          label: source?.label?.trim() || DEFAULT_SQUAD_LABELS[kind] || kind,
+          count,
+          canSelect
+        };
+      });
+    }
+    render() {
+      if (this.destroyed) return;
+      this.scroller?.destroy();
+      this.scroller = null;
+      this.bodyClip = null;
+      clearChildren(this.view);
+      const squads = this.normalizedSquads();
+      const selectable = squads.filter((squad) => squad.canSelect);
+      const selected = new Set(
+        this.selectedKinds.filter((kind) => selectable.some((squad) => squad.kind === kind))
+      );
+      const empty = selectable.length === 0;
+      const selectedSquads = squads.filter((squad) => selected.has(squad.kind));
+      const selectedUnits = selectedSquads.reduce((sum, squad) => sum + squad.count, 0);
+      const totalUnits = selectable.reduce((sum, squad) => sum + squad.count, 0);
+      const allSelected = selectable.length > 0 && selectable.every((squad) => selected.has(squad.kind));
+      const layout = buildTacticalSquadSheetLayout({
+        box: this.box,
+        mobile: this.mobile,
+        portrait: this.portrait,
+        empty
+      });
+      this.layoutValue = layout;
+      this.view.size(this.box.w, this.box.h);
+      this.view.pos(this.box.x, this.box.y);
+      this.view.hitArea = new Laya.Rectangle(0, 0, this.box.w, this.box.h);
+      this.buildBackdrop();
+      this.buildShadow(layout);
+      const panel = this.buildPanel(layout);
+      this.buildHeader(panel, layout, empty);
+      const body = this.buildBody(panel, layout);
+      if (empty) this.buildEmpty(body, layout);
+      else {
+        this.buildSquadSection(body, layout, squads, selected, allSelected);
+        this.buildFormationSection(body, layout, selectedSquads.length);
+      }
+      this.buildFooter(panel, layout, empty, selectedSquads.length);
+      this.enableBodyScroll(layout, body);
+    }
+    buildBackdrop() {
+      const shade2 = new Laya.Sprite();
+      shade2.name = "tactical-sheet-backdrop";
+      shade2.size(this.box.w, this.box.h);
+      shade2.pos(0, 0);
+      shade2.mouseEnabled = true;
+      shade2.mouseThrough = false;
+      shade2.hitArea = new Laya.Rectangle(0, 0, this.box.w, this.box.h);
+      shade2.alpha = 0.62;
+      shade2.graphics.drawRect(0, 0, this.box.w, this.box.h, CONQUEST_COLORS.night);
+      this.view.addChild(shade2);
+    }
+    buildShadow(layout) {
+      const shadow = new Laya.Sprite();
+      shadow.name = "tactical-sheet-shadow";
+      shadow.size(layout.panel.w, layout.panel.h);
+      shadow.pos(layout.panel.x + 4, layout.panel.y + 6);
+      shadow.mouseEnabled = false;
+      shadow.alpha = 0.38;
+      drawInkRoundRect(
+        shadow.graphics,
+        0,
+        0,
+        layout.panel.w,
+        layout.panel.h,
+        12,
+        CONQUEST_COLORS.night,
+        null,
+        0,
+        21
+      );
+      this.view.addChild(shadow);
+    }
+    buildPanel(layout) {
+      const panel = new Laya.Sprite();
+      panel.name = "tactical-sheet-panel";
+      panel.size(layout.panel.w, layout.panel.h);
+      panel.pos(layout.panel.x, layout.panel.y);
+      panel.mouseEnabled = true;
+      panel.mouseThrough = false;
+      panel.hitArea = new Laya.Rectangle(0, 0, layout.panel.w, layout.panel.h);
+      const g = panel.graphics;
+      drawInkRoundRect(g, 0, 0, layout.panel.w, layout.panel.h, 12, CONQUEST_COLORS.parchment, CONQUEST_COLORS.ink, 2.2, 7);
+      drawInkRoundRect(g, 4, 4, layout.panel.w - 8, layout.panel.h - 8, 10, null, CONQUEST_COLORS.copper, 0.9, 9);
+      drawInkRoundRect(g, 2, 2, layout.panel.w - 4, layout.header.h - 2, 10, CONQUEST_COLORS.charcoal, null, 0, 4);
+      g.drawRect(12, layout.header.h - 2, layout.panel.w - 24, 2, CONQUEST_COLORS.gold);
+      g.drawRect(layout.panel.w - 16, 12, 2, 2, CONQUEST_COLORS.goldBright);
+      g.drawRect(14, 12, 2, 2, CONQUEST_COLORS.goldBright);
+      this.view.addChild(panel);
+      return panel;
+    }
+    buildHeader(panel, layout, empty) {
+      const px = layout.panel.x;
+      const py = layout.panel.y;
+      const flagX = layout.title.x - px - 22;
+      const flagTop = 9;
+      const flagBottom = layout.header.h - 10;
+      const pennant = new Laya.Sprite();
+      pennant.name = "tactical-sheet-pennant";
+      pennant.mouseEnabled = false;
+      drawInkLine(pennant.graphics, flagX, flagTop, flagX, flagBottom, CONQUEST_COLORS.goldBright, 2, {
+        amp: 0.4,
+        seed: 3
+      });
+      drawInkPoly(
+        pennant.graphics,
+        [flagX, flagTop + 2, flagX + 19, flagTop + 5, flagX, flagTop + 10],
+        CONQUEST_COLORS.goldBright,
+        CONQUEST_COLORS.ink,
+        0.6
+      );
+      drawInkPoly(
+        pennant.graphics,
+        [flagX, flagTop + 12, flagX + 14, flagTop + 15, flagX, flagTop + 19],
+        CONQUEST_COLORS.copper,
+        CONQUEST_COLORS.ink,
+        0.5
+      );
+      panel.addChild(pennant);
+      const titleRect = this.panelRect(layout, layout.title);
+      const titleNode = textBox(
+        "\u7F16\u961F\u5217\u9635",
+        empty ? 18 : layout.compact ? 18 : 21,
+        CONQUEST_COLORS.parchmentLight,
+        titleRect,
+        "left",
+        true,
+        Fonts.title
+      );
+      titleNode.name = "tactical-sheet-title";
+      panel.addChild(titleNode);
+      const subtitleRect = this.panelRect(layout, layout.subtitle);
+      const subtitle = empty ? `${PHASE_LABELS[this.phase]} \xB7 \u4EC5\u82F1\u96C4\u51FA\u6218` : `${PHASE_LABELS[this.phase]} \xB7 \u9009\u961F / \u9635\u578B`;
+      const subtitleNode = textBox(
+        subtitle,
+        layout.compact ? 10 : 11,
+        CONQUEST_COLORS.goldBright,
+        subtitleRect,
+        "left",
+        false
+      );
+      subtitleNode.name = "tactical-sheet-subtitle";
+      panel.addChild(subtitleNode);
+      const closeRect = this.panelRect(layout, layout.close);
+      const close = this.touchNode(closeRect, "tactical-sheet-close", () => this.onClose(), false);
+      const closeBg = new Laya.Sprite();
+      closeBg.mouseEnabled = false;
+      drawInkRoundRect(
+        closeBg.graphics,
+        0,
+        0,
+        closeRect.w,
+        closeRect.h,
+        7,
+        CONQUEST_COLORS.parchmentLight,
+        CONQUEST_COLORS.ink,
+        1.4,
+        13
+      );
+      closeBg.alpha = 0.94;
+      close.addChild(closeBg);
+      const cross = new Laya.Sprite();
+      cross.mouseEnabled = false;
+      cross.graphics.drawLines(0, 0, [10, 17, 20, 27], CONQUEST_COLORS.ink, 1.8);
+      cross.graphics.drawLines(0, 0, [20, 17, 10, 27], CONQUEST_COLORS.ink, 1.8);
+      close.addChild(cross);
+      const closeLabel = textBox(
+        "\u5173\u95ED",
+        12,
+        CONQUEST_COLORS.ink,
+        { x: 24, y: Math.round((closeRect.h - 18) / 2), w: closeRect.w - 28, h: 18 },
+        "center",
+        true
+      );
+      closeLabel.name = "tactical-sheet-close-label";
+      close.addChild(closeLabel);
+      close.on(Laya.Event.MOUSE_DOWN, this, () => {
+        closeBg.alpha = 0.78;
+      });
+      close.on(Laya.Event.MOUSE_UP, this, () => {
+        closeBg.alpha = 0.94;
+      });
+      close.on(Laya.Event.MOUSE_OUT, this, () => {
+        closeBg.alpha = 0.94;
+      });
+      panel.addChild(close);
+      if (layout.mode === "columns") {
+        const firstFormation = layout.formationCells[0];
+        if (firstFormation) {
+          const dividerX = firstFormation.rect.x - 6;
+          panel.graphics.drawRect(dividerX, layout.body.y - py, 1, layout.body.h, CONQUEST_COLORS.copper);
+        }
+      }
+    }
+    buildBody(panel, layout) {
+      const clip = new Laya.Sprite();
+      clip.name = "tactical-sheet-body";
+      clip.size(layout.body.w, layout.body.h);
+      clip.pos(layout.body.x - layout.panel.x, layout.body.y - layout.panel.y);
+      clip.mouseEnabled = true;
+      clip.mouseThrough = false;
+      clip.hitArea = new Laya.Rectangle(0, 0, layout.body.w, layout.body.h);
+      panel.addChild(clip);
+      const content = new Laya.Sprite();
+      content.name = "tactical-sheet-content";
+      content.size(layout.body.w, Math.max(layout.body.h, layout.contentHeight));
+      content.pos(0, 0);
+      clip.addChild(content);
+      this.bodyClip = clip;
+      return content;
+    }
+    buildSquadSection(content, layout, squads, selected, allSelected) {
+      const heading = layout.squadsHeading;
+      const headingText = textBox(
+        "\u5175\u79CD / \u4EBA\u6570",
+        layout.compact ? 12 : 13,
+        CONQUEST_COLORS.ink,
+        this.contentRect(layout, heading),
+        "left",
+        true
+      );
+      headingText.name = "squads-heading";
+      content.addChild(headingText);
+      const selectable = squads.filter((squad) => squad.canSelect);
+      const selectedSquads = selectable.filter((squad) => selected.has(squad.kind));
+      const selectedUnits = selectedSquads.reduce((sum, squad) => sum + squad.count, 0);
+      const summaryText = selectedSquads.length ? `${selectedSquads.length}/${selectable.length} \u961F \xB7 ${selectedUnits} \u4EBA` : "\u672A\u9009 \xB7 \u70B9\u5175\u79CD\u52A0\u5165";
+      const summary = textBox(
+        summaryText,
+        layout.compact ? 10 : 11,
+        CONQUEST_COLORS.inkSoft,
+        this.contentRect(layout, layout.squadsSummary),
+        "right",
+        false
+      );
+      summary.name = "squads-summary";
+      content.addChild(summary);
+      for (const squad of squads) {
+        const cell = layout.squadCells.find((entry) => entry.kind === squad.kind);
+        if (!cell) continue;
+        this.buildSquadCard(content, layout, cell.rect, squad, selected.has(squad.kind));
+      }
+      if (layout.all) this.buildAllRow(content, layout, layout.all, selectable, allSelected);
+    }
+    buildSquadCard(content, layout, absolute, squad, selected) {
+      const rect4 = this.contentRect(layout, absolute);
+      const enabled2 = squad.canSelect;
+      const hit = this.touchNode(rect4, `squad-${squad.kind}`, () => this.onPick(squad.kind), !enabled2);
+      const bg = new Laya.Sprite();
+      bg.mouseEnabled = false;
+      const fill = selected ? CONQUEST_COLORS.charcoal : enabled2 ? CONQUEST_COLORS.parchmentDark : CONQUEST_COLORS.parchment;
+      const stroke = selected ? CONQUEST_COLORS.goldBright : enabled2 ? CONQUEST_COLORS.inkSoft : CONQUEST_COLORS.muted;
+      drawInkRoundRect(bg.graphics, 0, 0, rect4.w, rect4.h, 7, fill, stroke, selected ? 2 : 1, 30 + squad.count);
+      if (selected) {
+        bg.graphics.drawRect(1, 7, 3, rect4.h - 14, CONQUEST_COLORS.goldBright);
+      }
+      hit.addChild(bg);
+      const badge = new Laya.Sprite();
+      badge.name = `squad-badge-${squad.kind}`;
+      badge.size(30, 30);
+      badge.pos(10, Math.round((rect4.h - 30) / 2));
+      badge.mouseEnabled = false;
+      drawFormationBadgePlate(badge, selected, enabled2);
+      drawSquadMark(
+        badge,
+        squad.kind,
+        30,
+        selected ? CONQUEST_COLORS.ink : enabled2 ? CONQUEST_COLORS.inkSoft : CONQUEST_COLORS.muted,
+        selected ? CONQUEST_COLORS.ink : enabled2 ? CONQUEST_COLORS.copper : CONQUEST_COLORS.muted
+      );
+      hit.addChild(badge);
+      const textX = 47;
+      const textWidth = Math.max(28, rect4.w - textX - 27);
+      const kindLabel = textBox(
+        squad.label,
+        layout.compact ? 13 : 14,
+        selected ? CONQUEST_COLORS.parchmentLight : enabled2 ? CONQUEST_COLORS.ink : CONQUEST_COLORS.muted,
+        {
+          x: textX,
+          y: layout.compact ? 4 : 7,
+          w: textWidth,
+          h: layout.compact ? 18 : 20
+        },
+        "left",
+        true
+      );
+      kindLabel.name = `squad-label-${squad.kind}`;
+      hit.addChild(kindLabel);
+      const countText = !enabled2 ? "\u672A\u7F16\u5165" : `${squad.count}\u4EBA`;
+      const count = textBox(
+        countText,
+        layout.compact ? 10 : 11,
+        selected ? CONQUEST_COLORS.goldBright : enabled2 ? CONQUEST_COLORS.inkSoft : CONQUEST_COLORS.muted,
+        {
+          x: textX,
+          y: layout.compact ? 23 : 27,
+          w: textWidth,
+          h: 15
+        },
+        "left",
+        true
+      );
+      count.name = `squad-count-${squad.kind}`;
+      hit.addChild(count);
+      const check = new Laya.Sprite();
+      check.name = `squad-check-${squad.kind}`;
+      check.size(18, 18);
+      check.pos(rect4.w - 24, Math.round((rect4.h - 18) / 2));
+      check.mouseEnabled = false;
+      check.visible = selected;
+      if (selected) {
+        drawInkCircle(check.graphics, 9, 9, 8, CONQUEST_COLORS.goldBright, CONQUEST_COLORS.ink, 1, 0.3, 12);
+        check.graphics.drawLines(0, 0, [5, 9, 8, 12, 13, 6], CONQUEST_COLORS.ink, 1.7);
+      }
+      hit.addChild(check);
+      if (!enabled2) {
+        bg.alpha = 0.82;
+        hit.alpha = 0.9;
+      }
+      content.addChild(hit);
+    }
+    buildAllRow(content, layout, absolute, selectable, allSelected) {
+      const rect4 = this.contentRect(layout, absolute);
+      const total = selectable.reduce((sum, squad) => sum + squad.count, 0);
+      const hit = this.touchNode(rect4, "squad-all", () => this.onAll(), selectable.length === 0);
+      const bg = new Laya.Sprite();
+      bg.mouseEnabled = false;
+      drawInkRoundRect(
+        bg.graphics,
+        0,
+        0,
+        rect4.w,
+        rect4.h,
+        7,
+        allSelected ? CONQUEST_COLORS.charcoal : CONQUEST_COLORS.parchmentLight,
+        allSelected ? CONQUEST_COLORS.goldBright : CONQUEST_COLORS.inkSoft,
+        allSelected ? 2 : 1,
+        37
+      );
+      if (allSelected) bg.graphics.drawRect(1, 7, 3, rect4.h - 14, CONQUEST_COLORS.goldBright);
+      hit.addChild(bg);
+      const box = new Laya.Sprite();
+      box.name = "squad-all-box";
+      box.size(20, 20);
+      box.pos(11, Math.round((rect4.h - 20) / 2));
+      box.mouseEnabled = false;
+      drawInkCircle(
+        box.graphics,
+        10,
+        10,
+        9,
+        allSelected ? CONQUEST_COLORS.goldBright : CONQUEST_COLORS.parchmentDark,
+        allSelected ? CONQUEST_COLORS.ink : CONQUEST_COLORS.inkSoft,
+        1.3,
+        0.3,
+        18
+      );
+      hit.addChild(box);
+      const check = new Laya.Sprite();
+      check.name = "squad-all-check";
+      check.size(20, 20);
+      check.pos(11, Math.round((rect4.h - 20) / 2));
+      check.mouseEnabled = false;
+      check.visible = allSelected;
+      if (allSelected) check.graphics.drawLines(0, 0, [5, 10, 9, 14, 15, 6], CONQUEST_COLORS.ink, 1.8);
+      hit.addChild(check);
+      const label2 = textBox(
+        "\u5168\u4F53",
+        layout.compact ? 13 : 14,
+        allSelected ? CONQUEST_COLORS.parchmentLight : CONQUEST_COLORS.ink,
+        { x: 39, y: layout.compact ? 13 : 15, w: 80, h: 18 },
+        "left",
+        true
+      );
+      label2.name = "squad-all-label";
+      hit.addChild(label2);
+      const count = textBox(
+        `${selectable.length}\u961F \xB7 ${total}\u4EBA`,
+        layout.compact ? 10 : 11,
+        allSelected ? CONQUEST_COLORS.goldBright : CONQUEST_COLORS.inkSoft,
+        { x: Math.max(120, rect4.w - 145), y: layout.compact ? 14 : 16, w: Math.min(135, rect4.w - 124), h: 16 },
+        "right",
+        false
+      );
+      count.name = "squad-all-count";
+      hit.addChild(count);
+      content.addChild(hit);
+    }
+    buildFormationSection(content, layout, selectedSquads) {
+      const heading = textBox(
+        "\u9635\u578B",
+        layout.compact ? 12 : 13,
+        CONQUEST_COLORS.ink,
+        this.contentRect(layout, layout.formationsHeading),
+        "left",
+        true
+      );
+      heading.name = "formations-heading";
+      content.addChild(heading);
+      const hintText = selectedSquads ? "\u70B9\u9009\u9635\u578B \xB7 \u518D\u56DE\u5730\u56FE\u843D\u4F4D" : "\u5148\u9009\u5206\u961F \xB7 \u518D\u9009\u9635\u578B";
+      const hint = textBox(
+        hintText,
+        layout.compact ? 10 : 11,
+        selectedSquads ? CONQUEST_COLORS.inkSoft : CONQUEST_COLORS.muted,
+        this.contentRect(layout, layout.formationsHint),
+        "right",
+        false
+      );
+      hint.name = "formations-hint";
+      content.addChild(hint);
+      for (const cell of layout.formationCells) {
+        this.buildFormationCard(content, layout, cell.rect, cell.kind);
+      }
+    }
+    buildFormationCard(content, layout, absolute, formation) {
+      const rect4 = this.contentRect(layout, absolute);
+      const active = this.formation === formation;
+      const hit = this.touchNode(rect4, `formation-${formation}`, () => this.onFormation(formation), false);
+      const bg = new Laya.Sprite();
+      bg.mouseEnabled = false;
+      drawInkRoundRect(
+        bg.graphics,
+        0,
+        0,
+        rect4.w,
+        rect4.h,
+        7,
+        active ? CONQUEST_COLORS.charcoal : CONQUEST_COLORS.parchmentDark,
+        active ? CONQUEST_COLORS.goldBright : CONQUEST_COLORS.inkSoft,
+        active ? 2 : 1,
+        51 + FORMATION_DOTS[formation].length
+      );
+      if (active) bg.graphics.drawRect(1, 7, 3, rect4.h - 14, CONQUEST_COLORS.goldBright);
+      hit.addChild(bg);
+      const diagramW = Math.min(layout.compact ? 54 : 64, Math.max(36, Math.round(rect4.w * 0.38)));
+      const diagramH = Math.min(rect4.h - 18, layout.compact ? 34 : 42);
+      const diagram = new Laya.Sprite();
+      diagram.name = `formation-dots-${formation}`;
+      diagram.size(diagramW, diagramH);
+      diagram.pos(10, Math.round((rect4.h - diagramH) / 2));
+      diagram.mouseEnabled = false;
+      drawFormationDots(diagram, formation, diagramW, diagramH, active);
+      hit.addChild(diagram);
+      const labelX = 10 + diagramW + 7;
+      const label2 = textBox(
+        formationLabel(formation),
+        layout.compact ? 13 : 14,
+        active ? CONQUEST_COLORS.parchmentLight : CONQUEST_COLORS.ink,
+        { x: labelX, y: Math.round((rect4.h - 20) / 2), w: Math.max(24, rect4.w - labelX - 26), h: 20 },
+        "left",
+        true
+      );
+      label2.name = `formation-label-${formation}`;
+      hit.addChild(label2);
+      const check = new Laya.Sprite();
+      check.name = `formation-check-${formation}`;
+      check.size(18, 18);
+      check.pos(rect4.w - 24, Math.round((rect4.h - 18) / 2));
+      check.mouseEnabled = false;
+      check.visible = active;
+      if (active) {
+        drawInkCircle(check.graphics, 9, 9, 8, CONQUEST_COLORS.goldBright, CONQUEST_COLORS.ink, 1, 0.3, 27);
+        check.graphics.drawLines(0, 0, [5, 9, 8, 12, 13, 6], CONQUEST_COLORS.ink, 1.7);
+      }
+      hit.addChild(check);
+      content.addChild(hit);
+    }
+    buildEmpty(content, layout) {
+      const empty = new Laya.Sprite();
+      empty.name = "tactical-sheet-empty";
+      empty.size(layout.body.w, layout.body.h);
+      empty.pos(0, 0);
+      empty.mouseEnabled = false;
+      content.addChild(empty);
+      const badgeRect = layout.emptyBadge ? this.contentRect(layout, layout.emptyBadge) : { x: 0, y: 0, w: 54, h: 54 };
+      const badge = new Laya.Sprite();
+      badge.name = "tactical-sheet-empty-badge";
+      badge.size(badgeRect.w, badgeRect.h);
+      badge.pos(badgeRect.x, badgeRect.y);
+      badge.mouseEnabled = false;
+      drawEmptyEmblem(badge);
+      empty.addChild(badge);
+      if (layout.emptyTitle) {
+        const title = textBox(
+          "\u672C\u573A\u4EC5\u82F1\u96C4\u51FA\u6218",
+          layout.narrow ? 19 : 21,
+          CONQUEST_COLORS.ink,
+          this.contentRect(layout, layout.emptyTitle),
+          "center",
+          true,
+          Fonts.title
+        );
+        title.name = "tactical-sheet-empty-title";
+        empty.addChild(title);
+      }
+      if (layout.emptyHint) {
+        const hint = textBox(
+          "\u5230\u6751\u9547\u62DB\u52DF\u540E\u5373\u53EF\u5217\u9635",
+          layout.narrow ? 11 : 12,
+          CONQUEST_COLORS.inkSoft,
+          this.contentRect(layout, layout.emptyHint),
+          "center",
+          false
+        );
+        hint.name = "tactical-sheet-empty-hint";
+        empty.addChild(hint);
+      }
+    }
+    buildFooter(panel, layout, empty, selectedSquads) {
+      const px = layout.panel.x;
+      const py = layout.panel.y;
+      const footerY = layout.footer.y - py;
+      panel.graphics.drawRect(14, footerY - 5, layout.panel.w - 28, 1, CONQUEST_COLORS.copper);
+      const applyLabel = this.applyLabel(empty);
+      const applyDisabled = !empty && selectedSquads === 0;
+      const helpRect = this.panelRect(layout, layout.help);
+      const helpText = empty ? helpRect.w >= 120 ? "\u65E0\u968F\u519B\u90E8\u66F2 \xB7 \u53EF\u76F4\u63A5\u5F00\u6218" : "" : applyDisabled ? "\u5148\u9009\u4E00\u961F \xB7 \u518D\u56DE\u5730\u56FE\u843D\u4F4D" : helpRect.w >= 200 ? "\u9009\u597D\u5206\u961F\u548C\u9635\u578B\uFF0C\u6536\u8D77\u540E\u56DE\u5730\u56FE\u70B9\u5730\u843D\u4F4D" : helpRect.w >= 90 ? "\u9009\u597D \u2192 \u56DE\u5730\u56FE\u70B9\u5730" : "";
+      if (helpText) {
+        const help = textBox(
+          helpText,
+          layout.compact ? 10 : 11,
+          CONQUEST_COLORS.inkSoft,
+          helpRect,
+          "left",
+          false
+        );
+        help.name = "tactical-sheet-help";
+        panel.addChild(help);
+      }
+      const dismissRect = this.panelRect(layout, layout.dismiss);
+      const dismiss = this.touchNode(dismissRect, "tactical-sheet-dismiss", () => this.onClose(), false);
+      this.paintAction(dismiss, dismissRect, empty ? "\u8FD4\u56DE" : "\u6536\u8D77", "secondary", 13, layout.compact);
+      panel.addChild(dismiss);
+      const applyRect = this.panelRect(layout, layout.apply);
+      const apply = this.touchNode(applyRect, "tactical-sheet-apply", () => this.onApply(), applyDisabled);
+      this.paintAction(apply, applyRect, applyLabel, "primary", layout.compact ? 13 : 15, layout.compact, applyDisabled);
+      panel.addChild(apply);
+    }
+    paintAction(hit, rect4, label2, variant, fontSize, compact, disabled = false) {
+      const bg = new Laya.Sprite();
+      bg.mouseEnabled = false;
+      const primary = variant === "primary" && !disabled;
+      drawInkRoundRect(
+        bg.graphics,
+        0,
+        0,
+        rect4.w,
+        rect4.h,
+        8,
+        primary ? CONQUEST_COLORS.charcoal : CONQUEST_COLORS.parchmentLight,
+        primary ? CONQUEST_COLORS.goldBright : disabled ? CONQUEST_COLORS.muted : CONQUEST_COLORS.ink,
+        primary ? 1.8 : 1.2,
+        primary ? 61 : 67
+      );
+      if (primary) bg.graphics.drawRect(8, rect4.h - 8, rect4.w - 16, 2, CONQUEST_COLORS.gold);
+      hit.addChild(bg);
+      const text2 = textBox(
+        label2,
+        fontSize,
+        primary ? CONQUEST_COLORS.parchmentLight : disabled ? CONQUEST_COLORS.muted : CONQUEST_COLORS.ink,
+        { x: 6, y: Math.round((rect4.h - (fontSize + 4)) / 2) - (compact ? 1 : 0), w: rect4.w - 12, h: fontSize + 4 },
+        "center",
+        true
+      );
+      text2.name = `${hit.name}-label`;
+      hit.addChild(text2);
+      if (!disabled) {
+        hit.on(Laya.Event.MOUSE_DOWN, this, () => {
+          bg.alpha = 0.84;
+        });
+        hit.on(Laya.Event.MOUSE_UP, this, () => {
+          bg.alpha = 1;
+        });
+        hit.on(Laya.Event.MOUSE_OUT, this, () => {
+          bg.alpha = 1;
+        });
+      }
+    }
+    enableBodyScroll(layout, content) {
+      const clip = this.bodyClip;
+      if (!clip || !layout.scroll) return;
+      clip.scrollRect = new Laya.Rectangle(0, 0, layout.body.w, layout.body.h);
+      clip.on(Laya.Event.MOUSE_WHEEL, this, this.onWheel);
+      this.scroller = new TouchScroll({
+        clip,
+        content,
+        contentHeight: () => layout.contentHeight,
+        owner: this
+      });
+      clip.mouseEnabled = true;
+      content.y = 0;
+    }
+    applyLabel(empty) {
+      if (empty) {
+        if (this.phase === "deploy") return "\u72EC\u81EA\u8FCE\u6218";
+        if (this.phase === "combat") return "\u7EE7\u7EED\u6307\u6325";
+        return "\u6536\u8D77";
+      }
+      if (this.phase === "deploy") return "\u53BB\u6218\u573A\u843D\u4F4D";
+      if (this.phase === "combat") return "\u5B8C\u6210\u8C03\u6574";
+      return "\u6536\u8D77";
+    }
+    touchNode(rect4, name, onClick, disabled) {
+      const node = new Laya.Sprite();
+      node.name = name;
+      node.size(rect4.w, rect4.h);
+      node.pos(rect4.x, rect4.y);
+      node.mouseEnabled = !disabled;
+      node.mouseThrough = false;
+      node.hitArea = new Laya.Rectangle(0, 0, rect4.w, rect4.h);
+      if (!disabled) node.on(Laya.Event.CLICK, this, onClick);
+      return node;
+    }
+    panelRect(layout, rect4) {
+      return {
+        x: rect4.x - layout.panel.x,
+        y: rect4.y - layout.panel.y,
+        w: rect4.w,
+        h: rect4.h
+      };
+    }
+    contentRect(layout, rect4) {
+      return {
+        x: rect4.x - layout.body.x,
+        y: rect4.y - layout.body.y,
+        w: rect4.w,
+        h: rect4.h
+      };
+    }
+  };
+  function formationLabel(formation) {
+    switch (formation) {
+      case "line":
+        return "\u6A2A\u961F";
+      case "column":
+        return "\u7EB5\u961F";
+      case "wedge":
+        return "\u6954\u5F62";
+      case "loose":
+        return "\u6563\u9635";
+    }
+  }
+  function drawFormationBadgePlate(sprite, selected, enabled2) {
+    drawInkCircle(
+      sprite.graphics,
+      15,
+      15,
+      13,
+      selected ? CONQUEST_COLORS.goldBright : enabled2 ? CONQUEST_COLORS.parchmentLight : CONQUEST_COLORS.parchmentDark,
+      selected ? CONQUEST_COLORS.ink : enabled2 ? CONQUEST_COLORS.inkSoft : CONQUEST_COLORS.muted,
+      1.4,
+      0.4,
+      selected ? 41 : 39
+    );
+  }
+  function drawEmptyEmblem(sprite) {
+    const g = sprite.graphics;
+    drawInkCircle(g, 27, 27, 25, CONQUEST_COLORS.parchmentDark, CONQUEST_COLORS.ink, 1.6, 0.6, 71);
+    drawInkPoly(
+      g,
+      [27, 14, 40, 18, 38, 32, 27, 41, 16, 32, 14, 18],
+      null,
+      CONQUEST_COLORS.ink,
+      1.8
+    );
+    g.drawLines(0, 0, [27, 20, 27, 34], CONQUEST_COLORS.ink, 1.4);
+    drawInkLine(g, 27, 14, 27, 8, CONQUEST_COLORS.copper, 1.8, { amp: 0.2, seed: 5 });
+    drawInkPoly(
+      g,
+      [27, 8, 39, 11, 27, 15],
+      CONQUEST_COLORS.goldBright,
+      CONQUEST_COLORS.ink,
+      0.6
+    );
   }
 
   // src/ui/screens/conquest/tactical-controls.ts
+  var HudChip = class {
+    constructor(text2, rect4, options, onClick) {
+      this.onClick = onClick;
+      this.view = new Laya.Sprite();
+      this.plate = new Laya.Sprite();
+      this.subLabel = null;
+      this.active = false;
+      this.disabled = false;
+      this.destroyed = false;
+      this.width = rect4.w;
+      this.height = rect4.h;
+      this.view.size(rect4.w, rect4.h);
+      this.view.pos(rect4.x, rect4.y);
+      this.view.mouseEnabled = true;
+      this.plate.size(rect4.w, rect4.h);
+      this.plate.mouseEnabled = false;
+      this.view.addChild(this.plate);
+      const fontSize = options.fontSize ?? 13;
+      const hasSub = Boolean(options.sub);
+      const mainH = hasSub ? Math.round(fontSize + 5) : rect4.h;
+      this.label = makeText2(text2, fontSize, Palette.paperLight, {
+        font: Fonts.ui,
+        bold: true,
+        width: rect4.w - 8,
+        height: mainH,
+        align: "center",
+        stroke: 2,
+        strokeColor: "rgba(20,18,16,0.72)"
+      });
+      this.label.pos(4, hasSub ? 3 : Math.max(0, Math.round((rect4.h - fontSize - 2) / 2)));
+      this.label.mouseEnabled = false;
+      this.view.addChild(this.label);
+      if (options.sub) {
+        this.subLabel = makeText2(options.sub, 10, CONQUEST_COLORS.parchmentDark, {
+          font: Fonts.ui,
+          width: rect4.w - 8,
+          height: 14,
+          align: "center"
+        });
+        this.subLabel.pos(4, rect4.h - 16);
+        this.subLabel.mouseEnabled = false;
+        this.view.addChild(this.subLabel);
+      }
+      this.tone = options.tone ?? "ink";
+      this.paint();
+      this.view.on(Laya.Event.CLICK, this, this.onClickEvent);
+    }
+    setLabel(text2, sub2) {
+      this.label.text = text2;
+      if (this.subLabel && sub2 !== void 0) this.subLabel.text = sub2;
+    }
+    setActive(active) {
+      if (this.active === active) return;
+      this.active = active;
+      this.paint();
+    }
+    setDisabled(value) {
+      if (this.disabled === value) return;
+      this.disabled = value;
+      this.view.mouseEnabled = !value && this.view.visible;
+      this.view.alpha = value ? 0.45 : 1;
+    }
+    setVisible(value) {
+      this.view.visible = value;
+      this.view.mouseEnabled = value && !this.disabled;
+    }
+    paint() {
+      const g = this.plate.graphics;
+      g.clear();
+      const tone = this.active ? "active" : this.tone;
+      const fill = tone === "paper" ? CONQUEST_COLORS.parchment : tone === "active" ? CONQUEST_COLORS.goldFill : "rgba(24,21,18,0.74)";
+      const stroke = tone === "paper" ? CONQUEST_COLORS.inkSoft : tone === "active" ? CONQUEST_COLORS.goldBright : "rgba(199,169,107,0.42)";
+      drawInkRoundRect(g, 0.5, 0.5, this.width - 1, this.height - 1, 8, fill, stroke, tone === "paper" ? 1.4 : 1);
+      this.plate.alpha = tone === "paper" ? 1 : 0.9;
+      this.label.color = tone === "paper" ? Palette.textDark : Palette.paperLight;
+      this.label.stroke = tone === "paper" ? 0 : 2;
+      if (this.subLabel) this.subLabel.color = tone === "paper" ? CONQUEST_COLORS.inkSoft : CONQUEST_COLORS.parchmentDark;
+    }
+    onClickEvent() {
+      if (this.disabled || this.destroyed) return;
+      this.onClick?.();
+    }
+    destroy() {
+      if (this.destroyed) return;
+      this.destroyed = true;
+      this.view.off(Laya.Event.CLICK, this, this.onClickEvent);
+      this.view.removeSelf();
+      this.view.destroy(true);
+    }
+  };
   var SQUAD_LABELS = {
     hero: "\u82F1\u96C4",
     infantry: "\u6B65\u5175",
@@ -47784,13 +49053,12 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     skirmish: "\u6E38\u51FB"
   };
   var COMMAND_KINDS = ["hold", "charge", "skirmish"];
-  var FORMATION_KINDS = ["line", "column", "wedge", "loose"];
-  var PHASE_LABELS = { deploy: "\u90E8\u7F72", combat: "\u4EA4\u6218", ended: "\u7ED3\u675F" };
+  var PHASE_LABELS2 = { deploy: "\u90E8\u7F72", combat: "\u4EA4\u6218", ended: "\u7ED3\u675F" };
   function shortText(value, max = 34) {
     const clean = value.replace(/\s+/g, " ").trim();
     return clean.length > max ? `${clean.slice(0, max - 1)}\u2026` : clean;
   }
-  function clearChildren(node) {
+  function clearChildren2(node) {
     const withRemove = node;
     if (typeof withRemove.removeChildren === "function") withRemove.removeChildren();
     else withRemove.destroyChildren?.();
@@ -47828,14 +49096,23 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.statusText = null;
       this.tapSurface = null;
       this.barBackdrop = null;
+      this.phaseSeal = null;
+      this.phaseSealText = null;
+      this.phaseSealHp = null;
+      this.lastSealText = "";
+      this.lastSealHp = "";
+      this.mobileControls = /* @__PURE__ */ new Map();
+      this.moreOpen = false;
+      this.moreLayer = null;
+      this.morePanel = null;
+      this.moreControls = /* @__PURE__ */ new Map();
       this.joystickZone = null;
       this.joystickBase = null;
       this.joystickKnob = null;
       this.joystickHint = null;
       this.buttons = /* @__PURE__ */ new Map();
-      this.sheet = null;
-      this.sheetPanel = null;
-      this.sheetButtons = [];
+      this.squadSheet = null;
+      this.sheetSignature = "";
       this.sheetOpen = false;
       this.joystick = { active: false, touchId: 0, baseX: 0, baseY: 0 };
       this.keyboardActive = false;
@@ -47879,10 +49156,13 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       };
       /** Window-level keydown: stops WASD page scroll while a real battle is live. */
       this.onKeyDown = (event) => {
-        if (this.destroyed || this.paused || this.mode !== "hero" || this.sheetOpen) return;
+        if (this.destroyed || this.paused || this.mode !== "hero" || this.sheetOpen || this.moreOpen) return;
         const code = event.code;
         if (code !== "KeyW" && code !== "KeyA" && code !== "KeyS" && code !== "KeyD") return;
         event.preventDefault();
+      };
+      this.onMoreShadeClick = () => {
+        this.closeMore();
       };
       this.parent = options.parent;
       this.mobile = options.mobile;
@@ -47890,6 +49170,9 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.getGeometry = options.getGeometry;
       this.onNotice = options.onNotice;
       this.onInterrupt = options.onInterrupt;
+      this.onTogglePause = options.onTogglePause;
+      this.onCycleSpeed = options.onCycleSpeed;
+      this.onRetreat = options.onRetreat;
       this.root.name = "conquest-tactical-controls";
       this.root.mouseEnabled = true;
       this.root.mouseThrough = true;
@@ -47928,13 +49211,16 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     get isSheetOpen() {
       return this.sheetOpen;
     }
+    get isMoreOpen() {
+      return this.moreOpen;
+    }
     get isJoystickActive() {
       return this.joystick.active;
     }
     /** Read-only acceptance snapshot; every returned object is detached JSON. */
     diagnostics() {
       const battle = this.getBattle();
-      const copyRect = (rect2) => rect2 ? { x: rect2.x, y: rect2.y, w: rect2.w, h: rect2.h } : null;
+      const copyRect = (rect4) => rect4 ? { x: rect4.x, y: rect4.y, w: rect4.w, h: rect4.h } : null;
       const skill = this.lastSnapshot?.heroSkill;
       return {
         mode: this.mode,
@@ -47971,11 +49257,20 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
           y: battle.cameraTransform.y
         } : null,
         sheetOpen: this.sheetOpen,
+        moreOpen: this.moreOpen,
         joystick: { active: this.joystick.active, touchId: this.joystick.touchId },
         buttons: [...this.buttons.keys()],
+        mobileActions: this.visibleMobileActions(),
+        phaseSeal: this.lastSealText,
         layout: {
           mode: this.layout.mode,
+          badge: copyRect(this.layout.badge),
+          modeHero: copyRect(this.layout.modeHero),
+          modeCommand: copyRect(this.layout.modeCommand),
           squad: copyRect(this.layout.squad),
+          more: copyRect(this.layout.more),
+          morePanel: copyRect(this.layout.morePanel),
+          moreItems: this.layout.moreItems.map((entry) => copyRect(entry)),
           camera: copyRect(this.layout.camera),
           follow: copyRect(this.layout.follow),
           zoomOut: copyRect(this.layout.zoomOut),
@@ -47984,10 +49279,26 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
           start: copyRect(this.layout.start),
           commands: this.layout.commands.map((entry) => copyRect(entry)),
           status: copyRect(this.layout.status),
+          tapArea: copyRect(this.layout.tapArea),
+          safe: { ...this.layout.safe },
           joystick: copyRect(this.layout.joystick),
           sheet: copyRect(this.layout.sheet)
         }
       };
+    }
+    /** Names of the phone controls the player can actually see and press now. */
+    visibleMobileActions() {
+      if (!this.mobile) {
+        return [...this.buttons.entries()].filter(([, button]) => button.view.visible).map(([id]) => id);
+      }
+      const out = [];
+      for (const [id, chip] of this.mobileControls) if (chip.view.visible) out.push(id);
+      if (this.moreOpen) {
+        for (const [action, chip] of this.moreControls) {
+          if (chip.view.visible) out.push(tacticalMoreId(action));
+        }
+      }
+      return out;
     }
     currentLayout() {
       const geometry = this.getGeometry();
@@ -47999,16 +49310,24 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       return this.getBattle();
     }
     phaseLabel() {
-      return this.phase ? PHASE_LABELS[this.phase] : "\u90E8\u7F72";
+      return this.phase ? PHASE_LABELS2[this.phase] : "\u90E8\u7F72";
     }
     formationLabel() {
       return FORMATION_LABELS[this.formation];
     }
     allSquadsSelected() {
-      const squads = this.lastSnapshot?.squads ?? [];
-      return squads.length > 0 && squads.every((squad) => this.selectedKinds.has(squad.kind));
+      const live = (this.lastSnapshot?.squads ?? []).filter((squad) => squad.unitIds.length > 0);
+      return live.length > 0 && live.every((squad) => this.selectedKinds.has(squad.kind));
+    }
+    /** Real living soldiers only; the hero is never counted as a squad. */
+    soldierCount() {
+      return (this.lastSnapshot?.squads ?? []).reduce(
+        (total, squad) => total + Math.max(0, squad.alive),
+        0
+      );
     }
     squadLabel() {
+      if ((this.lastSnapshot?.squads ?? []).length === 0) return "\u4EC5\u82F1\u96C4";
       if (this.selectedKinds.size === 0) return "\u672A\u9009\u961F";
       if (this.allSquadsSelected() && this.selectedKinds.size > 1) return "\u5168\u4F53";
       return [...this.selectedKinds].map((kind) => SQUAD_LABELS[kind] ?? kind).join("/");
@@ -48045,10 +49364,14 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.layout = this.currentLayout();
       this.root.size(this.spaceWidth, this.spaceHeight);
       this.buildTapSurface();
-      this.buildBarBackdrop();
-      this.buildJoystick();
-      this.buildButtons();
-      this.buildStatus();
+      if (this.mobile) {
+        this.buildMobileHud();
+      } else {
+        this.buildBarBackdrop();
+        this.buildJoystick();
+        this.buildDesktopButtons();
+        this.buildStatus();
+      }
       this.refreshPresentation();
       this.applyCameraView();
     }
@@ -48060,10 +49383,20 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.gesturePanStart = null;
       for (const button of this.buttons.values()) button.destroy();
       this.buttons.clear();
+      for (const chip of this.mobileControls.values()) chip.destroy();
+      this.mobileControls.clear();
+      this.closeMore();
       this.closeSheet();
       this.statusText?.removeSelf();
       this.statusText?.destroy();
       this.statusText = null;
+      this.phaseSeal?.removeSelf();
+      this.phaseSeal?.destroy(true);
+      this.phaseSeal = null;
+      this.phaseSealText = null;
+      this.phaseSealHp = null;
+      this.lastSealText = "";
+      this.lastSealHp = "";
       this.tapSurface?.removeSelf();
       this.tapSurface?.destroy(true);
       this.tapSurface = null;
@@ -48083,8 +49416,8 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.joystickHint?.removeSelf();
       this.joystickHint?.destroy();
       this.joystickHint = null;
-      clearChildren(this.joystickRoot);
-      clearChildren(this.root);
+      clearChildren2(this.joystickRoot);
+      clearChildren2(this.root);
     }
     /** Recreate geometry after rotation/resize; keeps mode/selection/formation. */
     rebuild() {
@@ -48097,19 +49430,155 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
     // ------------------------------------------------------------ base layers
     buildTapSurface() {
-      const rect2 = this.layout.tapArea;
+      const rect4 = this.layout.tapArea;
       const surface = new Laya.Sprite();
       surface.name = "conquest-battle-tap-surface";
-      surface.size(rect2.w, rect2.h);
-      surface.pos(rect2.x, rect2.y);
+      surface.size(rect4.w, rect4.h);
+      surface.pos(rect4.x, rect4.y);
       surface.mouseEnabled = true;
       surface.mouseThrough = false;
-      surface.hitArea = new Laya.Rectangle(0, 0, rect2.w, rect2.h);
+      surface.hitArea = new Laya.Rectangle(0, 0, rect4.w, rect4.h);
       surface.on(Laya.Event.MOUSE_DOWN, this, this.onTapDown);
       surface.on(Laya.Event.MOUSE_MOVE, this, this.onTapMove);
       surface.on(Laya.Event.MOUSE_UP, this, this.onTapUp);
       this.tapSurface = surface;
       this.root.addChild(surface);
+    }
+    // --------------------------------------------------------- mobile HUD
+    buildMobileHud() {
+      this.buildPhaseSeal();
+      this.makeHudChip(
+        "conquest-tactical-start",
+        "\u5F00\u59CB\u4EA4\u6218",
+        this.layout.start,
+        () => this.startBattle(),
+        "paper",
+        16
+      );
+      this.makeHudChip(
+        "conquest-tactical-squad",
+        "\u7F16\u961F",
+        this.layout.squad,
+        () => this.openSheet(),
+        "ink",
+        13,
+        this.formationLabel()
+      );
+      this.makeHudChip(
+        "conquest-tactical-more",
+        "\u66F4\u591A",
+        this.layout.more,
+        () => this.toggleMore(),
+        "ink",
+        13
+      );
+      this.makeHudChip(
+        "conquest-tactical-resume",
+        "\u7EE7\u7EED",
+        this.layout.squad,
+        () => this.onTogglePause?.(),
+        "paper",
+        14
+      );
+      if (this.layout.modeHero) {
+        this.makeHudChip(
+          this.layout.modeHero.id,
+          "\u82F1\u96C4",
+          this.layout.modeHero,
+          () => this.setControlMode("hero"),
+          "ink",
+          13
+        );
+      }
+      if (this.layout.modeCommand) {
+        this.makeHudChip(
+          this.layout.modeCommand.id,
+          "\u6307\u6325",
+          this.layout.modeCommand,
+          () => this.setControlMode("command"),
+          "ink",
+          13
+        );
+      }
+      const skill = this.makeHudChip(
+        "conquest-tactical-skill",
+        "\u6280\u80FD",
+        this.layout.skill,
+        () => this.useSkill(),
+        "ink",
+        14
+      );
+      skill.view.on(Laya.Event.MOUSE_DOWN, this, this.onSkillDown);
+      this.layout.commands.forEach((rect4, index) => {
+        const kind = COMMAND_KINDS[index];
+        this.makeHudChip(
+          rect4.id,
+          COMMAND_LABELS[kind],
+          rect4,
+          () => this.issueSelected(kind),
+          "ink",
+          13
+        );
+      });
+      this.buildJoystick();
+    }
+    makeHudChip(id, label2, rect4, onClick, tone = "ink", fontSize = 13, sub2) {
+      const chip = new HudChip(label2, rect4, { tone, fontSize, sub: sub2 }, onClick);
+      chip.view.name = id;
+      this.mobileControls.set(id, chip);
+      this.root.addChild(chip.view);
+      return chip;
+    }
+    mobileChip(id) {
+      return this.mobileControls.get(id) ?? null;
+    }
+    /**
+     * One small seal instead of a full-width clock/HP ribbon. Deployment shows
+     * only the phase and the real head count; combat adds a compact clock and two
+     * thin team bars. It never owns a tap and never resizes the battlefield.
+     */
+    buildPhaseSeal() {
+      const rect4 = this.layout.badge;
+      if (!rect4) return;
+      const seal = new Laya.Sprite();
+      seal.name = "conquest-tactical-phase-seal";
+      seal.size(rect4.w, rect4.h);
+      seal.pos(rect4.x, rect4.y);
+      seal.mouseEnabled = false;
+      drawInkRoundRect(
+        seal.graphics,
+        0.5,
+        0.5,
+        rect4.w - 1,
+        rect4.h - 1,
+        8,
+        "rgba(24,21,18,0.68)",
+        "rgba(199,169,107,0.34)",
+        1
+      );
+      seal.graphics.drawRect(1, 7, 3, rect4.h - 14, CONQUEST_COLORS.gold);
+      const label2 = makeText2("\u90E8\u7F72 \xB7 0\u4EBA", 13, Palette.paperLight, {
+        font: Fonts.ui,
+        bold: true,
+        width: rect4.w - 14,
+        height: 20,
+        stroke: 2,
+        strokeColor: "rgba(20,18,16,0.72)"
+      });
+      label2.name = "conquest-tactical-phase-text";
+      label2.pos(9, 6);
+      label2.mouseEnabled = false;
+      seal.addChild(label2);
+      const hp = new Laya.Sprite();
+      hp.name = "conquest-tactical-team-hp";
+      hp.size(Math.max(1, rect4.w - 18), 6);
+      hp.pos(9, rect4.h - 11);
+      hp.mouseEnabled = false;
+      seal.addChild(hp);
+      this.phaseSeal = seal;
+      this.phaseSealText = label2;
+      this.phaseSealHp = hp;
+      this.root.addChild(seal);
     }
     /** Desktop bottom strip: opaque plate that owns its taps (never the field). */
     buildBarBackdrop() {
@@ -48170,46 +49639,47 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.joystickRoot.addChild(hit);
     }
     buildStatus() {
-      const rect2 = this.layout.status;
+      const rect4 = this.layout.status;
+      if (!rect4) return;
       const font = this.mobile ? 13 : 15;
       const label2 = makeText2("", font, Palette.paperLight, {
         font: Fonts.ui,
         bold: true,
-        width: rect2.w,
-        height: rect2.h,
+        width: rect4.w,
+        height: rect4.h,
         leading: font + 3,
         stroke: 3,
         strokeColor: Palette.ink,
         wordWrap: false
       });
       label2.name = "conquest-tactical-status";
-      label2.pos(rect2.x, rect2.y);
+      label2.pos(rect4.x, rect4.y);
       label2.mouseEnabled = false;
       this.statusText = label2;
       this.root.addChild(label2);
     }
-    makeButton(rect2, text2, onClick, variant = "dark", fontSize = 14) {
+    makeButton(rect4, text2, onClick, variant = "dark", fontSize = 14) {
       const button = new Button(text2, {
-        width: rect2.w,
-        height: rect2.h,
+        width: rect4.w,
+        height: rect4.h,
         variant,
         fontSize,
         onClick
       });
-      button.view.name = rect2.id;
-      button.view.pos(rect2.x, rect2.y);
-      this.buttons.set(rect2.id, button);
+      button.view.name = rect4.id;
+      button.view.pos(rect4.x, rect4.y);
+      this.buttons.set(rect4.id, button);
       this.root.addChild(button.view);
       return button;
     }
-    buildButtons() {
-      this.makeButton(this.layout.start, "\u5F00\u59CB\u4EA4\u6218", () => this.startBattle(), "paper", this.mobile ? 15 : 16);
-      this.makeButton(this.layout.mode, "\u5207\u6307\u6325", () => this.toggleMode(), "dark", this.mobile ? 13 : 14);
-      this.makeButton(this.layout.squad, "\u7F16\u961F", () => this.openSheet(), "dark", this.mobile ? 13 : 14);
-      this.makeButton(this.layout.camera, "\u5168\u56FE", () => this.showOverviewCamera(), "dark", this.mobile ? 13 : 14);
-      this.makeButton(this.layout.follow, "\u56DE\u82F1\u96C4", () => this.followHeroCamera(), "dark", this.mobile ? 13 : 14);
-      this.makeButton(this.layout.zoomOut, "\u2212", () => this.stepCameraZoom(1 / 1.25), "dark", 18);
-      this.makeButton(this.layout.zoomIn, "+", () => this.stepCameraZoom(1.25), "dark", 18);
+    buildDesktopButtons() {
+      this.makeButton(this.layout.start, "\u5F00\u59CB\u4EA4\u6218", () => this.startBattle(), "paper", 16);
+      if (this.layout.mode) this.makeButton(this.layout.mode, "\u5207\u6307\u6325", () => this.toggleMode(), "dark", 14);
+      this.makeButton(this.layout.squad, "\u7F16\u961F", () => this.openSheet(), "dark", 14);
+      if (this.layout.camera) this.makeButton(this.layout.camera, "\u5168\u56FE", () => this.showOverviewCamera(), "dark", 14);
+      if (this.layout.follow) this.makeButton(this.layout.follow, "\u56DE\u82F1\u96C4", () => this.followHeroCamera(), "dark", 14);
+      if (this.layout.zoomOut) this.makeButton(this.layout.zoomOut, "\u2212", () => this.stepCameraZoom(1 / 1.25), "dark", 18);
+      if (this.layout.zoomIn) this.makeButton(this.layout.zoomIn, "+", () => this.stepCameraZoom(1.25), "dark", 18);
       const skill = this.makeButton(
         this.layout.skill,
         "\u6280\u80FD",
@@ -48218,14 +49688,14 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         this.mobile ? 13 : 15
       );
       skill.view.on(Laya.Event.MOUSE_DOWN, this, this.onSkillDown);
-      this.layout.commands.forEach((rect2, index) => {
+      this.layout.commands.forEach((rect4, index) => {
         const kind = COMMAND_KINDS[index];
-        this.makeButton(rect2, COMMAND_LABELS[kind], () => this.issueSelected(kind), "dark", this.mobile ? 13 : 14);
+        this.makeButton(rect4, COMMAND_LABELS[kind], () => this.issueSelected(kind), "dark", this.mobile ? 13 : 14);
       });
     }
     // --------------------------------------------------------------- joystick
     onJoystickDown(event) {
-      if (this.destroyed || this.paused || this.sheetOpen || this.mode !== "hero") return;
+      if (this.destroyed || this.paused || this.sheetOpen || this.moreOpen || this.mode !== "hero") return;
       if (this.joystick.active) return;
       const id = typeof event.touchId === "number" ? event.touchId : 0;
       this.joystick.active = true;
@@ -48290,7 +49760,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
      * only when command mode, a sheet, pause or a dead battle makes it inert.
      */
     refreshJoystickPresentation() {
-      const visible = this.mobile && this.mode === "hero" && !this.paused && !this.sheetOpen && this.phase !== "ended" && !this.destroyed;
+      const visible = this.mobile && this.mode === "hero" && !this.paused && !this.sheetOpen && !this.moreOpen && this.phase === "combat" && !this.destroyed;
       if (this.joystickBase) {
         this.joystickBase.visible = visible;
         this.joystickBase.alpha = this.joystick.active ? 0.92 : 0.55;
@@ -48316,7 +49786,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       };
     }
     onTapDown(event) {
-      if (this.paused || this.sheetOpen || this.destroyed || this.joystick.active) return;
+      if (this.paused || this.sheetOpen || this.moreOpen || this.destroyed || this.joystick.active) return;
       const { x, y, id } = this.eventPoint(event);
       if (this.cameraGesture.has(id)) return;
       const wasPinching = this.cameraGesture.isPinching;
@@ -48371,7 +49841,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       const ended = hadPointer ? this.cameraGesture.end(id) : null;
       if (ended && ended.pointerCount === 0) this.unbindGestureStage();
       this.tapDown = null;
-      if (!down || this.paused || this.sheetOpen || this.joystick.active || this.gestureSuppressTap || ended && (ended.wasPinch || ended.wasPan)) {
+      if (!down || this.paused || this.sheetOpen || this.moreOpen || this.joystick.active || this.gestureSuppressTap || ended && (ended.wasPinch || ended.wasPan)) {
         return;
       }
       if (id !== down.id || down.dragged) return;
@@ -48448,7 +49918,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     /** One real ground tap: Hero move or a selected-squad command. */
     handleGroundTap(stageX, stageY) {
       const battle = this.getBattleSafe();
-      if (!battle || this.paused || this.phase === "ended") return;
+      if (!battle || this.paused || this.sheetOpen || this.moreOpen || this.phase === "ended") return;
       const probe = battle.probePoint(stageX, stageY);
       if (!probe.walkable) {
         this.onNotice(probe.obstacleId ? "\u76EE\u6807\u843D\u5728\u969C\u788D\u4E0A\uFF0C\u65E0\u6CD5\u4E0B\u4EE4\u3002" : "\u76EE\u6807\u4E0D\u5728\u6218\u573A\u5185\uFF0C\u65E0\u6CD5\u4E0B\u4EE4\u3002");
@@ -48464,6 +49934,14 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         return;
       }
       if (this.selectedIds.length === 0) {
+        if (this.soldierCount() === 0) {
+          this.setControlMode("hero");
+          if (battle.moveHeroTo(probe.world)) this.onNotice("\u4EC5\u82F1\u96C4\uFF1A\u70B9\u5730\u79FB\u52A8\u82F1\u96C4\u3002");
+          else this.onNotice("\u82F1\u96C4\u5F53\u524D\u65E0\u6CD5\u79FB\u52A8\u3002");
+          this.refreshPresentation();
+          this.pushOverlay();
+          return;
+        }
         this.onNotice("\u8BF7\u5148\u5728\u7F16\u961F\u9762\u677F\u9009\u62E9\u5206\u961F\u3002");
         return;
       }
@@ -48490,7 +49968,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
      * squad or the hero. Only `handleGroundTap` supplies x/y.
      */
     issueSelected(kind) {
-      if (this.paused) return;
+      if (this.paused || this.sheetOpen || this.moreOpen) return;
       const battle = this.getBattleSafe();
       if (!battle || this.phase === "ended") return;
       if (this.selectedIds.length === 0) {
@@ -48515,6 +49993,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     // ----------------------------------------------------------- mode/skill
     startBattle() {
       const battle = this.getBattleSafe();
+      if (this.sheetOpen || this.moreOpen) return;
       if (!battle) {
         this.onNotice("\u6218\u6597\u753B\u9762\u5C1A\u672A\u5C31\u7EEA\u3002");
         return;
@@ -48533,8 +50012,17 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.refresh();
     }
     toggleMode() {
-      if (this.phase === "ended") return;
-      this.mode = this.mode === "command" ? "hero" : "command";
+      this.setControlMode(this.mode === "command" ? "hero" : "command");
+    }
+    /** One shared mode transition for the desktop switch and the phone segments. */
+    setControlMode(next) {
+      if (this.phase === "ended" || this.sheetOpen || this.moreOpen) return;
+      if (next === "command" && this.soldierCount() === 0) {
+        this.onNotice("\u5C1A\u65E0\u58EB\u5175\uFF1A\u70B9\u5730\u76F4\u63A5\u63A7\u5236\u82F1\u96C4\u3002");
+        return;
+      }
+      if (this.mode === next) return;
+      this.mode = next;
       this.releaseInput();
       this.onNotice(
         this.mode === "command" ? "\u6307\u6325\u6A21\u5F0F\uFF1A\u5148\u9009\u5206\u961F\uFF0C\u518D\u70B9\u5730\u9762\u4E0B\u4EE4\u3002" : "\u82F1\u96C4\u6A21\u5F0F\uFF1AWASD/\u6447\u6746/\u70B9\u5730\u79FB\u52A8\u82F1\u96C4\u3002"
@@ -48599,28 +50087,58 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         screenZoom: BATTLE_CAMERA_FOLLOW_SCREEN_ZOOM
       });
     }
+    /**
+     * Deploy framing is the player's army, not an arbitrary field centre. It
+     * unions the legal deployment rect with every living friendly fighter (the
+     * hero included) and fits that region. A hero-only setup still frames the
+     * hero at the readable follow zoom, so the player can see and continue.
+     */
     applyDeployCamera() {
       const battle = this.getBattleSafe();
       if (!battle) return;
       const zone = battle.tacticalDeployZone;
-      if (!zone || zone.w <= 0 || zone.h <= 0) {
+      const points = [];
+      for (const unit2 of battle.sim.units) {
+        if (unit2.team === 0 && unit2.alive) points.push({ x: unit2.x, y: unit2.y });
+      }
+      const frame = tacticalUsableViewport({
+        frame: this.getGeometry().frame,
+        inset: this.layout.safe.left,
+        safe: this.layout.safe
+      });
+      const boxes = [];
+      if (zone && zone.w > 0 && zone.h > 0) boxes.push(zone);
+      for (const point of points) boxes.push({ x: point.x, y: point.y, w: 0, h: 0 });
+      if (boxes.length === 0) {
         battle.setOverviewCamera();
         return;
       }
-      const frame = this.getGeometry().frame;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const box of boxes) {
+        minX = Math.min(minX, box.x);
+        minY = Math.min(minY, box.y);
+        maxX = Math.max(maxX, box.x + box.w);
+        maxY = Math.max(maxY, box.y + box.h);
+      }
+      const margin = 72;
+      const width = Math.max(96, maxX - minX + margin * 2);
+      const height = Math.max(96, maxY - minY + margin * 2);
       const target = Math.min(
         BATTLE_CAMERA_MAX_SCREEN_ZOOM,
         Math.max(
           battle.overviewScreenZoom,
           Math.min(
-            frame.w * 0.82 / zone.w,
-            frame.h * 0.82 / zone.h,
+            frame.w * 0.96 / width,
+            frame.h * 0.96 / height,
             BATTLE_CAMERA_DEPLOY_SCREEN_ZOOM
           )
         )
       );
       battle.setCameraScreenView({
-        focus: { x: zone.x + zone.w / 2, y: zone.y + zone.h / 2 },
+        focus: { x: (minX + maxX) / 2, y: (minY + maxY) / 2 },
         screenZoom: target
       });
     }
@@ -48661,19 +50179,19 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
      * (the button's own handler already cast in that case).
      */
     onRootPointerDown(event) {
-      if (this.destroyed || this.paused || this.sheetOpen || this.phase === "ended") return;
+      if (this.destroyed || this.paused || this.sheetOpen || this.moreOpen || this.phase === "ended") return;
       if (this.cameraGesture.isPinching) return;
       const skill = this.buttons.get("conquest-tactical-skill");
       if (!skill?.view.mouseEnabled) return;
-      const rect2 = this.layout.skill;
-      if (event.stageX >= rect2.x && event.stageX <= rect2.x + rect2.w && event.stageY >= rect2.y && event.stageY <= rect2.y + rect2.h) {
+      const rect4 = this.layout.skill;
+      if (event.stageX >= rect4.x && event.stageX <= rect4.x + rect4.w && event.stageY >= rect4.y && event.stageY <= rect4.y + rect4.h) {
         const snapshot = this.lastSnapshot;
         if (snapshot?.heroSkill.ready && snapshot.heroSkill.remaining <= 0) this.useSkill();
       }
     }
     useSkill() {
       const battle = this.getBattleSafe();
-      if (!battle || this.paused || this.phase === "ended") {
+      if (!battle || this.paused || this.sheetOpen || this.moreOpen || this.phase === "ended") {
         this.onNotice("\u5F53\u524D\u65E0\u6CD5\u91CA\u653E\u6280\u80FD\u3002");
         return;
       }
@@ -48708,23 +50226,28 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.lastSnapshot = snapshot;
       this.phase = snapshot?.phase ?? this.phase;
       if (snapshot) {
-        if (!this.initializedSelection || this.selectedKinds.size === 0) {
-          this.selectedKinds = new Set(snapshot.squads.map((squad) => squad.kind));
+        if (!this.initializedSelection) {
+          this.selectedKinds = new Set(
+            snapshot.squads.filter((squad) => squad.unitIds.length > 0).map((squad) => squad.kind)
+          );
           this.initializedSelection = true;
         }
         for (const kind of [...this.selectedKinds]) {
-          if (!snapshot.squads.some((squad) => squad.kind === kind)) this.selectedKinds.delete(kind);
+          const live = snapshot.squads.find((squad) => squad.kind === kind);
+          if (!live || live.unitIds.length === 0) this.selectedKinds.delete(kind);
+        }
+        if (snapshot.squads.every((squad) => squad.unitIds.length === 0)) {
+          this.mode = "hero";
         }
         this.recomputeSelectedIds();
-        if (previousPhase === "deploy" && snapshot.phase === "combat") {
+        if (previousPhase !== "combat" && snapshot.phase === "combat") {
           this.mode = "hero";
-          this.setCameraMode("follow");
-        } else if (previousPhase === null && snapshot.phase === "combat") {
           this.setCameraMode("follow");
         }
         if (previousPhase !== snapshot.phase) this.applyCameraView();
       }
       this.refreshPresentation();
+      this.syncSquadSheet();
       this.pushOverlay();
     }
     recomputeSelectedIds() {
@@ -48744,6 +50267,10 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       this.selectedIds = ids;
     }
     refreshPresentation() {
+      if (this.mobile) {
+        this.refreshMobilePresentation();
+        return;
+      }
       const start = this.buttons.get("conquest-tactical-start");
       const mode = this.buttons.get("conquest-tactical-mode");
       const squad = this.buttons.get("conquest-tactical-squad");
@@ -48794,8 +50321,8 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
         skill.setLabel(label2);
         skill.setDisabled(blocked || !skillView || !skillView.ready || skillView.remaining > 0);
       }
-      this.layout.commands.forEach((rect2, index) => {
-        const button = this.buttons.get(rect2.id);
+      this.layout.commands.forEach((rect4, index) => {
+        const button = this.buttons.get(rect4.id);
         if (!button) return;
         const kind = COMMAND_KINDS[index];
         button.view.visible = !ended && this.mode === "command" && this.phase !== "deploy";
@@ -48809,24 +50336,284 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
       if (this.tapSurface) this.tapSurface.mouseEnabled = !this.sheetOpen && !blocked;
       this.refreshJoystickPresentation();
       const status = this.statusText;
-      if (status) {
+      const statusRect = this.layout.status;
+      if (status && statusRect) {
         const skillText = skillView ? skillView.state === "deploy" ? "\u5F85\u5F00\u6218" : skillView.ready && skillView.remaining <= 0 ? "\u6280\u80FD\u5C31\u7EEA" : `\u6280\u80FD ${Math.max(0, skillView.remaining).toFixed(1)}s` : "\u6280\u80FD\u672A\u63A5\u901A";
         const cameraText = this.cameraMode === "follow" ? "\u955C\u5934\u8DDF\u968F" : this.cameraMode === "overview" ? "\u955C\u5934\u5168\u56FE" : this.cameraMode === "deploy" ? "\u955C\u5934\u90E8\u7F72" : "\u955C\u5934\u81EA\u7531";
         const line1 = this.mode === "hero" ? `${this.phaseLabel()} \xB7 \u82F1\u96C4 \xB7 ${skillText}` : `${this.phaseLabel()} \xB7 \u6307\u6325 \xB7 ${this.squadLabel()} ${this.selectedIds.length}\u4EBA \xB7 ${this.formationLabel()}`;
         const passive = this.lastSnapshot?.heroPassive;
         const passiveText = passive ? `\u88AB\u52A8\xB7${passive.label}${passive.active ? "\u751F\u6548" : "\u672A\u6FC0\u6D3B"}` : "\u88AB\u52A8\u672A\u63A5\u901A";
         const line2 = this.mode === "hero" ? `${cameraText} \xB7 \u53CC\u6307\u7F29\u653E/\u62D6\u52A8 \xB7 \u6447\u6746/\u70B9\u5730` : this.selectedIds.length === 0 ? "\u5C1A\u65E0\u58EB\u5175\uFF1A\u53CC\u6307\u7F29\u653E/\u62D6\u52A8 \xB7 \u70B9\u5730\u79FB\u52A8\u82F1\u96C4" : `${cameraText} \xB7 \u53CC\u6307\u7F29\u653E/\u62D6\u52A8 \xB7 \u70B9\u5730${this.activeCommand === "move" ? "\u843D\u4F4D" : COMMAND_LABELS[this.activeCommand]} \xB7 ${this.paused ? "\u5DF2\u6682\u505C" : "\u53EF\u4E0B\u4EE4"}`;
-        if (this.mobile && !this.layout.portrait) {
-          const hint = this.mode === "hero" ? `\u70B9\u5730/\u6447\u6746 \xB7 ${cameraText} \xB7 \u53CC\u6307\u7F29\u653E` : `\u70B9\u5730\u843D\u4F4D \xB7 ${cameraText} \xB7 \u53CC\u6307\u7F29\u653E`;
-          status.text = `${line1} \xB7 ${hint}`;
-        } else {
-          status.text = `${line1}
+        status.text = `${line1}
 ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
+        status.width = statusRect.w;
+        status.fontSize = 15;
+        status.height = statusRect.h;
+        status.pos(statusRect.x, statusRect.y);
+      }
+    }
+    /**
+     * Phone presentation. Every frame only updates labels/visibility/geometry of
+     * already-mounted nodes; nothing here recreates the HUD, the more popover or
+     * the squad sheet. That is what keeps a press-to-release click intact.
+     */
+    refreshMobilePresentation() {
+      const ended = this.phase === "ended";
+      const blocked = this.paused || ended;
+      const deploying = this.phase === null || this.phase === "deploy";
+      const soldiers = this.soldierCount();
+      const panelOpen = this.moreOpen || this.sheetOpen;
+      const start = this.mobileChip("conquest-tactical-start");
+      if (start) {
+        start.setVisible(deploying && !this.moreOpen && !this.sheetOpen && !this.paused);
+        start.setDisabled(blocked);
+      }
+      const squad = this.mobileChip("conquest-tactical-squad");
+      if (squad) {
+        squad.setVisible(deploying && !panelOpen && !this.paused);
+        squad.setLabel("\u7F16\u961F", this.formationLabel());
+        squad.setDisabled(blocked);
+      }
+      const resume = this.mobileChip("conquest-tactical-resume");
+      if (resume) {
+        resume.setVisible(this.paused && !panelOpen);
+        resume.setDisabled(!this.paused);
+      }
+      const more = this.mobileChip("conquest-tactical-more");
+      if (more) {
+        more.setVisible(!this.sheetOpen);
+        more.setDisabled(false);
+        more.setActive(this.moreOpen);
+      }
+      for (const [id, mode] of [
+        ["conquest-tactical-mode-hero", "hero"],
+        ["conquest-tactical-mode-command", "command"]
+      ]) {
+        const chip = this.mobileChip(id);
+        if (!chip) continue;
+        const usable = !deploying && !ended && soldiers > 0 && !panelOpen && !this.paused;
+        chip.setVisible(usable);
+        chip.setActive(this.mode === mode);
+        chip.setDisabled(blocked || !usable);
+      }
+      const skillView = this.lastSnapshot?.heroSkill;
+      const skill = this.mobileChip("conquest-tactical-skill");
+      if (skill) {
+        const visible = !deploying && !ended && !this.paused && this.mode === "hero" && !panelOpen;
+        const ready = Boolean(skillView && skillView.ready && skillView.remaining <= 0);
+        let label2 = "\u6280\u80FD";
+        if (skillView) {
+          if (skillView.remaining > 0) label2 = `${Math.ceil(skillView.remaining)}s`;
+          else if (skillView.ready) label2 = skillView.label ? shortText(skillView.label, 4) : "\u6280\u80FD";
         }
-        status.width = this.layout.status.w;
-        status.fontSize = this.mobile ? 13 : 15;
-        status.height = this.layout.status.h;
-        status.pos(this.layout.status.x, this.layout.status.y);
+        skill.setLabel(label2);
+        skill.setVisible(visible);
+        skill.setDisabled(!ready || blocked);
+      }
+      this.layout.commands.forEach((rect4, index) => {
+        const chip = this.mobileChip(rect4.id);
+        if (!chip) return;
+        const kind = COMMAND_KINDS[index];
+        const visible = !deploying && !ended && !this.paused && this.mode === "command" && soldiers > 0 && !panelOpen;
+        chip.setLabel(COMMAND_LABELS[kind]);
+        chip.setActive(this.activeCommand === kind);
+        chip.setVisible(visible);
+        chip.setDisabled(blocked || !visible);
+      });
+      if (this.joystickZone) {
+        this.joystickZone.mouseEnabled = !deploying && this.mode === "hero" && !blocked && !this.sheetOpen && !this.moreOpen;
+      }
+      if (this.tapSurface) {
+        this.tapSurface.mouseEnabled = !panelOpen && !blocked;
+      }
+      this.refreshJoystickPresentation();
+      if (this.phaseSeal) this.phaseSeal.visible = !this.sheetOpen;
+      this.updatePhaseSeal();
+      this.refreshMoreLabels();
+    }
+    updatePhaseSeal() {
+      const text2 = this.phaseSealText;
+      if (!text2) return;
+      const soldiers = this.soldierCount();
+      const paused = this.paused || Boolean(this.getBattleSafe()?.paused);
+      const next = this.phase === "deploy" || this.phase === null ? soldiers > 0 ? `\u90E8\u7F72 \xB7 ${soldiers}\u4EBA` : "\u90E8\u7F72 \xB7 \u4EC5\u82F1\u96C4" : this.phase === "ended" ? `\u7ED3\u675F \xB7 ${soldiers}\u4EBA` : `${paused ? "\u6682\u505C" : "\u4EA4\u6218"} ${this.battleClock()} \xB7 ${soldiers > 0 ? `${soldiers}\u4EBA` : "\u4EC5\u82F1\u96C4"}`;
+      if (next !== this.lastSealText) {
+        text2.text = next;
+        this.lastSealText = next;
+      }
+      const hp = this.phaseSealHp;
+      if (!hp) return;
+      const battle = this.getBattleSafe();
+      if (!battle || this.phase !== "combat") {
+        if (this.lastSealHp !== "hidden") {
+          hp.visible = false;
+          this.lastSealHp = "hidden";
+        }
+        return;
+      }
+      const totals = [0, 0];
+      const maxes = [0, 0];
+      for (const unit2 of battle.sim.units) {
+        if (!unit2.alive) continue;
+        const team = unit2.team === 0 ? 0 : 1;
+        totals[team] += Math.max(0, unit2.hp);
+        const maxHp = unit2.params?.maxHp;
+        maxes[team] += Math.max(1, Number.isFinite(maxHp) ? maxHp : unit2.hp);
+      }
+      const ratios = [
+        maxes[0] > 0 ? Math.max(0, Math.min(1, totals[0] / maxes[0])) : 0,
+        maxes[1] > 0 ? Math.max(0, Math.min(1, totals[1] / maxes[1])) : 0
+      ];
+      const key = `${ratios[0].toFixed(2)}:${ratios[1].toFixed(2)}`;
+      if (key === this.lastSealHp) {
+        hp.visible = true;
+        return;
+      }
+      const g = hp.graphics;
+      g.clear();
+      const half = Math.max(1, Math.floor((hp.width - 3) / 2));
+      g.drawRect(0, 0, half, 5, CONQUEST_COLORS.night, CONQUEST_COLORS.inkSoft, 1);
+      g.drawRect(half + 3, 0, half, 5, CONQUEST_COLORS.night, CONQUEST_COLORS.inkSoft, 1);
+      g.drawRect(1, 1, Math.max(0, Math.round((half - 2) * ratios[0])), 3, CONQUEST_COLORS.good);
+      g.drawRect(half + 4, 1, Math.max(0, Math.round((half - 2) * ratios[1])), 3, CONQUEST_COLORS.danger);
+      hp.visible = true;
+      this.lastSealHp = key;
+    }
+    battleClock() {
+      const battle = this.getBattleSafe();
+      const seconds = battle ? Math.max(0, Math.round(battle.sim.time)) : 0;
+      const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const ss = String(seconds % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+    refreshMoreLabels() {
+      if (!this.moreOpen) return;
+      const battle = this.getBattleSafe();
+      const speed = battle ? Math.round(battle.timeScale) : 1;
+      const pause = this.moreControls.get("pause");
+      pause?.setLabel(this.paused || Boolean(battle?.paused) ? "\u7EE7\u7EED" : "\u6682\u505C");
+      this.moreControls.get("speed")?.setLabel(`\u901F\u5EA6 ${speed}\xD7`);
+      const squad = this.moreControls.get("squad");
+      squad?.setLabel("\u7F16\u961F");
+      squad?.setDisabled(this.sheetOpen);
+    }
+    // ---------------------------------------------------------- more popover
+    toggleMore() {
+      if (this.moreOpen) this.closeMore();
+      else this.openMore();
+    }
+    /**
+     * One short popover for low-frequency actions. It is mounted once per open
+     * (never per frame), and all underlying HUD hit targets are disabled while it
+     * is up so a panel tap can never fall through to start/skill/ground.
+     */
+    openMore() {
+      if (this.moreOpen || this.sheetOpen || this.destroyed) return;
+      const panelRect = this.layout.morePanel;
+      if (!panelRect) return;
+      this.releaseInput();
+      this.moreOpen = true;
+      this.refreshMobilePresentation();
+      const layer = new Laya.Sprite();
+      layer.name = "conquest-tactical-more-layer";
+      layer.size(this.spaceWidth, this.spaceHeight);
+      layer.pos(0, 0);
+      layer.mouseEnabled = true;
+      layer.mouseThrough = false;
+      const shade2 = new Laya.Sprite();
+      shade2.name = "conquest-tactical-more-shade";
+      shade2.size(this.spaceWidth, this.spaceHeight);
+      shade2.pos(0, 0);
+      shade2.alpha = 0.3;
+      shade2.mouseEnabled = true;
+      shade2.graphics.drawRect(0, 0, this.spaceWidth, this.spaceHeight, Palette.ink);
+      shade2.on(Laya.Event.CLICK, this, this.onMoreShadeClick);
+      layer.addChild(shade2);
+      const panel = new Laya.Sprite();
+      panel.name = "conquest-tactical-more-panel";
+      panel.size(panelRect.w, panelRect.h);
+      panel.pos(panelRect.x, panelRect.y);
+      panel.mouseEnabled = true;
+      drawInkRoundRect(panel.graphics, 0.5, 0.5, panelRect.w - 1, panelRect.h - 1, 10, CONQUEST_COLORS.charcoal, CONQUEST_COLORS.copper, 1.4);
+      drawInkRoundRect(panel.graphics, 4, 4, panelRect.w - 8, panelRect.h - 8, 8, null, "rgba(199,169,107,0.28)", 0.8, 17);
+      const title = makeText2("\u66F4\u591A \xB7 \u4F4E\u9891\u64CD\u4F5C", 12, CONQUEST_COLORS.parchmentDark, {
+        font: Fonts.ui,
+        bold: true,
+        width: panelRect.w - 20,
+        height: 20
+      });
+      title.name = "conquest-tactical-more-title";
+      title.pos(10, 9);
+      title.mouseEnabled = false;
+      panel.addChild(title);
+      layer.addChild(panel);
+      for (const item of this.layout.moreItems) {
+        const action = item.id.replace("tactical-more-", "");
+        const chip = new HudChip(
+          tacticalMoreLabel(action),
+          { x: item.x - panelRect.x, y: item.y - panelRect.y, w: item.w, h: item.h },
+          { tone: action === "retreat" ? "paper" : "ink", fontSize: 12 },
+          () => this.handleMoreAction(action)
+        );
+        chip.view.name = item.id;
+        this.moreControls.set(action, chip);
+        panel.addChild(chip.view);
+      }
+      this.moreLayer = layer;
+      this.morePanel = panel;
+      this.root.addChild(layer);
+      this.refreshMoreLabels();
+    }
+    closeMore() {
+      if (!this.moreOpen && !this.moreLayer) return;
+      this.moreOpen = false;
+      for (const chip of this.moreControls.values()) chip.destroy();
+      this.moreControls.clear();
+      this.moreLayer?.removeSelf();
+      this.moreLayer?.destroy(true);
+      this.moreLayer = null;
+      this.morePanel = null;
+      if (!this.destroyed) this.refreshPresentation();
+    }
+    handleMoreAction(action) {
+      if (action === "close") {
+        this.closeMore();
+        return;
+      }
+      this.closeMore();
+      switch (action) {
+        case "pause":
+          this.onTogglePause?.();
+          this.refreshPresentation();
+          break;
+        case "speed":
+          this.onCycleSpeed?.();
+          this.refreshPresentation();
+          break;
+        case "squad":
+          this.openSheet();
+          break;
+        case "overview":
+          this.showOverviewCamera();
+          break;
+        case "follow":
+          this.followHeroCamera();
+          break;
+        case "zoom-out":
+          this.stepCameraZoom(1 / 1.25);
+          break;
+        case "zoom-in":
+          this.stepCameraZoom(1.25);
+          break;
+        case "retreat":
+          this.onRetreat?.();
+          break;
+        case "help": {
+          const passive = this.lastSnapshot?.heroPassive;
+          const passiveText = passive ? `\u88AB\u52A8\xB7${passive.label}${passive.active ? "\u751F\u6548" : "\u672A\u6FC0\u6D3B"}\uFF1A${shortText(passive.description, 48)} \xB7 ` : "";
+          this.onNotice(`${passiveText}\u53CC\u6307\u7F29\u653E/\u62D6\u52A8\u955C\u5934\uFF1B\u70B9\u5730\u79FB\u52A8\u6216\u4E0B\u4EE4\uFF1B\u7F16\u961F\u9762\u677F\u9009\u961F\u4E0E\u9635\u578B\u3002`);
+          break;
+        }
       }
     }
     pushOverlay() {
@@ -48837,7 +50624,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         battle.setTacticalOverlay(null);
         return;
       }
-      const label2 = this.target ? this.mode === "hero" ? "\u82F1\u96C4\u79FB\u52A8" : `${COMMAND_LABELS[this.activeCommand]}\xB7${this.formationLabel()}` : this.mode === "command" ? `\u70B9\u5730 \xB7 ${this.squadLabel()}` : "WASD/\u6447\u6746 \u76F4\u63A7\u82F1\u96C4";
+      const label2 = this.target ? this.mode === "hero" ? "\u82F1\u96C4\u79FB\u52A8" : `${COMMAND_LABELS[this.activeCommand]}\xB7${this.formationLabel()}` : "";
       battle.setTacticalOverlay({
         heroId: snapshot.heroId,
         selectedUnitIds: [...this.selectedIds],
@@ -48865,7 +50652,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         this.refreshClock = 0;
         this.refresh();
       }
-      if (this.mode === "hero" && !this.sheetOpen && !this.joystick.active) {
+      if (this.mode === "hero" && !this.sheetOpen && !this.moreOpen && !this.joystick.active) {
         this.pollKeyboard();
       } else if (this.keyboardActive) {
         this.keyboardActive = false;
@@ -48932,10 +50719,14 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.target = null;
       this.getBattleSafe()?.setTacticalOverlay(null);
     }
-    /** Esc: close sheet / cancel order first; false lets the screen pause. */
+    /** Esc: close sheet / popover / cancel order first; false lets the screen pause. */
     handleEscape() {
       if (this.sheetOpen) {
         this.closeSheet();
+        return true;
+      }
+      if (this.moreOpen) {
+        this.closeMore();
         return true;
       }
       if (this.joystick.active || this.keyboardActive) {
@@ -48955,6 +50746,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
     // --------------------------------------------------------------- sheet
     openSheet() {
       if (this.sheetOpen || this.paused || this.destroyed) return;
+      this.closeMore();
       if (this.mode === "hero" && this.phase === "combat") {
         this.mode = "command";
         this.releaseInput();
@@ -48962,132 +50754,117 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       }
       this.sheetOpen = true;
       this.releaseInput();
-      const rect2 = this.layout.sheet;
-      const shade2 = new Laya.Sprite();
-      shade2.name = "conquest-tactical-sheet-shade";
-      shade2.size(this.spaceWidth, this.spaceHeight);
-      shade2.pos(0, 0);
-      shade2.mouseEnabled = true;
-      shade2.alpha = 0.45;
-      shade2.graphics.drawRect(0, 0, this.spaceWidth, this.spaceHeight, Palette.ink);
-      this.sheet = shade2;
-      this.root.addChild(shade2);
+      const self = this;
+      const sheet = new TacticalSquadSheet({
+        // The component owns a full-stage touch shield/backdrop: passing only the
+        // safe tap rect would leave live HUD pixels and input around its edges.
+        box: { x: 0, y: 0, w: this.spaceWidth, h: this.spaceHeight },
+        mobile: this.mobile,
+        portrait: this.layout.portrait,
+        phase: this.lastSnapshot?.phase ?? "deploy",
+        squads: this.sheetSquads(),
+        selectedKinds: [...this.selectedKinds],
+        formation: this.formation,
+        onPick: (kind) => self.pickSquadKind(kind),
+        onAll: () => self.toggleAllSquads(),
+        onFormation: (formation) => self.chooseFormation(formation),
+        onClose: () => self.closeSheet(),
+        onApply: () => self.applySheet()
+      });
+      this.squadSheet = sheet;
+      this.sheetSignature = this.currentSheetSignature();
+      this.root.addChild(sheet.view);
       this.refreshPresentation();
-      this.drawSheet();
     }
-    redrawSheet() {
-      if (!this.sheetOpen || !this.sheet) return;
+    /** The real four-arm breakdown; counts are living soldiers only. */
+    sheetSquads() {
+      return (this.lastSnapshot?.squads ?? []).map((squad) => ({
+        kind: squad.kind,
+        label: SQUAD_LABELS[squad.kind] ?? squad.kind,
+        count: squad.alive,
+        available: squad.available
+      }));
+    }
+    currentSheetSignature() {
+      const squads = this.sheetSquads().map((squad) => `${squad.kind}:${squad.count}:${squad.available ? 1 : 0}`).join(",");
+      return [
+        this.lastSnapshot?.phase ?? "deploy",
+        this.spaceWidth,
+        this.spaceHeight,
+        this.layout.portrait ? 1 : 0,
+        [...this.selectedKinds].sort().join("+"),
+        this.formation,
+        squads
+      ].join("|");
+    }
+    /** Re-render the shared sheet only when its real data/geometry changed. */
+    syncSquadSheet() {
+      if (!this.sheetOpen || !this.squadSheet) return;
+      const next = this.currentSheetSignature();
+      if (next === this.sheetSignature) return;
+      this.sheetSignature = next;
+      this.squadSheet.update({
+        box: { x: 0, y: 0, w: this.spaceWidth, h: this.spaceHeight },
+        mobile: this.mobile,
+        portrait: this.layout.portrait,
+        phase: this.lastSnapshot?.phase ?? "deploy",
+        squads: this.sheetSquads(),
+        selectedKinds: [...this.selectedKinds],
+        formation: this.formation
+      });
+    }
+    pickSquadKind(kind) {
+      const next = new Set(this.selectedKinds);
+      if (this.allSquadsSelected() && next.size > 1) {
+        next.clear();
+        next.add(kind);
+      } else if (next.has(kind)) {
+        next.delete(kind);
+      } else {
+        next.add(kind);
+      }
+      this.selectedKinds = next;
+      this.target = null;
+      this.initializedSelection = true;
+      this.recomputeSelectedIds();
+      this.refreshPresentation();
+      this.pushOverlay();
+      this.syncSquadSheet();
+    }
+    toggleAllSquads() {
+      const live = (this.lastSnapshot?.squads ?? []).filter((squad) => squad.unitIds.length > 0).map((squad) => squad.kind);
+      this.selectedKinds = new Set(this.allSquadsSelected() ? [] : live);
+      this.target = null;
+      this.initializedSelection = true;
+      this.recomputeSelectedIds();
+      this.refreshPresentation();
+      this.pushOverlay();
+      this.syncSquadSheet();
+    }
+    chooseFormation(formation) {
+      if (this.formation === formation) return;
+      this.formation = formation;
+      this.onNotice(`\u9635\u578B\uFF1A${FORMATION_LABELS[formation]}`);
+      this.refreshPresentation();
+      this.pushOverlay();
+      this.syncSquadSheet();
+    }
+    /** Apply/close: empty deploy can start directly; all other cases return to field. */
+    applySheet() {
+      const empty = this.soldierCount() === 0;
+      const phase = this.lastSnapshot?.phase ?? "deploy";
       this.closeSheet();
-      this.openSheet();
-    }
-    drawSheet() {
-      if (!this.sheet) return;
-      for (const button of this.sheetButtons) button.destroy();
-      this.sheetButtons.length = 0;
-      this.sheetPanel?.removeSelf();
-      this.sheetPanel?.destroy(true);
-      const rect2 = this.layout.sheet;
-      const panel = new Laya.Sprite();
-      panel.name = "conquest-tactical-sheet";
-      panel.size(rect2.w, rect2.h);
-      panel.pos(rect2.x, rect2.y);
-      panel.mouseEnabled = true;
-      panel.graphics.drawRect(0, 0, rect2.w, rect2.h, CONQUEST_COLORS.charcoal, CONQUEST_COLORS.copper, 2);
-      this.sheet.addChild(panel);
-      this.sheetPanel = panel;
-      const closeRect = {
-        x: rect2.w - 8 - 44,
-        y: 8,
-        w: 44,
-        h: 44
-      };
-      const close = this.makeSheetButton(panel, closeRect, "\u5173\u95ED", () => this.closeSheet(), "paper");
-      close.view.name = "tactical-sheet-close";
-      const title = makeText2("\u7F16\u961F \xB7 \u9009\u961F / \u9635\u578B", 16, CONQUEST_COLORS.parchmentLight, {
-        font: Fonts.ui,
-        bold: true,
-        width: rect2.w - 24 - 52
-      });
-      title.pos(12, 16);
-      title.mouseEnabled = false;
-      panel.addChild(title);
-      const squads = this.lastSnapshot?.squads ?? [];
-      const rows = tacticalSheetRows({
-        sheet: rect2,
-        columns: this.layout.sheetColumns,
-        squads: squads.map((squad) => ({
-          id: `squad-${squad.kind}`,
-          label: `${this.selectedKinds.has(squad.kind) ? "\u2713" : ""}${SQUAD_LABELS[squad.kind]} ${squad.unitIds.length}`
-        }))
-      });
-      rows.squadRows.forEach((row) => {
-        const kind = row.id.replace("squad-", "");
-        const button = this.makeSheetButton(panel, row.rect, row.label, () => {
-          const next = new Set(this.selectedKinds);
-          const all2 = this.allSquadsSelected();
-          if (all2 && next.size > 1) {
-            next.clear();
-            next.add(kind);
-          } else if (next.has(kind)) {
-            next.delete(kind);
-          } else {
-            next.add(kind);
-          }
-          this.selectedKinds = next;
-          this.target = null;
-          if (next.size > 0) this.initializedSelection = true;
-          this.recomputeSelectedIds();
-          this.refreshPresentation();
-          this.pushOverlay();
-          this.redrawSheet();
-        });
-        button.view.name = row.id;
-      });
-      const all = this.makeSheetButton(panel, rows.allRow, "\u5168\u4F53", () => {
-        const live = squads.map((squad) => squad.kind);
-        this.selectedKinds = new Set(this.selectedKinds.size === live.length ? [] : live);
-        this.target = null;
-        this.initializedSelection = true;
-        this.recomputeSelectedIds();
-        this.refreshPresentation();
-        this.pushOverlay();
-        this.redrawSheet();
-      }, "paper");
-      all.view.name = "squad-all";
-      rows.formationCells.forEach((cell, index) => {
-        const kind = FORMATION_KINDS[index];
-        const button = this.makeSheetButton(panel, cell, `${this.formation === kind ? "\u2713" : ""}${FORMATION_LABELS[kind]}`, () => {
-          this.formation = kind;
-          this.onNotice(`\u9635\u578B\uFF1A${FORMATION_LABELS[kind]}`);
-          this.refreshPresentation();
-          this.pushOverlay();
-          this.redrawSheet();
-        }, this.formation === kind ? "paper" : "dark");
-        button.view.name = `formation-${kind}`;
-      });
-    }
-    makeSheetButton(panel, rect2, label2, onClick, variant = "dark") {
-      const button = new Button(label2, {
-        width: rect2.w,
-        height: rect2.h,
-        variant,
-        fontSize: 14,
-        onClick
-      });
-      button.view.pos(rect2.x - this.layout.sheet.x, rect2.y - this.layout.sheet.y);
-      panel.addChild(button.view);
-      this.sheetButtons.push(button);
-      return button;
+      if (empty && phase !== "ended") {
+        if (phase === "deploy") this.startBattle();
+        else this.setControlMode("hero");
+      }
     }
     closeSheet() {
-      if (!this.sheetOpen && !this.sheet) return;
+      if (!this.sheetOpen && !this.squadSheet) return;
       this.sheetOpen = false;
-      for (const button of this.sheetButtons) button.destroy();
-      this.sheetButtons.length = 0;
-      this.sheet?.removeSelf();
-      this.sheet?.destroy(true);
-      this.sheet = null;
-      this.sheetPanel = null;
+      this.sheetSignature = "";
+      this.squadSheet?.destroy();
+      this.squadSheet = null;
       if (!this.destroyed) this.refreshPresentation();
     }
     destroy() {
@@ -49137,12 +50914,10 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.battleRect = null;
       /** Outer display scale the battle stage currently applies (1 on desktop). */
       this.battleFitScale = 1;
-      this.battleTimeText = null;
-      this.battleHpSprite = null;
-      this.battlePhaseText = null;
       this.battleLabelText = null;
-      this.battlePauseButton = null;
-      this.battleSpeedButton = null;
+      this.legacyBattleTimeText = null;
+      this.legacyBattlePauseButton = null;
+      this.legacyBattleSpeedButton = null;
       this.lastBattleResult = null;
       this.mapSignature = "";
       this.detailSignature = "";
@@ -49175,6 +50950,10 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.confirm = null;
       this.notice = null;
       this.noticeTimer = null;
+      this.battleNotice = null;
+      this.battleNoticePlate = null;
+      this.battleNoticeLayer = null;
+      this.battleNoticeTimer = null;
       this.battle = null;
       this.battleHud = null;
       /** Screen-space tactical controls for new conquest battles only. */
@@ -49381,8 +51160,8 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.checkBlockingState();
       if (this.store.corrupt) this.showCorruptState();
     }
-    rectCopy(rect2) {
-      return rect2 ? { x: rect2.x, y: rect2.y, w: rect2.w, h: rect2.h } : null;
+    rectCopy(rect4) {
+      return rect4 ? { x: rect4.x, y: rect4.y, w: rect4.w, h: rect4.h } : null;
     }
     /**
      * Fully detached JSON snapshot for QA. Never exposes BattleView, sim, units
@@ -49608,33 +51387,33 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
      * A centre-crop fallback is kept only for a map build that predates the API.
      */
     applyMapViewport() {
-      const rect2 = this.layout.map;
+      const rect4 = this.layout.map;
       this.mapHolder.size(this.layout.width, this.layout.height);
       this.mapHolder.pos(0, 0);
       this.mapHolder.scrollRect = new Laya.Rectangle(0, 0, this.layout.width, this.layout.height);
       const injectable = this.map;
       if (typeof injectable.setViewport === "function") {
         this.mapViewportInjected = true;
-        injectable.setViewport({ x: rect2.x, y: rect2.y, w: rect2.w, h: rect2.h });
+        injectable.setViewport({ x: rect4.x, y: rect4.y, w: rect4.w, h: rect4.h });
         injectable.setMobileUi?.(this.mobile);
         return;
       }
       const design = CONQUEST_LAYOUT.map;
       this.mapViewportInjected = false;
-      this.mapHolder.scrollRect = new Laya.Rectangle(rect2.x, rect2.y, rect2.w, rect2.h);
-      this.map.view.pos(rect2.x + rect2.w / 2 - design.w / 2, rect2.y + rect2.h / 2 - design.h / 2);
+      this.mapHolder.scrollRect = new Laya.Rectangle(rect4.x, rect4.y, rect4.w, rect4.h);
+      this.map.view.pos(rect4.x + rect4.w / 2 - design.w / 2, rect4.y + rect4.h / 2 - design.h / 2);
     }
     /** Stage position of the map surface origin (its local 0,0). */
     mapSurfaceOffset() {
-      const rect2 = this.layout.map;
-      if (this.mapViewportInjected) return { x: rect2.x, y: rect2.y };
+      const rect4 = this.layout.map;
+      if (this.mapViewportInjected) return { x: rect4.x, y: rect4.y };
       const design = CONQUEST_LAYOUT.map;
-      return { x: rect2.x + rect2.w / 2 - design.w / 2, y: rect2.y + rect2.h / 2 - design.h / 2 };
+      return { x: rect4.x + rect4.w / 2 - design.w / 2, y: rect4.y + rect4.h / 2 - design.h / 2 };
     }
     /** Stage rect -> map-surface local rect (what the map API expects). */
-    toMapLocal(rect2) {
+    toMapLocal(rect4) {
       const offset = this.mapSurfaceOffset();
-      return { x: rect2.x - offset.x, y: rect2.y - offset.y, w: rect2.w, h: rect2.h };
+      return { x: rect4.x - offset.x, y: rect4.y - offset.y, w: rect4.w, h: rect4.h };
     }
     get mobile() {
       return this.layout.mobile;
@@ -49713,8 +51492,8 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       if (this.mode === "battle" && this.battle) {
         this.battle.update(step);
         this.tactical?.update(step);
-        if (this.layout.mobile) this.refreshMobileBattleHud();
-        else this.refreshBattlePhaseLabel();
+        if (!this.layout.mobile) this.refreshBattlePhaseLabel();
+        else if (this.isLegacyMobileBattle()) this.refreshLegacyMobileBattleHud();
         return;
       }
       if (this.mode !== "map") return;
@@ -49898,17 +51677,17 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         ["territory", "\u9886\u5730", "icon_flag", () => this.openDrawer("territory")]
       ];
       entries.forEach(([id, label2, icon, onClick], index) => {
-        const rect2 = dock.entries[index] ?? dock.entries[dock.entries.length - 1];
+        const rect4 = dock.entries[index] ?? dock.entries[dock.entries.length - 1];
         const button = new Button(label2, {
-          width: rect2.w,
-          height: rect2.h,
+          width: rect4.w,
+          height: rect4.h,
           variant: "dark",
           icon,
           fontSize: this.mobile ? fonts.body : 17,
           onClick
         });
         button.view.name = id === "equipment" ? "conquest-equipment-open" : `conquest-${id}-open`;
-        bandPos(button.view, rect2.x, rect2.y);
+        bandPos(button.view, rect4.x, rect4.y);
         this.dockButtons[id] = button;
         this.bottomLayer.addChild(button.view);
       });
@@ -49949,16 +51728,16 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       (this.mobile ? this.topLayer : this.bottomLayer).addChild(this.pauseButton.view);
       if (!dock.speedCycles) {
         [1, 2, 4].forEach((speed, index) => {
-          const rect2 = dock.speed[index];
+          const rect4 = dock.speed[index];
           const button = new Button(`${speed}\xD7`, {
-            width: rect2.w,
-            height: rect2.h,
+            width: rect4.w,
+            height: rect4.h,
             variant: "dark",
             fontSize: 16,
             onClick: () => this.setSpeed(speed)
           });
           button.view.name = `conquest-speed-${speed}`;
-          bandPos(button.view, rect2.x, rect2.y);
+          bandPos(button.view, rect4.x, rect4.y);
           this.speedButtons.push(button);
           this.bottomLayer.addChild(button.view);
         });
@@ -49972,22 +51751,22 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         CONQUEST_COLORS.gold
       ];
       chipLabels.forEach((label2, index) => {
-        const rect2 = dock.chips[index] ?? dock.chips[dock.chips.length - 1];
+        const rect4 = dock.chips[index] ?? dock.chips[dock.chips.length - 1];
         const chip = new Laya.Sprite();
         chip.name = `conquest-chip-${index}`;
-        chip.size(rect2.w, dock.chipHeight);
-        bandPos(chip, rect2.x, rect2.y);
+        chip.size(rect4.w, dock.chipHeight);
+        bandPos(chip, rect4.x, rect4.y);
         chip.mouseEnabled = true;
         drawChip(chip.graphics, chip.width, chip.height, accents[index]);
         const text2 = makeText2("", this.mobile ? fonts.body : 15, Palette.paperLight, {
-          width: rect2.w - 12,
+          width: rect4.w - 12,
           height: this.mobile ? 20 : dock.chipHeight,
           bold: this.mobile
         });
         text2.mouseEnabled = false;
         if (this.mobile) {
           const caption = makeText2(label2, fonts.secondary, Palette.paperDark, {
-            width: rect2.w - 12,
+            width: rect4.w - 12,
             height: 18
           });
           caption.pos(6, 4);
@@ -50397,16 +52176,16 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         this.map.setOverlayBounds(null);
         return;
       }
-      const rect2 = this.layout.context;
-      const panel = new Panel(rect2.w, rect2.h);
+      const rect4 = this.layout.context;
+      const panel = new Panel(rect4.w, rect4.h);
       panel.view.name = "conquest-detail";
-      panel.view.pos(rect2.x, rect2.y);
+      panel.view.pos(rect4.x, rect4.y);
       panel.view.mouseEnabled = true;
       this.contextPanel = panel;
       this.mapUi.addChild(panel.view);
       const frame = new Laya.Sprite();
       frame.mouseEnabled = false;
-      drawContextFrame(frame.graphics, rect2.w, rect2.h);
+      drawContextFrame(frame.graphics, rect4.w, rect4.h);
       panel.content.addChild(frame);
       const close = new Button("\xD7", {
         width: MOBILE_TOUCH,
@@ -50416,7 +52195,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         onClick: () => this.closeContext()
       });
       close.view.name = "conquest-detail-close";
-      close.view.pos(rect2.w - MOBILE_TOUCH - 12, 12);
+      close.view.pos(rect4.w - MOBILE_TOUCH - 12, 12);
       panel.content.addChild(close.view);
       const target = this.contextTarget(panel);
       if (target === panel.content) {
@@ -50427,7 +52206,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         this.contextScroll = null;
         if (town) this.renderTownContext(target, save, town);
         else this.renderPartyContext(target, save, party);
-        target.size(rect2.w, this.layout.contextContentHeight);
+        target.size(rect4.w, this.layout.contextContentHeight);
         this.contextScroll = new TouchScroll({
           clip: panel.content,
           content: target,
@@ -50435,7 +52214,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         });
       }
       panel.content.addChild(close.view);
-      this.map.setOverlayBounds(this.toMapLocal(rect2));
+      this.map.setOverlayBounds(this.toMapLocal(rect4));
     }
     /** Mobile sheets scroll their content; the desktop card draws in place. */
     contextTarget(panel) {
@@ -50852,6 +52631,10 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       this.options.onExit();
     }
     setNotice(message) {
+      if (this.mode === "battle") {
+        this.showBattleNotice(message);
+        return;
+      }
       if (!this.notice) {
         this.notice = makeText2("", this.mobile ? this.layout.fonts.secondary : 16, Palette.textLight, {
           width: this.mobile ? this.layout.width - 32 : 720,
@@ -50870,6 +52653,123 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         if (this.notice) this.notice.visible = false;
         this.noticeTimer = null;
       }, 3200);
+    }
+    /**
+     * During a battle `mapUi` is hidden, so its notice text is not visible. A
+     * transient battle notice lives inside the visible tactical layer (or the
+     * legacy battle HUD), below `overlay`. It is non-interactive and auto-hides;
+     * the map's existing notice path is untouched.
+     */
+    showBattleNotice(message) {
+      const layer = this.ensureBattleNoticeLayer();
+      if (!layer) return;
+      if (!this.battleNotice) {
+        const compactWidth = this.mobile ? Math.min(560, this.layout.width - 32) : 720;
+        this.battleNotice = makeText2("", this.mobile ? this.layout.fonts.secondary : 16, Palette.paperLight, {
+          width: compactWidth,
+          align: "center",
+          wordWrap: true,
+          leading: 3,
+          stroke: 3,
+          strokeColor: Palette.charcoalDeep
+        });
+        this.battleNotice.name = "conquest-battle-notice";
+        this.battleNotice.mouseEnabled = false;
+        this.battleNoticePlate = new Laya.Sprite();
+        this.battleNoticePlate.name = "conquest-battle-notice-plate";
+        this.battleNoticePlate.mouseEnabled = false;
+        layer.addChild(this.battleNoticePlate);
+        layer.addChild(this.battleNotice);
+      }
+      this.battleNotice.text = message;
+      this.battleNotice.visible = true;
+      if (this.battleNoticePlate) this.battleNoticePlate.visible = true;
+      this.positionBattleNotice();
+      if (this.battleNoticeTimer !== null) clearTimeout(this.battleNoticeTimer);
+      this.battleNoticeTimer = window.setTimeout(() => {
+        if (this.battleNotice) this.battleNotice.visible = false;
+        if (this.battleNoticePlate) this.battleNoticePlate.visible = false;
+        this.battleNoticeTimer = null;
+      }, 4200);
+    }
+    /**
+     * A dedicated visible battle layer, immediately below the modal overlay and
+     * independent of the tactical/legacy HUD rebuilds. It never blocks pointers.
+     */
+    ensureBattleNoticeLayer() {
+      let layer = this.battleNoticeLayer;
+      if (!layer) {
+        layer = new Laya.Sprite();
+        layer.name = "conquest-battle-notice-layer";
+        layer.size(this.layout.width, this.layout.height);
+        layer.pos(0, 0);
+        layer.mouseEnabled = false;
+        layer.mouseThrough = true;
+        this.battleNoticeLayer = layer;
+      }
+      if (layer.parent === this.view) this.view.removeChild(layer);
+      this.view.addChild(layer);
+      this.raiseModalOverlay();
+      return layer;
+    }
+    /**
+     * Small dark plate + wrapped text above the bottom action row. It stays below
+     * the modal overlay and never owns a pointer.
+     */
+    positionBattleNotice() {
+      const text2 = this.battleNotice;
+      const plate = this.battleNoticePlate;
+      const layer = this.battleNoticeLayer;
+      if (!text2 || !plate || !layer) return;
+      const width = this.mobile ? Math.max(180, Math.min(560, this.layout.width - 32)) : 720;
+      text2.width = width;
+      text2.fontSize = this.mobile ? this.layout.fonts.secondary : 16;
+      text2.wordWrap = true;
+      text2.leading = 3;
+      const measured = Number(text2.textHeight);
+      const fontSize = text2.fontSize;
+      const charsPerLine = Math.max(1, Math.floor(width / Math.max(8, fontSize * 0.95)));
+      const lines = Math.max(1, Math.ceil(text2.text.length / charsPerLine));
+      const fallbackHeight = lines * (fontSize + Math.max(0, text2.leading));
+      const height = Number.isFinite(measured) && measured > 0 ? Math.max(measured, fontSize + 2) : fallbackHeight;
+      const x = Math.round((this.layout.width - width) / 2);
+      const actionTop = this.tactical ? this.tactical.layoutProfile.skill.y : this.layout.height - (this.mobile ? 80 : 140);
+      const y = this.mobile ? Math.max(this.layout.top.h + 8, actionTop - height - 12) : Math.max(120, 760 - height);
+      if (text2.parent !== layer) {
+        text2.parent?.removeChild(text2);
+        plate.parent?.removeChild(plate);
+        layer.addChild(plate);
+        layer.addChild(text2);
+      }
+      plate.pos(x - 8, y - 6);
+      plate.size(width + 16, height + 12);
+      plate.graphics.clear();
+      drawInkRoundRect(
+        plate.graphics,
+        0,
+        0,
+        width + 16,
+        height + 12,
+        7,
+        "rgba(24,21,18,0.88)",
+        CONQUEST_COLORS.copper,
+        1,
+        53
+      );
+      text2.pos(x, y);
+      text2.visible = true;
+      plate.visible = true;
+    }
+    clearBattleNotice() {
+      if (this.battleNoticeTimer !== null) {
+        clearTimeout(this.battleNoticeTimer);
+        this.battleNoticeTimer = null;
+      }
+      this.battleNotice = null;
+      this.battleNoticePlate = null;
+      this.battleNoticeLayer?.removeSelf();
+      this.battleNoticeLayer?.destroy(true);
+      this.battleNoticeLayer = null;
     }
     positionNotice() {
       if (!this.notice) return;
@@ -50937,6 +52837,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         }
       });
       this.confirm.view.name = "conquest-confirm-layer";
+      this.raiseModalOverlay();
       this.overlay.addChild(this.confirm.view);
     }
     checkBlockingState() {
@@ -51498,6 +53399,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       this.buildBattleHud();
       this.prepareBattleCamera();
       this.mountTactical();
+      this.raiseModalOverlay();
     }
     /**
      * Real usable battlefield viewport. Desktop keeps the shipped top HUD and
@@ -51518,13 +53420,17 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
           h: Math.max(120, this.layout.height - top - bottomBar)
         };
       }
-      const portrait = this.layout.portrait;
       return tacticalUsableViewport({
         frame,
-        portrait,
+        portrait: this.layout.portrait,
         inset: this.layout.inset,
-        touch: this.layout.touch
+        touch: this.layout.touch,
+        safe: this.battleSafeInsets()
       });
+    }
+    /** CSS safe-area insets, read once per geometry request (never DPR-scaled). */
+    battleSafeInsets() {
+      return readCssSafeInsets();
     }
     prepareBattleCamera(preserveView = false) {
       if (!this.battle) return;
@@ -51547,8 +53453,16 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
      * deploy/combat command HUD, hero input and camera. Legacy pending battles and
      * balls/people keep the shipped HUD-only path (`setup.battlefield` absent).
      */
+    /** Same-source new-battle gate, decided before TacticalControls exists. */
+    hasTacticalBattle() {
+      return Boolean(this.battle?.setup.battlefield && this.battle.setup.deployment?.enabled === true);
+    }
+    /** Old pending/people setups never mount TacticalControls; they keep a HUD. */
+    isLegacyMobileBattle() {
+      return this.mobile && Boolean(this.battle) && !this.hasTacticalBattle();
+    }
     mountTactical() {
-      if (!this.battle?.setup.battlefield || this.battle.setup.deployment?.enabled !== true) {
+      if (!this.hasTacticalBattle()) {
         this.destroyTactical();
         return;
       }
@@ -51574,7 +53488,10 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         getBattle: () => this.battle,
         getGeometry: () => this.tacticalGeometry(),
         onNotice: (message) => this.setNotice(message),
-        onInterrupt: () => this.pauseBattleForInterrupt()
+        onInterrupt: () => this.pauseBattleForInterrupt(),
+        onTogglePause: () => this.toggleBattlePause(),
+        onCycleSpeed: () => this.cycleBattleSpeed(),
+        onRetreat: () => this.exitToModes()
       });
       this.tactical.refresh();
     }
@@ -51592,7 +53509,8 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         frame,
         band: { x: 0, y: 0, w: this.layout.width, h: this.mobileBattleBandHeight() },
         touch: this.layout.touch,
-        inset: this.layout.inset
+        inset: this.layout.inset,
+        safe: this.mobile ? this.battleSafeInsets() : void 0
       };
     }
     destroyTactical() {
@@ -51611,13 +53529,13 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
      */
     mountMobileBattle() {
       if (!this.battle) return;
-      const rect2 = this.battleViewport();
-      this.battleRect = rect2;
+      const rect4 = this.battleViewport();
+      this.battleRect = rect4;
       const stage = new Laya.Sprite();
       stage.name = "conquest-battle-stage";
-      stage.size(rect2.w, rect2.h);
-      stage.pos(rect2.x, rect2.y);
-      stage.scrollRect = new Laya.Rectangle(0, 0, rect2.w, rect2.h);
+      stage.size(rect4.w, rect4.h);
+      stage.pos(rect4.x, rect4.y);
+      stage.scrollRect = new Laya.Rectangle(0, 0, rect4.w, rect4.h);
       stage.mouseEnabled = true;
       stage.addChild(this.battle);
       this.battleStage = stage;
@@ -51629,10 +53547,15 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
      * its band is reclaimed, so the frame runs to the bottom edge; a desktop
      * battle keeps the shipped full-viewport frame.
      */
+    /**
+     * Phone: the battle frame is the whole viewport. The 2026-12 HUD is a set of
+     * small floating islands inside the safe area, so no full-width top band is
+     * subtracted from the painted/camera field. Desktop keeps the shipped rect.
+     */
     battleViewport() {
       if (this.mobile && this.layout.battle) return { ...this.layout.battle.frame };
       const top = this.mobileBattleBandHeight();
-      const bottom = this.mobile ? this.layout.bottom.h : 0;
+      const bottom = 0;
       return {
         x: 0,
         y: top,
@@ -51640,6 +53563,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         h: Math.max(120, this.layout.height - top - bottom)
       };
     }
+    /** No reserved full-width HUD row on phones; desktop keeps its legacy band. */
     mobileBattleBandHeight() {
       if (this.mobile && this.layout.battle) return this.layout.battle.band.h;
       return this.layout.inset * 2 + this.layout.touch * 2 + 6;
@@ -51677,11 +53601,11 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         if (!this.battleStage || !previous) {
           this.mountMobileBattle();
         } else {
-          const rect2 = this.battleViewport();
-          this.battleRect = rect2;
-          this.battleStage.size(rect2.w, rect2.h);
-          this.battleStage.pos(rect2.x, rect2.y);
-          this.battleStage.scrollRect = new Laya.Rectangle(0, 0, rect2.w, rect2.h);
+          const rect4 = this.battleViewport();
+          this.battleRect = rect4;
+          this.battleStage.size(rect4.w, rect4.h);
+          this.battleStage.pos(rect4.x, rect4.y);
+          this.battleStage.scrollRect = new Laya.Rectangle(0, 0, rect4.w, rect4.h);
           this.applyBattleFit();
         }
         this.prepareBattleCamera(true);
@@ -51704,15 +53628,21 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       this.buildBattleHud();
       this.raiseTacticalLayer();
       this.tactical?.rebuild();
+      this.positionBattleNotice();
+    }
+    /** Put the modal overlay above every battle stage/HUD sibling. */
+    raiseModalOverlay() {
+      if (this.overlay.parent === this.view) this.view.removeChild(this.overlay);
+      this.view.addChild(this.overlay);
     }
     /** Keep the tactical layer above a just-added battle/hud but below modals. */
     raiseTacticalLayer() {
       const layer = this.tacticalLayer;
-      if (!layer) return;
-      if (layer.parent === this.view) this.view.removeChild(layer);
-      this.view.addChild(layer);
-      if (this.overlay.parent === this.view) this.view.removeChild(this.overlay);
-      this.view.addChild(this.overlay);
+      if (layer) {
+        if (layer.parent === this.view) this.view.removeChild(layer);
+        this.view.addChild(layer);
+      }
+      this.raiseModalOverlay();
     }
     /**
      * BattleView already draws the complete battle HUD (title ribbon, health bars,
@@ -51722,19 +53652,20 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     buildBattleHud() {
       this.battleHud?.removeSelf();
       this.battleHud?.destroy(true);
+      this.battleHud = null;
+      this.battleLabelText = null;
+      this.legacyBattleTimeText = null;
+      this.legacyBattlePauseButton = null;
+      this.legacyBattleSpeedButton = null;
+      if (this.mobile && !this.isLegacyMobileBattle()) {
+        return;
+      }
       this.battleHud = new Laya.Sprite();
       this.battleHud.name = "conquest-battle-hud";
-      this.battleTimeText = null;
-      this.battleHpSprite = null;
-      this.battlePhaseText = null;
-      this.battlePauseButton = null;
-      this.battleSpeedButton = null;
-      this.battleLabelText = null;
       if (this.mobile) {
-        this.battleHud.size(this.layout.width, this.mobileBattleBandHeight());
-        this.buildMobileBattleHud();
+        this.buildLegacyMobileBattleHud();
         this.view.addChild(this.battleHud);
-        this.refreshMobileBattleHud();
+        this.refreshLegacyMobileBattleHud();
         return;
       }
       const plate = new Laya.Sprite();
@@ -51788,86 +53719,82 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       this.view.addChild(this.battleHud);
     }
     /**
-     * One readable mobile battle HUD band. Landscape is a single ~56 px row with
-     * the real clock, the real team HP and the three 44 px controls (pause / one
-     * cycling speed button / retreat); portrait keeps two rows because a 390 px
-     * row cannot hold all of them at 44 px. Every rect comes from the pure
-     * `layout.battle.band` profile, so the band can never overlap the fight.
+     * Old pending/people phone battles have no TacticalControls by contract.
+     * They keep an equivalent lightweight top-right cluster: real clock, 44 px
+     * pause/resume, one 44 px cycling speed button and 44 px retreat. The battle
+     * camera still owns the full safe field; these are floating controls only.
      */
-    buildMobileBattleHud() {
-      if (!this.battleHud) return;
-      const band = this.layout.battle?.band;
-      if (!band) return;
+    buildLegacyMobileBattleHud() {
+      const hud = this.battleHud;
+      if (!hud) return;
+      const safe = this.battleSafeInsets();
       const touch = this.layout.touch;
-      const fonts = this.layout.fonts;
-      const plate = new Laya.Sprite();
-      plate.mouseEnabled = false;
-      drawInkRoundRect(plate.graphics, 0, 0, this.layout.width, band.h, 0, Palette.charcoal, null, 0, 4);
-      this.battleHud.addChild(plate);
-      this.battleTimeText = makeText2("", fonts.body, Palette.paperLight, {
-        font: Fonts.num,
-        bold: true,
-        width: band.time.w,
-        height: band.time.h
-      });
-      this.battleTimeText.name = "conquest-battle-time";
-      this.battleTimeText.pos(band.time.x, band.time.y);
-      this.battleTimeText.mouseEnabled = false;
-      this.battleHud.addChild(this.battleTimeText);
-      const exit = new Button("\u64A4\u9000", {
-        width: touch,
-        height: touch,
-        variant: "paper",
-        fontSize: fonts.secondary,
-        onClick: () => this.exitToModes()
-      });
-      exit.view.name = "conquest-battle-exit";
-      exit.view.pos(band.exit.x, band.exit.y);
-      this.battleHud.addChild(exit.view);
+      const edge = Math.max(this.layout.inset, 8);
+      const y = Math.max(safe.top, edge);
+      const right = this.layout.width - Math.max(safe.right, edge);
+      const exitX = right - touch;
+      const speedX = exitX - 6 - touch;
+      const pauseX = speedX - 6 - touch;
+      hud.size(this.layout.width, y + touch + 8);
       const pause = new Button("\u6682\u505C", {
         width: touch,
         height: touch,
         variant: "dark",
-        fontSize: fonts.secondary,
+        fontSize: this.layout.fonts.secondary,
         onClick: () => this.toggleBattlePause()
       });
       pause.view.name = "conquest-battle-pause";
-      pause.view.pos(band.pause.x, band.pause.y);
-      this.battleHud.addChild(pause.view);
-      if (band.phase) {
-        this.battlePhaseText = makeText2("", fonts.secondary, Palette.paperDark, {
-          width: band.phase.w,
-          height: band.phase.h
-        });
-        this.battlePhaseText.name = "conquest-battle-phase";
-        this.battlePhaseText.pos(band.phase.x, band.phase.y);
-        this.battlePhaseText.mouseEnabled = false;
-        this.battleHud.addChild(this.battlePhaseText);
-      }
-      this.battleHpSprite = new Laya.Sprite();
-      this.battleHpSprite.name = "conquest-battle-hp";
-      this.battleHpSprite.size(band.hp.w, band.hp.h);
-      this.battleHpSprite.pos(band.hp.x, band.hp.y);
-      this.battleHpSprite.mouseEnabled = false;
-      this.battleHud.addChild(this.battleHpSprite);
-      const speed = new Button("1\xD7", {
+      pause.view.pos(pauseX, y);
+      hud.addChild(pause.view);
+      const speed = new Button(`${this.battleSpeed}\xD7`, {
         width: touch,
         height: touch,
         variant: "dark",
-        fontSize: fonts.secondary,
+        fontSize: this.layout.fonts.secondary,
         onClick: () => this.cycleBattleSpeed()
       });
       speed.view.name = "conquest-battle-speed-cycle";
-      speed.view.pos(band.speed.x, band.speed.y);
-      this.battleHud.addChild(speed.view);
-      this.battlePauseButton = pause;
-      this.battleSpeedButton = speed;
+      speed.view.pos(speedX, y);
+      hud.addChild(speed.view);
+      const exit = new Button("\u64A4\u9000", {
+        width: touch,
+        height: touch,
+        variant: "paper",
+        fontSize: this.layout.fonts.secondary,
+        onClick: () => this.exitToModes()
+      });
+      exit.view.name = "conquest-battle-exit";
+      exit.view.pos(exitX, y);
+      hud.addChild(exit.view);
+      const clock = makeText2("0:00", this.layout.fonts.secondary, Palette.paperLight, {
+        font: Fonts.num,
+        bold: true,
+        width: Math.max(56, pauseX - Math.max(safe.left, edge) - 10),
+        height: 22,
+        stroke: 3,
+        strokeColor: Palette.charcoalDeep
+      });
+      clock.name = "conquest-battle-time";
+      clock.pos(Math.max(safe.left, edge) + 4, y + Math.round((touch - 22) / 2));
+      clock.mouseEnabled = false;
+      hud.addChild(clock);
+      this.legacyBattlePauseButton = pause;
+      this.legacyBattleSpeedButton = speed;
+      this.legacyBattleTimeText = clock;
+    }
+    refreshLegacyMobileBattleHud() {
+      if (!this.battle || !this.legacyBattlePauseButton) return;
+      const seconds = Math.max(0, Math.round(this.battle.sim.time));
+      const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const ss = String(seconds % 60).padStart(2, "0");
+      if (this.legacyBattleTimeText) this.legacyBattleTimeText.text = `${mm}:${ss}`;
+      this.legacyBattlePauseButton.setLabel(this.battlePaused ? "\u7EE7\u7EED" : "\u6682\u505C");
+      this.legacyBattleSpeedButton?.setLabel(`${this.battleSpeed}\xD7`);
     }
     /** Mobile battle speed: the same 1/2/4 rotation as the dock speed control. */
     cycleBattleSpeed() {
       this.setBattleSpeed(this.battleSpeed === 1 ? 2 : this.battleSpeed === 2 ? 4 : 1);
     }
-    /** Real core HP/time, drawn into the mobile band; never invents a value. */
     /** Desktop battle ribbon follows the tactical phase (deploy is not combat). */
     refreshBattlePhaseLabel() {
       if (!this.battleLabelText || !this.battle) return;
@@ -51875,48 +53802,12 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       const label2 = phase === "deploy" ? "\u5F81\u670D\u6218\u6597 \xB7 \u90E8\u7F72\u4E2D/\u5F85\u5F00\u6218" : phase === "ended" ? "\u5F81\u670D\u6218\u6597 \xB7 \u5DF2\u7ED3\u675F" : this.battlePaused ? "\u5F81\u670D\u6218\u6597 \xB7 \u5DF2\u6682\u505C" : "\u5F81\u670D\u6218\u6597 \xB7 \u4EA4\u6218\u4E2D";
       if (this.battleLabelText.text !== label2) this.battleLabelText.text = label2;
     }
-    refreshMobileBattleHud() {
-      if (!this.battle || !this.battleHud) return;
-      const sim = this.battle.sim;
-      const tactical = this.battle.tacticalPhase;
-      const deploying = tactical === "deploy";
-      const seconds = deploying ? 0 : Math.max(0, Math.round(sim.time));
-      const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
-      const ss = String(seconds % 60).padStart(2, "0");
-      if (this.battleTimeText) this.battleTimeText.text = `${mm}:${ss}`;
-      if (this.battlePauseButton) this.battlePauseButton.setLabel(this.battlePaused ? "\u7EE7\u7EED" : "\u6682\u505C");
-      if (this.battleSpeedButton) this.battleSpeedButton.setLabel(`${this.battleSpeed}\xD7`);
-      if (this.battlePhaseText) {
-        const phase = this.battle.peoplePhase;
-        this.battlePhaseText.text = this.battlePaused ? "\u5DF2\u6682\u505C" : deploying ? "\u90E8\u7F72\u4E2D" : tactical === "ended" ? "\u5DF2\u7ED3\u675F" : tactical === "combat" ? phase === "postbattle" ? "\u6218\u6597\u7ED3\u675F" : "\u4EA4\u6218\u4E2D" : phase === null ? "\u5B9E\u65F6\u6218\u573A" : phase === "combat" ? "\u4EA4\u6218\u4E2D" : phase === "postbattle" ? "\u6218\u6597\u7ED3\u675F" : "\u5DF2\u7ED3\u675F";
-      }
-      if (this.battleHpSprite) {
-        const totals = [0, 0];
-        const maxes = [0, 0];
-        for (const unit2 of sim.units) {
-          if (!unit2.alive) continue;
-          const team = unit2.team === 0 ? 0 : 1;
-          totals[team] += Math.max(0, unit2.hp);
-          maxes[team] += Math.max(1, unit2.params.maxHp);
-        }
-        const width = this.battleHpSprite.width;
-        const half = Math.max(1, Math.floor((width - 8) / 2));
-        const g = this.battleHpSprite.graphics;
-        g.clear();
-        for (let team = 0; team < 2; team += 1) {
-          const x = team === 0 ? 0 : half + 8;
-          const ratio = maxes[team] > 0 ? Math.max(0, Math.min(1, totals[team] / maxes[team])) : 0;
-          g.drawRect(x, 0, half, 18, CONQUEST_COLORS.night, CONQUEST_COLORS.inkSoft, 1);
-          const colour = team === 0 ? CONQUEST_COLORS.good : CONQUEST_COLORS.danger;
-          g.drawRect(x + 1, 1, Math.max(0, Math.round((half - 2) * ratio)), 16, colour);
-        }
-      }
-    }
     toggleBattlePause() {
       if (!this.battle) return;
       this.battlePaused = !this.battlePaused;
       this.battle.paused = this.battlePaused;
       this.tactical?.setPaused(this.battlePaused);
+      if (this.isLegacyMobileBattle()) this.refreshLegacyMobileBattleHud();
       if (this.battlePaused) stopSounds();
     }
     /** Window blur / tab hidden: pause a live battle without resolving it. */
@@ -51931,6 +53822,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     setBattleSpeed(speed) {
       this.battleSpeed = speed;
       if (this.battle) this.battle.timeScale = speed;
+      if (this.isLegacyMobileBattle()) this.refreshLegacyMobileBattleHud();
     }
     onBattleEnd(result) {
       if (!this.battle || this.mode !== "battle" || this.battleResultPending) return;
@@ -51964,15 +53856,15 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       this.showBattleResult(this.lastSummary, result);
     }
     destroyBattle() {
+      this.clearBattleNotice();
       this.destroyTactical();
       this.battleHud?.removeSelf();
       this.battleHud?.destroy(true);
       this.battleHud = null;
-      this.battleTimeText = null;
-      this.battleHpSprite = null;
-      this.battlePhaseText = null;
-      this.battlePauseButton = null;
-      this.battleSpeedButton = null;
+      this.battleLabelText = null;
+      this.legacyBattleTimeText = null;
+      this.legacyBattlePauseButton = null;
+      this.legacyBattleSpeedButton = null;
       if (this.battle) {
         this.battle.destroyView();
         this.battle = null;
@@ -53139,8 +55031,8 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       );
       this.actionBar.mouseEnabled = true;
       this.view.addChild(this.actionBar);
-      const place = (button, rect2) => {
-        button.view.pos(rect2.x - barX, rect2.y - barY);
+      const place = (button, rect4) => {
+        button.view.pos(rect4.x - barX, rect4.y - barY);
         this.actionBar.addChild(button.view);
       };
       this.tidyButton = new Button("\u4E00\u952E\u6574\u7406", {
@@ -53321,8 +55213,8 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     slotAt(point) {
       if (this.isPeople()) return peopleEquipSlotAt(point.x, point.y);
       for (const slot of SLOTS3) {
-        const rect2 = this.slotRectFor(slot);
-        if (point.x >= rect2.x && point.x <= rect2.x + rect2.w && point.y >= rect2.y && point.y <= rect2.y + rect2.h) {
+        const rect4 = this.slotRectFor(slot);
+        if (point.x >= rect4.x && point.x <= rect4.x + rect4.w && point.y >= rect4.y && point.y <= rect4.y + rect4.h) {
           return slot;
         }
       }
@@ -54018,21 +55910,21 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
     /** One compact two-column prep card; clicking it equips the current candidate. */
     renderPeopleSlot(slot, hero) {
-      const rect2 = this.slotRectFor(slot);
+      const rect4 = this.slotRectFor(slot);
       const gear = hero.gear.find((entry) => entry.slot === slot);
       const candidateSlots = this.candidate ? equipSlotsForItem(this.candidate) : [];
       const candidateFits = candidateSlots.includes(slot);
       const hover = this.hoverSlot === slot;
       const card = new Laya.Sprite();
       card.name = `people-prep-slot-${slot}`;
-      card.size(rect2.w, rect2.h);
-      card.pos(rect2.x, rect2.y);
+      card.size(rect4.w, rect4.h);
+      card.pos(rect4.x, rect4.y);
       drawInkRoundRect(
         card.graphics,
         0,
         0,
-        rect2.w,
-        rect2.h,
+        rect4.w,
+        rect4.h,
         8,
         hover ? Palette.blue.hpGhost : Palette.paperLight,
         candidateFits ? Palette.good : hover ? Palette.blue.accent : Palette.inkSoft,
@@ -54102,7 +55994,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
           }
         });
         unequip2.view.name = `people-unequip-${slot}`;
-        unequip2.view.pos(rect2.w - 58, 8);
+        unequip2.view.pos(rect4.w - 58, 8);
         card.addChild(unequip2.view);
       }
       card.on(Laya.Event.RIGHT_MOUSE_DOWN, this, (event) => {
@@ -54362,19 +56254,19 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       this.options.onChangeMinionCount(count);
     }
     renderSlot(slot, hero) {
-      const rect2 = slotRect(slot);
+      const rect4 = slotRect(slot);
       const gear = hero.gear.find((entry) => entry.slot === slot);
       const card = new Laya.Sprite();
-      card.size(rect2.w, rect2.h);
-      card.pos(rect2.x, rect2.y);
+      card.size(rect4.w, rect4.h);
+      card.pos(rect4.x, rect4.y);
       card.name = `hall-slot-${slot}`;
       const hover = this.hoverSlot === slot;
       drawInkRoundRect(
         card.graphics,
         0,
         0,
-        rect2.w,
-        rect2.h,
+        rect4.w,
+        rect4.h,
         8,
         hover ? Palette.blue.hpGhost : Palette.paperLight,
         hover ? Palette.blue.accent : Palette.inkSoft,
@@ -54446,11 +56338,11 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
           fontSize: 11,
           onClick: () => this.tryUnequip(slot)
         });
-        unequip2.view.pos(rect2.w - 70, 10);
+        unequip2.view.pos(rect4.w - 70, 10);
         card.addChild(unequip2.view);
       }
       const glyph = makeText2(SLOT_GLYPH[slot], 12, Palette.textMuted, { width: 40, align: "center" });
-      glyph.pos(rect2.w - 52, 66);
+      glyph.pos(rect4.w - 52, 66);
       glyph.mouseEnabled = false;
       card.addChild(glyph);
     }
@@ -55101,8 +56993,8 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
         1.3,
         44
       );
-      const place = (button, rect2) => {
-        button.view.pos(rect2.x - barX, rect2.y - barY);
+      const place = (button, rect4) => {
+        button.view.pos(rect4.x - barX, rect4.y - barY);
       };
       place(this.tidyButton, layout.tidy);
       place(this.batchButton, layout.batch);
