@@ -19665,6 +19665,38 @@
     horseArcher: Palette.heart
   };
   var PREVIEW_LIMIT = 24;
+  var HERO_FOOT_MARK = {
+    centreOffsetY: 4,
+    radiusX: 15.5,
+    radiusY: 10,
+    lineWidth: 1.5,
+    colour: "rgba(91,119,163,0.55)",
+    dotRadius: 2,
+    dotColour: "rgba(91,119,163,0.4)",
+    /** Open arcs, each five points; first/last differ (never a closed ring). */
+    arcs: [
+      [-0.36, 0.36],
+      [Math.PI / 2 - 0.36, Math.PI / 2 + 0.36],
+      [Math.PI - 0.36, Math.PI + 0.36],
+      [Math.PI * 1.5 - 0.36, Math.PI * 1.5 + 0.36]
+    ]
+  };
+  function tacticalHeroFootMarkerGeometry(screenZoom) {
+    if (!Number.isFinite(screenZoom) || screenZoom <= 0) return null;
+    const worldOuterDiameter = HERO_FOOT_MARK.radiusX * 2 + HERO_FOOT_MARK.lineWidth;
+    return {
+      worldRadiusX: HERO_FOOT_MARK.radiusX,
+      worldRadiusY: HERO_FOOT_MARK.radiusY,
+      worldOuterDiameter,
+      screenOuterDiameter: worldOuterDiameter * screenZoom,
+      centreOffsetY: HERO_FOOT_MARK.centreOffsetY,
+      lineWidth: HERO_FOOT_MARK.lineWidth,
+      colour: HERO_FOOT_MARK.colour,
+      dotRadius: HERO_FOOT_MARK.dotRadius,
+      dotColour: HERO_FOOT_MARK.dotColour,
+      arcs: HERO_FOOT_MARK.arcs
+    };
+  }
   function tacticalFormationOffsets(formation, count) {
     const n = Math.max(1, Math.min(PREVIEW_LIMIT, Math.trunc(count)));
     const points = [];
@@ -19746,7 +19778,7 @@
       }
     }
     /** Paints current real unit positions; called once per rendered frame. */
-    update(units) {
+    update(units, screenZoom = 1) {
       const state = this.state;
       if (!state) return;
       const g = this.root.graphics;
@@ -19787,9 +19819,18 @@
       }
       if (state.heroId !== null) {
         const hero = byId.get(state.heroId);
-        if (hero?.alive) {
-          g.drawCircle(hero.x, hero.y + 4, Math.max(24, hero.params.radius * 0.7), null, Palette.paperLight, 3);
-          g.drawCircle(hero.x, hero.y + 4, Math.max(24, hero.params.radius * 0.7) + 4, null, Palette.blue.accent, 1.2);
+        const mark = tacticalHeroFootMarkerGeometry(screenZoom);
+        if (hero?.alive && mark) {
+          const footY = hero.y + mark.centreOffsetY;
+          g.drawCircle(hero.x, footY, mark.dotRadius, mark.dotColour, null, 0);
+          for (const [start, end] of mark.arcs) {
+            const points = [];
+            for (let step = 0; step <= 4; step += 1) {
+              const angle = start + (end - start) * step / 4;
+              points.push(hero.x + Math.cos(angle) * mark.worldRadiusX, footY + Math.sin(angle) * mark.worldRadiusY);
+            }
+            g.drawLines(0, 0, points, mark.colour, mark.lineWidth);
+          }
         }
       }
       const target = state.target;
@@ -21527,7 +21568,7 @@
       this.battlefieldView?.update(this._sim.units, this.battlefield.corpsePoints);
       this.sortUnitDepth();
       this.syncArrows();
-      this.tacticalOverlay.update(this._sim.units);
+      this.tacticalOverlay.update(this._sim.units, this.cameraScreenZoom);
       const phase = this.peoplePhase;
       if (this._mode === "people") {
         this.battlefield.syncStatuses(phase === "ended" ? [] : this._sim.units);
