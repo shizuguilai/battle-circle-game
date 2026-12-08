@@ -16515,7 +16515,6 @@
       p.rect(bounds.x - 4, bounds.y - 4, bounds.w + 8, bounds.h + 8, null, style.stone, 3);
       p.rect(bounds.x + 5, bounds.y + 5, bounds.w - 10, bounds.h - 10, null, style.dark, 1.5);
       this.paintTerrainTexture(p, rng2, bounds, style);
-      this.paintHouseAprons(p, style);
       this.paintRoads(p, rng2, style);
       this.paintGrassProps(p);
     }
@@ -16736,29 +16735,6 @@
           p.rect(x, y, w, h, rng2() > 0.5 ? style.base : style.stone, style.dark, 0.8);
           if (rng2() > 0.8) p.ellipse(x + 8, y + 9, 10, 4, "rgba(92,110,66,0.4)");
         }
-      }
-    }
-    paintHouseAprons(p, style) {
-      for (const prop of this.layout.props) {
-        if (prop.kind !== "house") continue;
-        const w = positive(prop.width, DEFAULT_PROP_SIZE.house.width);
-        const h = positive(prop.height, DEFAULT_PROP_SIZE.house.height);
-        const apronW = w * 1.34;
-        const apronH = Math.max(28, h * 0.3);
-        p.ellipse(
-          prop.x - apronW / 2,
-          prop.y - apronH / 2 + 4,
-          apronW,
-          apronH,
-          this.terrain === "town" ? style.stone : style.soil
-        );
-        p.ellipse(
-          prop.x - apronW * 0.37,
-          prop.y - apronH * 0.34,
-          apronW * 0.74,
-          6,
-          this.terrain === "town" ? style.light : "#C9AA75"
-        );
       }
     }
     paintRoads(p, rng2, style) {
@@ -17213,7 +17189,8 @@
       const roofColor = stone ? "#6E655C" : this.terrain === "town" ? "#8E5A3C" : "#9B6B3F";
       const wallColor = stone ? view.prop.color ?? "#B8B0A0" : this.terrain === "town" ? "#C9BFA7" : "#D8C39A";
       const timber = this.terrain === "town" || stone ? "#6B4B32" : "#7A5638";
-      this.paintShadow(p, w * 1.08, h);
+      p.rect(-w / 2 - 2, 0, w + 4, 2, "rgba(26,20,14,0.20)");
+      p.rect(-w * 0.44, 2, w * 0.88, 2, "rgba(26,20,14,0.09)");
       p.rect(-w / 2 - 4, -7, w + 8, 7, "#8A7C66", Palette.ink, 1.2);
       p.rect(-w / 2, -bodyH, w, bodyH, wallColor, Palette.ink, 1.6);
       p.rect(-w / 2 + 5, -bodyH + 5, 5, bodyH - 8, timber);
