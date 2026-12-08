@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  // assets/art_manifest.json
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/assets/art_manifest.json
   var art_manifest_default = {
     designSize: [
       1600,
@@ -579,7 +579,7 @@
     }
   };
 
-  // assets/conquest_art_manifest.json
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/assets/conquest_art_manifest.json
   var conquest_art_manifest_default = {
     version: 1,
     generatedBy: "tools/art/gen_conquest_art.py",
@@ -1140,21 +1140,40 @@
     }
   };
 
-  // src/assets.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/assets.ts
   var EXT = /\.(?:png|jpe?g|webp)$/i;
   function keyOf(file) {
     const name = file.split("/").pop() ?? file;
     return name.replace(EXT, "");
   }
-  var ART_ASSETS = [...art_manifest_default.assets, ...conquest_art_manifest_default.assets];
+  var LEGACY_ASSETS = [...art_manifest_default.assets];
+  var CONQUEST_ASSETS = [...conquest_art_manifest_default.assets];
+  var ART_ASSETS = [...LEGACY_ASSETS, ...CONQUEST_ASSETS];
   var ART_NINE_SLICE = { ...art_manifest_default.nineSlice, ...conquest_art_manifest_default.nineSlice };
   var IMAGE_URLS = Object.freeze(
     Object.fromEntries(ART_ASSETS.map((asset2) => [keyOf(asset2.file), asset2.file]))
   );
   var ASSET_KEYS = Object.freeze(Object.keys(IMAGE_URLS));
-  var OPTIONAL_ASSET_KEYS = Object.freeze(
-    conquest_art_manifest_default.assets.map((asset2) => keyOf(asset2.file))
-  );
+  var LEGACY_KEYS = Object.freeze(LEGACY_ASSETS.map((asset2) => keyOf(asset2.file)));
+  var CONQUEST_KEYS = Object.freeze(CONQUEST_ASSETS.map((asset2) => keyOf(asset2.file)));
+  var REQUIRED_ASSET_KEYS = LEGACY_KEYS;
+  var OPTIONAL_ASSET_KEYS = CONQUEST_KEYS;
+  var BATTLE_ART_KEYS = Object.freeze([
+    "unit_blue",
+    "unit_red",
+    "unit_shade",
+    "crack_1",
+    "crack_2",
+    "crack_3",
+    "slash",
+    "spark",
+    "dust",
+    "ink_1",
+    "ink_2",
+    "ink_3"
+  ]);
+  var ASSET_CONCURRENCY = 4;
+  var ASSET_STALL_MS = 3e4;
   var NINE_SLICE = {};
   for (const [file, margins] of Object.entries(
     ART_NINE_SLICE
@@ -1163,52 +1182,308 @@
   }
   var unit = art_manifest_default.unit;
   var textures = /* @__PURE__ */ new Map();
-  async function preloadAll(onProgress, onOptionalFailure) {
-    const optionalKeys = new Set(OPTIONAL_ASSET_KEYS);
-    const entries = Object.entries(IMAGE_URLS);
-    const optionalFailures = [];
-    let loaded = 0;
-    onProgress?.(0, entries.length);
-    await Promise.all(
-      entries.map(async ([key, url]) => {
-        const optional = optionalKeys.has(key);
-        try {
-          await Laya.loader.load(url, Laya.Loader.IMAGE);
-          const texture = Laya.loader.getRes(url);
-          if (!texture) throw new Error(`[assets] loader returned no texture for ${key} (${url})`);
-          textures.set(key, texture);
-        } catch (error) {
-          if (!optional) throw error;
-          const failure4 = {
-            key,
-            url,
-            optional: true,
-            message: error instanceof Error ? error.message : String(error)
-          };
-          optionalFailures.push(failure4);
-          console.warn(`[assets] optional skin unavailable: ${failure4.message}`);
-          onOptionalFailure?.(failure4);
-        } finally {
-          loaded += 1;
-          onProgress?.(loaded, entries.length);
-        }
-      })
-    );
-    return { loaded, total: entries.length, optionalFailures };
+  var failures = /* @__PURE__ */ new Map();
+  var inflight = /* @__PURE__ */ new Map();
+  var readyListeners = /* @__PURE__ */ new Set();
+  var BOOT_CHROME_KEYS = Object.freeze(["panel", "button", "button_dark"]);
+  var DEFERRED_ORDER = Object.freeze([
+    // Map ground / backdrop first: the campaign map is the whole point of entry.
+    "paper",
+    "bg_dark",
+    "banner",
+    "hud_frame",
+    "conquest_paper_tile",
+    "conquest_map_paper_edge",
+    "conquest_leather_tile",
+    "conquest_paper_frame",
+    "conquest_plate_dark",
+    // Campaign masthead, owner card, nav + resource chrome.
+    "conquest_crest",
+    "conquest_title",
+    "conquest_portrait",
+    "conquest_nav_map",
+    "conquest_nav_map_active",
+    "conquest_nav_army",
+    "conquest_nav_town",
+    "conquest_nav_territory",
+    "conquest_nav_recruit",
+    "conquest_nav_trade",
+    "conquest_nav_active_gold",
+    "conquest_nav_active_paper",
+    "conquest_res_coin",
+    "conquest_res_food",
+    "conquest_res_iron",
+    "conquest_res_timber",
+    "conquest_res_people",
+    "conquest_res_info",
+    "conquest_action_event",
+    "conquest_action_letters",
+    "conquest_action_settings",
+    "conquest_target_town",
+    "conquest_party_player",
+    "conquest_unread_badge",
+    "conquest_quest_alert",
+    "conquest_ornament_corner",
+    // Real-time battle: units, damage and weapon effects.
+    "unit_blue",
+    "unit_red",
+    "unit_shade",
+    "crack_1",
+    "crack_2",
+    "crack_3",
+    "slash",
+    "spark",
+    "dust",
+    "ink_1",
+    "ink_2",
+    "ink_3",
+    "heart",
+    "icon_pause",
+    "icon_play",
+    "icon_restart",
+    // Kit icons shared by drawers, dialogs and legacy buttons.
+    "icon_swords",
+    "icon_flag",
+    "icon_group",
+    "icon_sliders",
+    "icon_gear",
+    "icon_exit",
+    "icon_dice",
+    // Legacy-only heavy art: arena photos (legacy battle/hall only).
+    "arena_standard",
+    "arena_colosseum"
+  ]);
+  var SHOP_ONLY_ASSET_KEYS = Object.freeze(
+    LEGACY_ASSETS.filter((asset2) => /assets\/shop_/.test(asset2.file)).map(
+      (asset2) => keyOf(asset2.file)
+    )
+  );
+  var SHOP_ONLY_SET = new Set(SHOP_ONLY_ASSET_KEYS);
+  var RUNTIME_ASSET_KEYS = Object.freeze(
+    ASSET_KEYS.filter((key) => !SHOP_ONLY_SET.has(key))
+  );
+  function bootAssetPlan(route) {
+    const required = REQUIRED_ASSET_KEYS.filter((key) => !SHOP_ONLY_SET.has(key));
+    const wait = route === "conquest" ? [...BOOT_CHROME_KEYS] : [...required];
+    const waitSet = new Set(wait);
+    const manifestOnly = [...SHOP_ONLY_ASSET_KEYS];
+    const skipped = new Set(manifestOnly);
+    const background = [];
+    const queued = /* @__PURE__ */ new Set();
+    for (const key of DEFERRED_ORDER) {
+      if (waitSet.has(key) || skipped.has(key) || queued.has(key) || !IMAGE_URLS[key]) continue;
+      queued.add(key);
+      background.push(key);
+    }
+    for (const key of ASSET_KEYS) {
+      if (waitSet.has(key) || skipped.has(key) || queued.has(key)) continue;
+      queued.add(key);
+      background.push(key);
+    }
+    return { wait, background, manifestOnly };
   }
+  function notifyTextureReady(key) {
+    for (const listener of [...readyListeners]) {
+      try {
+        listener(key);
+      } catch (error) {
+        console.warn(`[assets] late-texture listener failed for ${key}: ${String(error)}`);
+      }
+    }
+  }
+  function adoptDecodedTexture(key) {
+    if (textures.has(key)) return true;
+    const url = IMAGE_URLS[key];
+    if (!url) return false;
+    try {
+      const cached = Laya.loader.getRes(url);
+      if (!cached) return false;
+      textures.set(key, cached);
+      failures.delete(key);
+      notifyTextureReady(key);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function withStall(task, stallMs, key) {
+    if (stallMs <= 0) return task;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error(`[assets] stalled after ${stallMs}ms: ${key}`));
+      }, stallMs);
+      task.then(
+        (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        (error) => {
+          clearTimeout(timer);
+          reject(error);
+        }
+      );
+    });
+  }
+  function installTexture(key, texture) {
+    const firstTime = !textures.has(key);
+    textures.set(key, texture);
+    failures.delete(key);
+    if (firstTime) notifyTextureReady(key);
+  }
+  function observeLateSettlement(key, url, load) {
+    void load.then(
+      () => {
+        if (textures.has(key)) return;
+        try {
+          const texture = Laya.loader.getRes(url);
+          if (texture) installTexture(key, texture);
+        } catch {
+        }
+      },
+      () => {
+        if (textures.has(key)) return;
+      }
+    );
+  }
+  function requestTexture(key, stallMs, retryLoaded = false) {
+    const url = IMAGE_URLS[key];
+    if (!url) {
+      const failure4 = {
+        key,
+        url: "",
+        optional: false,
+        message: `[assets] unknown asset key: ${key}`
+      };
+      failures.set(key, failure4);
+      return Promise.resolve({
+        loaded: 0,
+        total: 1,
+        optionalFailures: [],
+        requiredFailures: [failure4]
+      });
+    }
+    if (!retryLoaded && (textures.has(key) || adoptDecodedTexture(key))) {
+      return Promise.resolve({ loaded: 1, total: 1, optionalFailures: [], requiredFailures: [] });
+    }
+    const existing = inflight.get(key);
+    if (existing) return existing;
+    const optional = OPTIONAL_ASSET_KEYS.includes(key);
+    const promise = (async () => {
+      const load = Laya.loader.load(url, Laya.Loader.IMAGE);
+      observeLateSettlement(key, url, load);
+      try {
+        await withStall(load, stallMs, key);
+        const texture = Laya.loader.getRes(url);
+        if (!texture) throw new Error(`[assets] loader returned no texture for ${key} (${url})`);
+        installTexture(key, texture);
+        return { loaded: 1, total: 1, optionalFailures: [], requiredFailures: [] };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const failure4 = {
+          key,
+          url,
+          optional,
+          message,
+          ...message.includes("stalled after") ? { timedOut: true } : {}
+        };
+        failures.set(key, failure4);
+        return optional ? { loaded: 1, total: 1, optionalFailures: [failure4], requiredFailures: [] } : { loaded: 1, total: 1, optionalFailures: [], requiredFailures: [failure4] };
+      } finally {
+        inflight.delete(key);
+      }
+    })();
+    inflight.set(key, promise);
+    return promise;
+  }
+  async function preloadAssets(keys, options = {}) {
+    const concurrency = Math.max(1, Math.min(keys.length || 1, options.concurrency ?? ASSET_CONCURRENCY));
+    const stallMs = options.stallMs ?? ASSET_STALL_MS;
+    const optionalFailures = [];
+    const requiredFailures = [];
+    let loaded = 0;
+    options.onProgress?.(0, keys.length);
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < keys.length) {
+        const key = keys[cursor];
+        cursor += 1;
+        const report2 = await requestTexture(key, stallMs, options.retryLoaded === true);
+        for (const failure4 of [...report2.optionalFailures, ...report2.requiredFailures]) {
+          if (failure4.optional) {
+            optionalFailures.push(failure4);
+            console.warn(`[assets] optional skin unavailable: ${failure4.message}`);
+          } else {
+            requiredFailures.push(failure4);
+            console.error(`[assets] required texture failed: ${failure4.message}`);
+          }
+          options.onFailure?.(failure4);
+        }
+        loaded += 1;
+        options.onProgress?.(loaded, keys.length);
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
+    const report = {
+      loaded,
+      total: keys.length,
+      optionalFailures,
+      requiredFailures
+    };
+    if (options.strict !== false && requiredFailures.length > 0) {
+      throw new Error(
+        `[assets] required texture failed: ${requiredFailures.map((failure4) => failure4.url || failure4.key).join(", ")}`
+      );
+    }
+    return report;
+  }
+  async function ensureAssets(keys, options = {}) {
+    const missing = keys.filter((key) => IMAGE_URLS[key] && !textures.has(key));
+    if (missing.length === 0) return { ok: true, failed: [] };
+    const report = await preloadAssets(missing, { ...options, strict: false });
+    return {
+      ok: report.requiredFailures.length === 0,
+      failed: report.requiredFailures.map((failure4) => failure4.key)
+    };
+  }
+  function hasTexture(key) {
+    return textures.has(key) || adoptDecodedTexture(key);
+  }
+  function hasAllTextures(keys) {
+    return keys.every((key) => hasTexture(key));
+  }
+  function onTextureReady(listener) {
+    readyListeners.add(listener);
+    return () => {
+      readyListeners.delete(listener);
+    };
+  }
+  function assetLoadSnapshot() {
+    const failed = [...failures.keys()].filter((key) => !SHOP_ONLY_SET.has(key));
+    const loaded = RUNTIME_ASSET_KEYS.filter((key) => textures.has(key)).length;
+    return {
+      total: RUNTIME_ASSET_KEYS.length,
+      loaded,
+      failed,
+      pending: Math.max(0, RUNTIME_ASSET_KEYS.length - loaded - failed.length),
+      manifestOnly: SHOP_ONLY_ASSET_KEYS.length
+    };
+  }
+  var reportedFailures = /* @__PURE__ */ new Set();
   function tex(key) {
     const found = textures.get(key);
-    if (!found) {
-      console.error(`[assets] texture not loaded: ${key}`);
-      return null;
+    if (found) return found;
+    const failure4 = failures.get(key);
+    if (failure4 && !reportedFailures.has(key)) {
+      reportedFailures.add(key);
+      console.error(`[assets] texture unavailable: ${failure4.message}`);
     }
-    return found;
+    return null;
   }
   function sizeGrid(key) {
     return (NINE_SLICE[key] ?? []).join(",");
   }
 
-  // src/boot/screen-profile.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/boot/screen-profile.ts
   var DESIGN_SPACE = Object.freeze({
     kind: "design",
     width: 1600,
@@ -1344,7 +1619,7 @@
     return space.kind === "design" ? `ui design ${space.width}x${space.height}` : `ui viewport ${space.width}x${space.height} ${space.orientation} (1u=1csspx)`;
   }
 
-  // src/theme.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/theme.ts
   var Palette = {
     ink: "#2A1D16",
     inkSoft: "#3B2C22",
@@ -1396,7 +1671,7 @@
   };
   var DESIGN = { width: 1600, height: 900 };
 
-  // src/draw/text.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/draw/text.ts
   function makeText(text2, x, y, width, fontSize, color, options = {}) {
     const label2 = new Laya.Text();
     label2.text = text2;
@@ -1416,7 +1691,7 @@
     return label2;
   }
 
-  // src/boot/LoadingScreen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/boot/LoadingScreen.ts
   var BAR_WIDTH = 520;
   var BAR_HEIGHT = 16;
   var BAR_X = (DESIGN.width - BAR_WIDTH) / 2;
@@ -1584,7 +1859,7 @@
     }
   };
 
-  // src/boot/render-resolution.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/boot/render-resolution.ts
   var DESIGN_CANVAS = Object.freeze({ width: 1600, height: 900 });
   var MAX_RENDER_PIXELS = 83e5;
   var MAX_RENDER_DPR = 2;
@@ -1709,7 +1984,7 @@
     };
   }
 
-  // src/debug-hook.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/debug-hook.ts
   function installDebugHook() {
     const layaVersion = typeof Laya === "undefined" ? "engine-not-loaded" : Laya.LayaEnv.version;
     const hook = {
@@ -1727,7 +2002,7 @@
     return window.__game;
   }
 
-  // src/audio/sound.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/audio/sound.ts
   var SOUND_URLS = Object.freeze({
     block: "assets/audio/block.wav",
     clash: "assets/audio/clash.wav",
@@ -1778,7 +2053,7 @@
   var unlocked = false;
   var played = 0;
   var suppressed = 0;
-  var failures = 0;
+  var failures2 = 0;
   var activeTotal = 0;
   var lastKind = null;
   var lastPlayedMs = null;
@@ -1864,7 +2139,7 @@
     if (unlocked) return;
     const manager = soundRuntime();
     if (!manager) {
-      failures += 1;
+      failures2 += 1;
       return;
     }
     try {
@@ -1944,7 +2219,7 @@
     if (!enabled || !unlocked) return false;
     const manager = soundRuntime();
     if (!manager) {
-      failures += 1;
+      failures2 += 1;
       return false;
     }
     if (now - (lastPlayed[kind] ?? -1e9) < MIN_GAP_MS[kind]) {
@@ -1973,7 +2248,7 @@
         if (channel) release(channel);
       });
       if (!channel) {
-        failures += 1;
+        failures2 += 1;
         return false;
       }
       channel.volume = clamp01(VOLUME[kind] * volumeScale);
@@ -1996,7 +2271,7 @@
       }
       return true;
     } catch {
-      failures += 1;
+      failures2 += 1;
       return false;
     }
   }
@@ -2018,7 +2293,7 @@
       unlocked,
       played,
       suppressed,
-      failures,
+      failures: failures2,
       active: activeTotal,
       activeByKind: { ...activeByKind },
       lastKind,
@@ -2029,7 +2304,7 @@
     };
   }
 
-  // src/core/math.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/math.ts
   function sub(a, b) {
     return { x: a.x - b.x, y: a.y - b.y };
   }
@@ -2127,7 +2402,7 @@
     };
   }
 
-  // src/draw/handdrawn.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/draw/handdrawn.ts
   function rng(seed) {
     return mulberry32(seed >>> 0);
   }
@@ -2211,7 +2486,7 @@
     return points;
   }
 
-  // src/draw/hero-pattern.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/draw/hero-pattern.ts
   var HERO_PATTERN_IDS = ["sword", "shield", "wind", "hammer"];
   var HERO_PATTERN_LABELS = {
     sword: "\u5251\u5FBD",
@@ -2400,7 +2675,7 @@
     else drawSword(g, brush);
   }
 
-  // src/economy/types.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/types.ts
   var ECONOMY_VERSION = 1;
   var ECONOMY_STORAGE_KEY = "battle_circle.economy.v1";
   var MAX_COINS = 1e6;
@@ -2413,7 +2688,7 @@
   var WAREHOUSE_MAX_ROWS = 1e3;
   var WAREHOUSE_LAYOUT_VERSION = 2;
 
-  // src/economy/slots.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/slots.ts
   var EQUIPMENT_SLOTS = [
     "weapon",
     "weapon2",
@@ -2455,7 +2730,7 @@
     return ids;
   }
 
-  // src/core/people-containers.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/people-containers.ts
   var MAX_POCKET_OWNER_INDEX = 999999;
   var BUILTIN_POCKET_PREFIX = "builtin-pocket-";
   var POCKET_COLUMNS = 4;
@@ -2496,7 +2771,7 @@
     return width === 1 && height === 1;
   }
 
-  // src/economy/owners.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/owners.ts
   var LIGHT_SOLDIER_POCKET_BASE = 3;
   var GUARD_SOLDIER_POCKET_BASE = 15;
   var SOLDIERS_PER_KIND = 12;
@@ -2560,7 +2835,7 @@
     return soldierById(state, owner.soldierId)?.loadout ?? null;
   }
 
-  // src/core/config.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/config.ts
   function defaultUnitParams(side) {
     return {
       maxHp: 100,
@@ -2616,7 +2891,7 @@
   };
   var SPAWN_DISTANCE_RATIO = 0.15;
 
-  // src/game/minions.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/minions.ts
   var MINION_COUNTS = [0, 4, 8, 12];
   var MINION_COUNT_MAX = 12;
   var DEFAULT_MINION_COUNT = 8;
@@ -2693,7 +2968,7 @@
     };
   }
 
-  // src/economy/durability.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/durability.ts
   var DURABILITY_MAX = 100;
   var DURABILITY_CAP_FLOOR = 1;
   var WEAR_PER_RUN = 8;
@@ -2785,7 +3060,7 @@
     };
   }
 
-  // src/economy/catalog.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/catalog.ts
   var GEAR_NAME_MAX = 24;
   var HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
   var QUALITY_META = {
@@ -3159,7 +3434,7 @@
     });
   }
 
-  // src/economy/footprints.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/footprints.ts
   var LEGACY_FOOTPRINTS = {
     // Canonical gearPaint orientation: blades run along +X, so swords are wide.
     "straight-sword": { width: 2, height: 1 },
@@ -3203,7 +3478,7 @@
     return people?.medicine ? people.medicine.heal : null;
   }
 
-  // src/economy/util.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/util.ts
   var SAFE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
   var UNSAFE_OBJECT_KEYS = /* @__PURE__ */ new Set([
     "__proto__",
@@ -3248,7 +3523,7 @@
     return { ok: true, state: cloneJson(state), ...extra };
   }
 
-  // src/economy/containers.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/containers.ts
   function cellKey(x, y) {
     return `${x},${y}`;
   }
@@ -3462,7 +3737,7 @@
     }
   }
 
-  // src/economy/warehouse.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/warehouse.ts
   function nonWarehouseIds(state) {
     const ids = allEquippedIds(state.loadouts, state.soldierLoadouts);
     for (const id of containedItemIds(state)) ids.add(id);
@@ -3875,7 +4150,7 @@
     return success(next);
   }
 
-  // src/core/gearStats.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/gearStats.ts
   var GEAR_PARAM_KEYS = [
     "maxHp",
     "moveSpeed",
@@ -3914,7 +4189,7 @@
     return clampGearParams(out);
   }
 
-  // src/economy/inventory.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/inventory.ts
   function lockedIds(state) {
     return new Set(state.pendingRun?.lockedPlayerItemIds ?? []);
   }
@@ -4259,7 +4534,7 @@
     return success(next, { item: cloneJson(item) });
   }
 
-  // src/economy/equipment.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/equipment.ts
   function gearStatParts(raw) {
     const validated = validateBlueprint(raw);
     if (!validated.ok) return [];
@@ -4463,7 +4738,7 @@
     };
   }
 
-  // src/economy/soldiers.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/soldiers.ts
   function clampCount2(count) {
     if (!Number.isFinite(count)) return 0;
     return Math.max(0, Math.min(SOLDIERS_PER_KIND, Math.trunc(count)));
@@ -4635,7 +4910,7 @@
     };
   }
 
-  // src/economy/auto-equip.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/auto-equip.ts
   var AUTO_EQUIP_SLOT_ORDER = [
     "weapon",
     "shield",
@@ -4801,7 +5076,7 @@
     return success(next, { message, item: cloneJson(item) });
   }
 
-  // src/economy/minion-loot.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/minion-loot.ts
   var MAX_MINION_LOOT = 2;
   function hashString(value) {
     let hash = 2166136261;
@@ -4873,7 +5148,7 @@
     return { items, byUnitSlot };
   }
 
-  // src/economy/encounter.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/encounter.ts
   var ENCOUNTER_SLOTS = 3;
   var FIRST_ENCOUNTER_SEED = 7331;
   var ENCOUNTER_BUDGET = 720;
@@ -5141,7 +5416,7 @@
     };
   }
 
-  // src/core/battlefield-types.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/battlefield-types.ts
   var BATTLEFIELD_GENERATOR_VERSION = 2;
   var BATTLEFIELD_MAX_PROPS = 160;
   var BATTLEFIELD_MAX_OBSTACLES = 120;
@@ -5498,7 +5773,7 @@
     return errors;
   }
 
-  // src/core/peopleShieldGeometry.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/peopleShieldGeometry.ts
   var SHIELD_VARIANTS = Object.freeze([
     "round-shield",
     "tower-shield",
@@ -5579,7 +5854,7 @@
     return frozen;
   }
 
-  // src/core/tactical.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/tactical.ts
   function nonEmpty(value) {
     return typeof value === "string" && value.length > 0;
   }
@@ -5672,7 +5947,7 @@
     return slots;
   }
 
-  // src/core/skirmish.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/skirmish.ts
   var DEFAULT_HERO_ARROWS = 12;
   var DEFAULT_MINION_ARROWS = 6;
   var MAX_PEOPLE_ARROWS = 30;
@@ -9028,7 +9303,7 @@
     }
   };
 
-  // src/economy/people-adapter.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/people-adapter.ts
   var LOADOUT_SLOTS = [
     "weapon",
     "weapon2",
@@ -9190,7 +9465,7 @@
     return { items, units: units.units, ...consumed.size === 0 ? {} : { consumedItemIds: [...consumed] } };
   }
 
-  // src/economy/repair.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/repair.ts
   function lockedIds2(state) {
     return new Set(state.pendingRun?.lockedPlayerItemIds ?? []);
   }
@@ -9246,7 +9521,7 @@
     return repairItems(state, [itemId]);
   }
 
-  // src/economy/state.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/state.ts
   function emptyWarehouseLayout() {
     return {
       columns: WAREHOUSE_COLUMNS,
@@ -9313,7 +9588,7 @@
     };
   }
 
-  // src/economy/storage.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/storage.ts
   var HERO_RANGE_KEYS = [
     "maxHp",
     "moveSpeed",
@@ -10537,7 +10812,7 @@
     }
   }
 
-  // src/core/geometry.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/geometry.ts
   var GEOMETRY = {
     /** hull = radius + hullMargin; shield outer rim == hull. */
     hullMargin: 1,
@@ -10679,7 +10954,7 @@
     return ((point.x - blade.tx) * dx + (point.y - blade.ty) * dy) / lenSq;
   }
 
-  // src/core/simulation.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/simulation.ts
   var STEP = 1 / 240;
   var TIME_EPS2 = 1e-9;
   var ZERO_EPS = 1e-12;
@@ -11578,7 +11853,7 @@
     }
   };
 
-  // src/core/types.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/types.ts
   function clonePeopleLoadout(loadout) {
     return {
       items: loadout.items.map((item) => ({
@@ -11616,7 +11891,7 @@
     };
   }
 
-  // src/game/types.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/types.ts
   var SIDE_BY_TEAM = { 0: "blue", 1: "red" };
   function battleGameMode(setup) {
     return setup.gameMode === "people" ? "people" : "balls";
@@ -11826,7 +12101,7 @@
     return battleGameMode(setup) === "people" ? new Skirmish(createSkirmishConfig(setup)) : new Simulation(setupToConfig(setup));
   }
 
-  // src/economy/run.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/run.ts
   var MAX_HEROES2 = 3;
   var SLOT_KEYS2 = ["weapon", "shield", "charm"];
   function validSeed(seed) {
@@ -13094,7 +13369,7 @@
     return state.pendingRun ? cloneJson(state.pendingRun) : void 0;
   }
 
-  // src/economy/tidy.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/tidy.ts
   var SLOT_KEYS3 = ["weapon", "shield", "charm"];
   function cellKey3(x, y) {
     return `${x},${y}`;
@@ -13358,7 +13633,7 @@
     return success(next);
   }
 
-  // src/economy/store.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/store.ts
   function resultFromLoad(loaded) {
     return loaded.state;
   }
@@ -13516,7 +13791,7 @@
     return new EconomyStore(storage);
   }
 
-  // src/heroes/catalog.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/heroes/catalog.ts
   var HERO_STORAGE_KEY = "battle_circle.heroes.v1";
   var HERO_TEXT_LIMITS = {
     id: 64,
@@ -13810,7 +14085,7 @@
     return cloneParams(hero.params);
   }
 
-  // src/audio/crowd-policy.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/audio/crowd-policy.ts
   var CrowdCuePolicy = class {
     constructor(random = Math.random, minGapMs = 2200, jitterMs = 900) {
       this.random = random;
@@ -13858,7 +14133,7 @@
     }
   };
 
-  // src/game/draw.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/draw.ts
   var DEG = Math.PI / 180;
   var RAD_TO_DEG = 180 / Math.PI;
   function clamp012(v) {
@@ -13902,7 +14177,7 @@
     return `${mm}:${ss < 10 ? "0" : ""}${ss}`;
   }
 
-  // src/game/horseArt.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/horseArt.ts
   var WARHORSE_GLYPH_WIDTH = 72;
   var WARHORSE_GLYPH_HEIGHT = 48;
   function paintWarhorseGlyph(g, width, height, bodyColor = "#7A4A2C", clothColor = Palette.blue.shield) {
@@ -13969,7 +14244,7 @@
     g.drawLines(px(47), py(34), pts([47, 34, 46, 41]), Palette.paperLight, Math.max(0.6, line2 * 0.7));
   }
 
-  // src/game/gearCanonical.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearCanonical.ts
   var CANONICAL_MATERIALS = {
     ink: Palette.ink,
     inkSoft: Palette.inkSoft,
@@ -14916,7 +15191,7 @@
     };
   }
 
-  // src/game/peopleHandShape.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/peopleHandShape.ts
   var FIST_CONTACT_X = 2.4;
   var FIST_OUTLINE = Object.freeze([
     -1.95,
@@ -14968,7 +15243,7 @@
     return FIST_CREASES.map((crease) => transformFistPoints(crease, transform));
   }
 
-  // src/game/fx/localImpact.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/localImpact.ts
   var ZERO_POSE = Object.freeze({
     active: false,
     x: 0,
@@ -15090,7 +15365,7 @@
     }
   };
 
-  // src/game/PersonView.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/PersonView.ts
   var HIT_FLASH_TIME = 0.14;
   var HIT_FLASH_ALPHA = 0.85;
   var HIT_SHAKE_TIME = 0.2;
@@ -16724,7 +16999,7 @@
     ].join("|");
   }
 
-  // src/game/battlefield-view.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/battlefield-view.ts
   var BATTLEFIELD_TERRAIN_LABELS = {
     plains: "\u5E73\u539F",
     forest: "\u68EE\u6797",
@@ -18128,7 +18403,7 @@
     }
   }
 
-  // src/game/crowd/routes.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/crowd/routes.ts
   var GATE_ANGLE_DEG = art_manifest_default.arenas.circle.gateAngleDeg;
   var GATE_AISLE_HALF_DEG = 8;
   var OUTSIDE_MARGIN = 30;
@@ -18254,7 +18529,7 @@
     return { x: last.x, y: last.y };
   }
 
-  // src/game/crowd/seats.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/crowd/seats.ts
   var CROWD_MIN = 60;
   var CROWD_MAX = 100;
   var WIDTH = 1600;
@@ -18364,7 +18639,7 @@
     return pool.slice(0, limit).map((entry) => entry.index);
   }
 
-  // src/game/crowd/living.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/crowd/living.ts
   var FADE_DISTANCE = 34;
   var CrowdLife = class {
     constructor(arena, seats, seed, options = {}) {
@@ -18484,7 +18759,7 @@
     }
   };
 
-  // src/game/CrowdLayer.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/CrowdLayer.ts
   var CLOTHES = [
     Palette.blue.body,
     Palette.blue.shieldDark,
@@ -18916,7 +19191,7 @@
     }
   };
 
-  // src/game/DebugLayer.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/DebugLayer.ts
   var CONTACT_LIFE = 0.5;
   var DebugLayer = class {
     constructor() {
@@ -19033,7 +19308,7 @@
     }
   };
 
-  // src/game/fx/Decals.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/Decals.ts
   var DECAL_SIZE = 128;
   var DEFAULT_CAP = 60;
   var DecalLayer = class {
@@ -19103,7 +19378,7 @@
     }
   };
 
-  // src/game/fx/DeathGhost.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/DeathGhost.ts
   var GHOST_HOLD_SECONDS = 0.3;
   var GHOST_LIFE_SECONDS = 1.8;
   var GHOST_ALPHA = 0.38;
@@ -19174,7 +19449,7 @@
     }
   };
 
-  // src/game/fx/FxLayer.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/FxLayer.ts
   var FxLayer = class {
     constructor(decals) {
       this.decals = decals;
@@ -19474,7 +19749,7 @@
     }
   };
 
-  // src/game/fx/PersonFx.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/PersonFx.ts
   var LABEL_POOL_LIMIT = 16;
   var SPARK_POOL_LIMIT = 48;
   function personEffectScale(radius) {
@@ -19669,7 +19944,7 @@
     }
   };
 
-  // src/game/Hud.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/Hud.ts
   var BAR_W = 240;
   var BAR_H = 22;
   var BAR_Y2 = 33;
@@ -20073,7 +20348,7 @@
     }
   };
 
-  // src/game/battle-camera.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/battle-camera.ts
   var BATTLE_CAMERA_OVERVIEW_ZOOM = 1;
   var BATTLE_CAMERA_MAX_ZOOM = 2.4;
   var BATTLE_CAMERA_FOLLOW_SCREEN_ZOOM = 1.05;
@@ -20328,7 +20603,7 @@
     }
   };
 
-  // src/game/TacticalOverlay.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/TacticalOverlay.ts
   var SQUAD_COLOUR = {
     infantry: Palette.blue.hp,
     archer: Palette.good,
@@ -20539,7 +20814,7 @@
     }
   };
 
-  // src/game/gearArt.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearArt.ts
   var SLOT_KIND2 = {
     weapon: "blade",
     shield: "shield",
@@ -20885,7 +21160,7 @@
     };
   }
 
-  // src/game/gearPaint.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearPaint.ts
   var GEAR_AT_ORIGIN = Object.freeze({
     x: 0,
     y: 0,
@@ -20981,7 +21256,7 @@
     return true;
   }
 
-  // src/game/swordTrail.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/swordTrail.ts
   var SWORD_TRAIL = {
     life: 0.16,
     maxSpan: 24,
@@ -21084,7 +21359,7 @@
     }
   };
 
-  // src/game/UnitView.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/UnitView.ts
   var BODY_RADIUS_PX = unit.bodyRadiusPx;
   var HIT_FLASH_TIME2 = 0.15;
   var BLOCK_FLASH_TIME2 = 0.12;
@@ -21630,7 +21905,7 @@
     ].join("|");
   }
 
-  // src/game/BattleView.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/BattleView.ts
   var MAX_ADVANCE_CHUNK = 0.05;
   var DASH_CUE_LIFE = 0.34;
   var HEAL_CUE_LIFE = 0.56;
@@ -23361,7 +23636,7 @@
     }
   };
 
-  // src/conquest/types.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/types.ts
   var CONQUEST_VERSION = 1;
   var CONQUEST_STORAGE_KEY = "battle_circle.conquest.v1";
   var CONQUEST_MAP_WIDTH = 2400;
@@ -23396,7 +23671,7 @@
   var TOWN_INCOME = 50;
   var VICTORY_CAPITALS = 3;
 
-  // src/conquest/catalog.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/catalog.ts
   var STARTING_SETTLEMENT_ID = "qinghe";
   var CONQUEST_FACTIONS = {
     neutral: { id: "neutral", name: "\u4E2D\u7ACB\u6751\u9547", shortName: "\u4E2D\u7ACB", color: "#8B8F7A", enemy: false },
@@ -23788,7 +24063,7 @@
     };
   }
 
-  // src/conquest/recruitment.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/recruitment.ts
   var RECRUIT_POOL_CAPACITY = {
     village: 3,
     town: 5,
@@ -24257,7 +24532,7 @@
     }
   }
 
-  // src/conquest/scouting.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/scouting.ts
   var SCOUT_CELL_SIZE = 300;
   var SCOUT_MAX_LEVEL = 3;
   var SCOUT_LEVEL_XP = [0, 3, 8, 16];
@@ -24583,7 +24858,7 @@
     };
   }
 
-  // src/conquest/state.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/state.ts
   var CONQUEST_MESSAGE_LIMIT = 40;
   function conquestSeedOrDefault(seed) {
     if (typeof seed === "number" && Number.isFinite(seed)) {
@@ -24837,7 +25112,7 @@
     return settlementIncome(kind);
   }
 
-  // src/conquest/encumbrance.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/encumbrance.ts
   var CONQUEST_CARRY_BASE_KG = 30;
   var CONQUEST_CARRY_PER_SOLDIER_KG = 8;
   var CONQUEST_CARRY_MOUNT_KG = 60;
@@ -25040,7 +25315,7 @@
     };
   }
 
-  // src/conquest/display.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/display.ts
   var CONQUEST_MINUTES_PER_SECOND = 24;
   function marchDisplayRate(save) {
     return conquestMarchSpeed(save) * CONQUEST_MINUTES_PER_SECOND * conquestSpeedScale(save);
@@ -25153,7 +25428,7 @@
     return { displaySeconds, playerSpeed, player, parties };
   }
 
-  // src/conquest/trade.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/trade.ts
   var CONQUEST_TRADE_CATEGORIES = [
     { key: "all", label: "\u5168\u90E8" },
     { key: "weapon", label: "\u6B66\u5668" },
@@ -25841,7 +26116,7 @@
     };
   }
 
-  // src/conquest/world.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/world.ts
   var MAX_WOUND_MINUTES = 7 * 24 * 60;
   var ENCOUNTER_COOLDOWN_MINUTES = 6 * 60;
   var SAFE_REST_MINUTES = 6 * 60;
@@ -26700,7 +26975,7 @@
     );
   }
 
-  // src/conquest/save.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/save.ts
   var MemoryStorage = class {
     constructor() {
       this.values = /* @__PURE__ */ new Map();
@@ -27256,7 +27531,7 @@
     return JSON.parse(JSON.stringify(save));
   }
 
-  // src/conquest/terrain-regions.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/terrain-regions.ts
   var CONQUEST_RIVER_LINES = [
     { from: { x: 420, y: 90 }, to: { x: 540, y: 300 }, width: 10, amp: 5, segments: 8, seed: 41 },
     { from: { x: 540, y: 300 }, to: { x: 830, y: 430 }, width: 8, amp: 4, segments: 7, seed: 42 },
@@ -27367,7 +27642,7 @@
     return kind === "village" ? "village" : kind === "town" ? "town" : "fortress";
   }
 
-  // src/conquest/battlefield.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/battlefield.ts
   var BATTLEFIELD_CELL_SIZE = 300;
   var BATTLEFIELD_ROAD_WIDTH = 128;
   var BATTLEFIELD_BOUNDS = { x: 0, y: 0, w: 1760, h: 1e3 };
@@ -27955,7 +28230,7 @@
     };
   }
 
-  // src/app/people-setup.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/people-setup.ts
   var PEOPLE_HERO_INDEX = 0;
   function containerSourcesFromProfile(profile) {
     const out = [];
@@ -28469,7 +28744,7 @@
     );
   }
 
-  // src/conquest/battle-adapter.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/battle-adapter.ts
   var MAX_DEPLOYED = PARTY_CAPACITY_MAX;
   var MAX_ENEMY_ITEMS = 12;
   var MAX_ENEMY_TOTAL = 12;
@@ -29045,7 +29320,7 @@
     };
   }
 
-  // src/conquest/store.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/store.ts
   var AUTOSAVE_REAL_SECONDS = 1;
   function cloneSave2(save) {
     return JSON.parse(JSON.stringify(save));
@@ -29301,7 +29576,7 @@
     return new ConquestStoreImpl(storage, seed);
   }
 
-  // src/ui/kit/touch-scroll.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/touch-scroll.ts
   var TouchScroll = class {
     constructor(options) {
       this.offsetValue = 0;
@@ -29379,7 +29654,7 @@
     return Number.isFinite(value) ? value : 0;
   }
 
-  // src/ui/kit/ink.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/ink.ts
   function drawInkRoundRect(g, x, y, w, h, radius, fill, stroke, lineWidth = 1.5, seed = 5) {
     const base = roundedRectPoints(x, y, w, h, radius);
     if (fill) g.drawPoly(0, 0, base, fill);
@@ -29393,7 +29668,7 @@
     g.drawRoundRect(x, y, w, h, radius, radius, radius, radius, null, Palette.frameLine, 1);
   }
 
-  // src/ui/kit/people-gear-glyph.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/people-gear-glyph.ts
   function publicRole(role) {
     if (role.startsWith("blade")) return "blade";
     if (role.startsWith("fuller")) return "fuller";
@@ -29518,7 +29793,7 @@
     }
   }
 
-  // src/ui/kit/person-preview.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/person-preview.ts
   function legacyVisual(equipment, slot) {
     const acceptedKinds = slot === "weapon" ? ["blade", "bow"] : [slot];
     const found = equipment.find(
@@ -29698,7 +29973,7 @@
     }
   }
 
-  // src/ui/kit/unit-preview.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/unit-preview.ts
   function drawUnitPreview(g, cx, cy, params, side, scale, pattern = "sword", equipment = []) {
     const accent = side === "blue" ? Palette.blue : Palette.red;
     const s = Number.isFinite(scale) && scale > 0 ? scale : 1;
@@ -29724,7 +29999,7 @@
     return Math.max(0.2, Math.min(0.72, (height / 2 - 3) / Math.max(1, verticalReach)));
   }
 
-  // src/ui/screens/hall-preview.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/hall-preview.ts
   function drawHallUnit(g, cx, cy, params, side, height, pattern, equipment, mode = "balls", weapon = "fist") {
     if (mode === "people") {
       const s2 = Math.max(0.2, Math.min(2.2, height / 145));
@@ -29735,7 +30010,7 @@
     drawUnitPreview(g, cx, cy, params, side, s, pattern, equipment);
   }
 
-  // src/ui/kit/text.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/text.ts
   function makeText2(text2, size, color, options = {}) {
     const label2 = new Laya.Text();
     label2.text = text2;
@@ -29759,7 +30034,7 @@
     return label2;
   }
 
-  // src/ui/kit/button.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/button.ts
   var Button = class {
     constructor(text2, options) {
       this.view = new Laya.Sprite();
@@ -29908,7 +30183,7 @@
     }
   };
 
-  // src/ui/kit/panel.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/panel.ts
   var Panel = class {
     constructor(width, height, options = {}) {
       this.view = new Laya.Sprite();
@@ -29953,7 +30228,7 @@
     }
   };
 
-  // src/ui/screens/confirm-dialog.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/confirm-dialog.ts
   var ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
   function readCssSafeInsets() {
     if (typeof document === "undefined" || !document.body) return ZERO_INSETS;
@@ -30142,7 +30417,7 @@
     }
   };
 
-  // src/ui/screens/hall-people-prep.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/hall-people-prep.ts
   var PEOPLE_PREP_SLOTS = [
     "head",
     "armor",
@@ -30195,7 +30470,7 @@
     return PEOPLE_SLOT_LABELS[slot] ?? slot;
   }
 
-  // src/game/gearIcons.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearIcons.ts
   var SLOT_KIND3 = {
     weapon: "blade",
     shield: "shield",
@@ -30371,7 +30646,7 @@
     return Math.max(0.01, scale);
   }
 
-  // src/ui/kit/gear-icon.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/gear-icon.ts
   function icoBox(size) {
     return {
       width: Math.max(16, Math.round(typeof size === "number" ? size : size.width)),
@@ -30468,7 +30743,7 @@
     return root;
   }
 
-  // src/ui/kit/repair-preview.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/repair-preview.ts
   var PANEL_WIDTH = 640;
   var PANEL_HEIGHT = 394;
   function durabilityLine(quote) {
@@ -30613,7 +30888,7 @@
     }
   };
 
-  // src/ui/kit/warehouse-action-bar.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/warehouse-action-bar.ts
   var WAREHOUSE_ACTION_BAR_HEIGHT = 76;
   var WAREHOUSE_ACTION_BUTTON_MAX_WIDTH = 240;
   var WAREHOUSE_CANCEL_WIDTH = 100;
@@ -30693,7 +30968,7 @@
     return { ids, count: ids.length, total };
   }
 
-  // src/ui/kit/warehouse-boxes.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/warehouse-boxes.ts
   var WAREHOUSE_BOX_CARD_HEIGHT = 126;
   var WAREHOUSE_BOX_ROW_PITCH = 134;
   var WAREHOUSE_BOX_ORGANIZE_SIZE = 20;
@@ -30855,7 +31130,7 @@
     return boxes.filter((box) => box.purchased && chosen.has(box.id)).map((box) => box.id);
   }
 
-  // src/ui/kit/warehouse-grid-geometry.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/warehouse-grid-geometry.ts
   function warehouseGridMetrics(width, columns, requestedCell, gutter = 12) {
     const cols = Math.max(1, Math.round(columns));
     const available = Math.max(1, Math.round(width) - Math.max(0, Math.round(gutter)));
@@ -30920,7 +31195,7 @@
     return { x, y };
   }
 
-  // src/ui/kit/warehouse-grid-view.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/warehouse-grid-view.ts
   var WarehouseGridView = class {
     constructor(options) {
       this.view = new Laya.Sprite();
@@ -31266,7 +31541,7 @@
     }
   };
 
-  // src/ui/screens/people/people-loadout-layout.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-loadout-layout.ts
   var PEOPLE_EQUIP_SLOT_ORDER = [
     "head",
     "armor",
@@ -31485,7 +31760,7 @@
     return roster.slice(start, start + PEOPLE_ROSTER_PAGE_SIZE);
   }
 
-  // src/game/modes.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/modes.ts
   var DEFAULT_PEOPLE_WEAPONS = {
     blue: ["melee", "melee", "bow"],
     red: ["melee", "bow", "melee"]
@@ -31534,7 +31809,7 @@
     return gameModeDefinition(mode).name;
   }
 
-  // src/ui/kit/icon-button.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/icon-button.ts
   var IconButton = class {
     constructor(iconKey, options = {}) {
       this.view = new Laya.Sprite();
@@ -31631,7 +31906,7 @@
     }
   };
 
-  // src/ui/kit/slider.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/slider.ts
   var ROW_HEIGHT = 40;
   var LABEL_WIDTH = 84;
   var TRACK_START = 88;
@@ -31794,7 +32069,7 @@
     }
   };
 
-  // src/ui/kit/segmented.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/segmented.ts
   var ROW_HEIGHT2 = 40;
   var DEFAULT_LABEL_WIDTH = 84;
   var TRACK_INSET = 4;
@@ -31915,7 +32190,7 @@
     }
   };
 
-  // src/ui/kit/toggle.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/toggle.ts
   var ROW_HEIGHT3 = 40;
   var LABEL_WIDTH2 = 84;
   var SWITCH_X = 88;
@@ -31999,7 +32274,7 @@
     }
   };
 
-  // src/ui/kit/shop-item-art.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/shop-item-art.ts
   var SHOP_ART_WIDTH = 640;
   var SHOP_ART_HEIGHT = 480;
   function asset(baseId, stem) {
@@ -32125,7 +32400,7 @@
     return root;
   }
 
-  // src/ui/screens/people/people-drag-guide.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-drag-guide.ts
   var PENDING_ITEM_REASON = "\u6218\u5229\u54C1\u5C40\u5F85\u7ED3\u7B97\uFF1A\u643A\u5E26\u88C5\u5907\u5DF2\u9501\u5B9A\uFF0C\u5B8C\u6210\u6216\u653E\u5F03\u672C\u5C40\u540E\u624D\u80FD\u66F4\u6362\u3002";
   var PENDING_SLOT_REASON = "\u8BE5\u69FD\u88C5\u5907\u5DF2\u9501\u5B9A\u5728\u672C\u8F6E\u98CE\u9669\u5BF9\u6218\u4E2D\uFF0C\u7ED3\u7B97\u524D\u4E0D\u80FD\u66FF\u6362\u3002";
   function slotPlan(slot, gearSlot, gear, containers, locked, itemId) {
@@ -32292,7 +32567,7 @@
     return { valid: true, text: `\u677E\u624B\u653E\u5165${PEOPLE_CONTAINER_TITLES[kind]}\u3002` };
   }
 
-  // src/ui/screens/people/people-owner.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-owner.ts
   function heroOwner(heroIndex = 0) {
     return { kind: "hero", heroIndex };
   }
@@ -32307,7 +32582,7 @@
     return `${SOLDIER_KIND_LABELS[kind]} #${slot + 1}`;
   }
 
-  // src/ui/screens/people/people-loadout-view.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-loadout-view.ts
   function fitText(text2, max) {
     return text2.length <= max ? text2 : `${text2.slice(0, Math.max(0, max - 1))}\u2026`;
   }
@@ -33124,7 +33399,7 @@
     }
   };
 
-  // src/ui/screens/people/people-warehouse-column.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-warehouse-column.ts
   var FILTERS = [
     { key: "all", label: "\u5168\u90E8" },
     { key: "bow", label: "\u6B66\u5668" },
@@ -33827,7 +34102,7 @@
     }
   };
 
-  // src/ui/screens/warehouse-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/warehouse-screen.ts
   var SLOTS = ["weapon", "shield", "charm"];
   var SLOT_LABELS2 = {
     weapon: "\u6B66\u5668",
@@ -36112,7 +36387,7 @@
     }
   };
 
-  // src/ui/screens/conquest/campaign-owner-port.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/campaign-owner-port.ts
   function resultOf(result) {
     return { ok: result.ok, ...result.message === void 0 ? {} : { message: result.message } };
   }
@@ -36247,7 +36522,7 @@
     return item ? canPlaceWarehouseItem(economy, item, { x, y }) : false;
   }
 
-  // src/ui/screens/conquest/conquest-world-layout.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-world-layout.ts
   var ZERO_WORLD_INSETS = Object.freeze({
     top: 0,
     right: 0,
@@ -36595,7 +36870,7 @@
     return a.mobile === b.mobile && a.width === b.width && a.height === b.height && a.portrait === b.portrait && a.map.x === b.map.x && a.map.y === b.map.y && a.map.w === b.map.w && a.map.h === b.map.h && a.target.x === b.target.x && a.target.y === b.target.y && a.navItems[0]?.rect.y === b.navItems[0]?.rect.y;
   }
 
-  // src/ui/screens/conquest/conquest-style.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-style.ts
   var CONQUEST_UI_MIN_FONT = 15;
   var CONQUEST_COLORS = {
     night: "#181614",
@@ -36831,7 +37106,7 @@
     return a.mobile === b.mobile && a.panel.w === b.panel.w && a.panel.h === b.panel.h;
   }
 
-  // src/ui/screens/conquest/conquest-intel.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-intel.ts
   function partyIntelFor(save, partyIdOrPlayerId) {
     return partyIntel(save, partyIdOrPlayerId);
   }
@@ -36973,7 +37248,7 @@
     return lines;
   }
 
-  // src/ui/screens/conquest/conquest-hud-data.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-hud-data.ts
   function fmtDay(save) {
     const minutes = Math.max(0, Math.trunc(save.world.timeMinutes));
     const day = worldDay(save);
@@ -37186,7 +37461,7 @@
     return eta.length > 0 ? `\u884C\u519B\u4E2D \u2192 ${target} \xB7 ${eta}` : `\u884C\u519B\u4E2D \u2192 ${target}`;
   }
 
-  // src/ui/screens/conquest/conquest-art.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-art.ts
   function drawChromeLine(g, x1, y1, x2, y2, color, width = 1) {
     g.drawLines(0, 0, [x1, y1, x2, y2], color, width);
   }
@@ -37356,7 +37631,7 @@
     g.drawRect(w * 0.43, h * 0.58, w * 0.14, h * 0.25, CONQUEST_COLORS.inkSoft, CONQUEST_COLORS.ink, 1);
   }
 
-  // src/ui/screens/conquest/conquest-view.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-view.ts
   var BATTLE_FIT_MARGIN = 64;
   function battleBoundsOf(arena, margin = BATTLE_FIT_MARGIN) {
     if (arena.kind === "circle") {
@@ -37525,7 +37800,7 @@
     return troop.tier * 2;
   }
 
-  // src/ui/screens/conquest/campaign-drawers.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/campaign-drawers.ts
   var CAMPAIGN_DRAWER_TITLES = {
     character: { title: "\u89D2\u8272", subtitle: "\u6218\u5F79\u6307\u6325\u5B98\u7684\u771F\u5B9E\u6210\u957F\u4E0E\u88C5\u5907" },
     army: { title: "\u90E8\u961F", subtitle: "\u53EA\u5217\u51FA\u5DF2\u5F81\u53EC\u7684\u4E16\u754C\u961F\u4F0D" },
@@ -38746,7 +39021,7 @@
     }
   };
 
-  // src/ui/screens/conquest/map-art-types.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-art-types.ts
   var MAP_ART_MIN_HIT = 44;
   var SETTLEMENT_ART_SIZE = {
     village: { width: 60, height: 40, pole: 31, banner: 15, ring: 30 },
@@ -38877,7 +39152,7 @@
     return isCapital ? "capital" : kind;
   }
 
-  // src/ui/screens/conquest/map-art-geometry.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-art-geometry.ts
   function hashSeed(...parts) {
     let hash = 2166136261;
     for (const part of parts) {
@@ -39172,7 +39447,7 @@
     }
   };
 
-  // src/ui/screens/conquest/map-art-terrain.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-art-terrain.ts
   var ROAD_ART_WIDTH = {
     major: { soft: 11, core: 6.5, amp: 6 },
     minor: { soft: 8, core: 4.5, amp: 5 }
@@ -39878,7 +40153,7 @@
     };
   }
 
-  // src/ui/screens/conquest/map-art-settlements.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-art-settlements.ts
   var SETTLEMENT_CAPITAL_SCALE = 1.12;
   var SETTLEMENT_ENVELOPE_PAD = { x: 10, y: 8, bottom: 18 };
   var PARTY_ENVELOPE_PAD = { x: 10, y: 8, bottom: 14 };
@@ -40549,7 +40824,7 @@
     };
   }
 
-  // src/ui/screens/conquest/map-labels.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-labels.ts
   var MOBILE_LABEL_TIERS = {
     /** A 390x640 map's cover zoom is ~0.29, so its opening view earns names. */
     regional: 0.28,
@@ -40600,7 +40875,7 @@
     return input.priority ? fallback : null;
   }
 
-  // src/ui/screens/conquest/conquest-tooltip.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-tooltip.ts
   var CONQUEST_TOOLTIP = {
     hoverDelayMs: 180,
     longPressMs: 450,
@@ -41137,7 +41412,7 @@
     return Array.from(list).map((point) => ({ x: point.clientX, y: point.clientY }));
   }
 
-  // src/ui/screens/conquest/map-camera.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-camera.ts
   var MAP_VIEW = {
     x: CONQUEST_LAYOUT.map.x,
     y: CONQUEST_LAYOUT.map.y,
@@ -41328,7 +41603,7 @@
     );
   }
 
-  // src/ui/screens/conquest/map-gesture.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-gesture.ts
   function fingerCentre(points) {
     if (points.length < 2) return null;
     let x = 0;
@@ -41365,7 +41640,7 @@
     );
   }
 
-  // src/ui/screens/conquest/conquest-art-assets.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-art-assets.ts
   var CONQUEST_SKIN_KEYS = {
     /** fixed carved masthead; dynamic subtitle/date stay text */
     title: "conquest_title",
@@ -41418,10 +41693,7 @@
   }
   function conquestSkinImage(key, width, height, options = {}) {
     const texture = conquestSkinTexture(key);
-    if (!texture) {
-      console.warn(`[conquest-art] texture not loaded: ${key}`);
-      return null;
-    }
+    if (!texture) return null;
     const image = new Laya.Image();
     image.source = texture;
     image.size(width, height);
@@ -41508,7 +41780,7 @@
     }
   };
 
-  // src/ui/screens/conquest/conquest-map.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-map.ts
   function drawDashedPolyline(g, points, color, width, dash = 9, gap = 6) {
     let carry = 0;
     for (let index = 1; index < points.length; index += 1) {
@@ -42881,6 +43153,29 @@
       this.clip.addChildAt(edge, Math.max(0, this.clip.numChildren - beforeOverlay));
     }
     /**
+     * Late-skin pass for the map surface. Only texture-backed layers are rebuilt
+     * (new parchment sheet, sheet edge, legacy paper tiles under the terrain);
+     * the camera, its user-intent flag, the selection, markers, hit targets and
+     * the label settle cache are never written here, so an open detail card and a
+     * panned/zoomed view survive the arrival of a deferred bitmap.
+     */
+    reskin() {
+      if (this.destroyed) return;
+      if (!this.paperSkin) {
+        const paperSkin = conquestTiledBacking("paperTile", this.viewport.width, this.viewport.height);
+        if (paperSkin) {
+          paperSkin.name = "conquest-map-paper";
+          paperSkin.mouseEnabled = false;
+          this.paperSkin = paperSkin;
+          this.clip.addChildAt(paperSkin, 1);
+          this.backdrop.visible = false;
+        }
+      }
+      this.terrainSignature = "";
+      if (this.snapshot) this.buildStatic(this.snapshot);
+      this.rebuildPaperEdge();
+    }
+    /**
      * Declare whether the injected viewport is the phone layout. Only the phone gets
      * the lowered, content-fitted zoom floor; the desktop keeps the shipped 0.45
      * floor so its camera stays byte-identical.
@@ -44146,7 +44441,7 @@
     }
   };
 
-  // src/ui/screens/conquest/mobile-campaign-layout.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/mobile-campaign-layout.ts
   var MOBILE_BODY_FONT = MOBILE_FONT.body;
   var MOBILE_SECONDARY_FONT = MOBILE_FONT.secondary;
   var MOBILE_TITLE_FONT = MOBILE_FONT.heading;
@@ -44570,7 +44865,7 @@
     };
   }
 
-  // src/ui/screens/conquest/mobile-campaign-equipment.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/mobile-campaign-equipment.ts
   var SLOTS2 = [
     "weapon",
     "weapon2",
@@ -45846,7 +46141,7 @@
     }
   };
 
-  // src/ui/screens/conquest/recruitment-modal.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/recruitment-modal.ts
   var RECRUITMENT_MODAL_LAYOUT = {
     panel: { x: 210, y: 90, w: 1180, h: 720 },
     candidates: { x: 24, y: 100, w: 700, h: 566 },
@@ -46801,7 +47096,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
   };
 
-  // src/ui/kit/text-input.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/text-input.ts
   var TextInput = class {
     constructor(options) {
       this.updating = false;
@@ -46865,7 +47160,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
   };
 
-  // src/ui/screens/conquest/trade-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/trade-screen.ts
   var CONQUEST_TRADE_LAYOUT = {
     header: { x: 18, y: 14, w: 1564, h: 58 },
     tabs: { x: 478, y: 82, w: 636, h: 38, tabW: 86, gap: 4 },
@@ -49397,7 +49692,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
   };
 
-  // src/ui/screens/conquest/tactical-layout.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/tactical-layout.ts
   function at(id, x, y, w, h) {
     return { id, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
   }
@@ -49660,7 +49955,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     };
   }
 
-  // src/ui/screens/conquest/tactical-squad-sheet-layout.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/tactical-squad-sheet-layout.ts
   var TACTICAL_SQUAD_SHEET_TOUCH = 44;
   var TACTICAL_SQUAD_SHEET_SAFE_RIGHT = 56;
   var TACTICAL_SQUAD_SHEET_KINDS = [
@@ -49945,7 +50240,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     };
   }
 
-  // src/ui/screens/conquest/tactical-squad-sheet.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/tactical-squad-sheet.ts
   var DEFAULT_SQUAD_LABELS = {
     infantry: "\u6B65\u5175",
     archer: "\u5F13\u624B",
@@ -50826,7 +51121,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     );
   }
 
-  // src/ui/screens/conquest/tactical-controls.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/tactical-controls.ts
   var HudChip = class {
     constructor(text2, rect5, options, onClick) {
       this.onClick = onClick;
@@ -52763,7 +53058,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
     }
   };
 
-  // src/ui/screens/conquest/conquest-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-screen.ts
   var CONQUEST_BATTLE_CONTROLS = { y: 132 };
   function isDrawerMode(mode) {
     return mode === "character" || mode === "army" || mode === "log" || mode === "territory";
@@ -52851,6 +53146,16 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.chromeSignature = "";
       this.refreshAccumulator = 0;
       this.compactAccumulator = 0;
+      /**
+       * Late-skin bookkeeping. The campaign entry never waits for the optional
+       * bitmaps, so they land while the map is already playable; `noteAssetsReady`
+       * only raises a flag and the render loop applies one coalesced re-skin on the
+       * next map frame (one rebuild per second at most, not one per image).
+       */
+      this.skinDirty = false;
+      this.lastSkinRefreshAt = Number.NEGATIVE_INFINITY;
+      /** One in-flight battle-art wait; a second click joins it instead of re-entering. */
+      this.battleArtPending = false;
       /**
        * Latest displayed march slice, rebuilt every render frame while the map is
        * mounted. The same frame's `refreshMap()` reuses it, so the dock/refresh pass
@@ -53483,6 +53788,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
     }
     update(dt) {
       if (this.destroyed) return;
+      this.applyLateSkins();
       const step = Number.isFinite(dt) ? Math.max(0, Math.min(dt, 0.25)) : 0;
       if (this.mode === "battle" && this.battle) {
         this.battle.update(step);
@@ -54874,6 +55180,35 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       };
     }
     // ---------------------------------------------------------------- refresh
+    /**
+     * A deferred bitmap arrived (App forwards the single `onTextureReady` stream).
+     * Only a flag is raised here: the render loop coalesces every arrival into one
+     * re-skin so a 78-image wave cannot rebuild the chrome 78 times.
+     */
+    noteAssetsReady(_key) {
+      if (this.destroyed) return;
+      this.skinDirty = true;
+    }
+    /**
+     * Re-skin the live campaign with the bitmaps that landed after mount, in
+     * place. The map is redrawn through `reskin()` (paper sheet/edge/legacy
+     * parchment only) and the chrome is rebuilt through the existing
+     * `rebuildLayers()` path; `selectedTownId`, the camera, hit targets, the open
+     * detail sheet and every save value stay exactly as they were.
+     */
+    applyLateSkins() {
+      if (!this.skinDirty || this.destroyed) return;
+      if (this.mode !== "map") return;
+      const now = performance.now();
+      if (now - this.lastSkinRefreshAt < 1e3) return;
+      this.skinDirty = false;
+      this.lastSkinRefreshAt = now;
+      this.map.reskin();
+      this.rebuildLayers();
+      this.detailSignature = "";
+      this.chromeSignature = "";
+      this.refresh(false);
+    }
     refresh(force) {
       if (this.destroyed) return;
       const save = this.store.state;
@@ -56244,6 +56579,10 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     // ----------------------------------------------------------------- battle
     startBattleFlow(setup, battleId) {
       if (this.mode === "battle") return;
+      if (!hasAllTextures(BATTLE_ART_KEYS)) {
+        this.whenBattleArt(() => this.startBattleFlow(setup, battleId));
+        return;
+      }
       this.overlayPause = null;
       this.drawers.close();
       this.destroyShop();
@@ -56276,6 +56615,27 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
       this.prepareBattleCamera();
       this.mountTactical();
       this.raiseModalOverlay();
+    }
+    /**
+     * Wait once for the real-time battle art, then re-enter the exact battle flow.
+     * The save is already in its pending state (the store applied it before the
+     * flow), so nothing is duplicated: a second click joins this wait, and a
+     * failure re-shows the pending panel through `checkBlockingState()`.
+     */
+    whenBattleArt(then) {
+      if (this.battleArtPending) return;
+      this.battleArtPending = true;
+      this.setNotice("\u6218\u573A\u7D20\u6750\u8F7D\u5165\u4E2D\u2026");
+      void ensureAssets(BATTLE_ART_KEYS).then((result) => {
+        this.battleArtPending = false;
+        if (this.destroyed) return;
+        if (!result.ok) {
+          this.setNotice("\u6218\u573A\u7D20\u6750\u8F7D\u5165\u5931\u8D25\uFF0C\u53EF\u7528\u201C\u7EE7\u7EED\u6218\u6597\u201D\u91CD\u8BD5\u3002");
+          this.checkBlockingState();
+          return;
+        }
+        then();
+      });
     }
     /**
      * Real usable battlefield viewport. Desktop keeps the shipped top HUD and
@@ -56937,7 +57297,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   }
 
-  // src/app/mode-preference.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/mode-preference.ts
   var GAME_MODE_STORAGE_KEY = "battle_circle.mode.v1";
   function modeStorage() {
     try {
@@ -56966,7 +57326,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   }
 
-  // src/app/app-mode.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/app-mode.ts
   var APP_MODE_STORAGE_KEY = "battle_circle.app-mode.v1";
   var DEFAULT_APP_MODE = DEFAULT_GAME_MODE;
   var BATTLE_ART = {
@@ -57029,7 +57389,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   }
 
-  // src/ui/screens/hero-picker.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/hero-picker.ts
   var HeroCard = class {
     constructor(options) {
       this.view = new Laya.Sprite();
@@ -57286,7 +57646,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // src/ui/screens/formation-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/formation-screen.ts
   function shouldMountFormation(mode) {
     return mode !== "people";
   }
@@ -57605,7 +57965,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // src/ui/screens/hall-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/hall-screen.ts
   var SLOTS3 = ["weapon", "shield", "charm"];
   var SLOT_LABELS6 = { weapon: "\u6B66\u5668", shield: "\u76FE\u724C", charm: "\u6302\u4EF6" };
   var SLOT_GLYPH = { weapon: "\u5251", shield: "\u76FE", charm: "\u5760" };
@@ -59991,7 +60351,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // src/ui/screens/loot-result-panel.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/loot-result-panel.ts
   var PANEL_WIDTH3 = 980;
   var PANEL_HEIGHT3 = 560;
   function outcomeTitle(outcome) {
@@ -60196,7 +60556,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // src/ui/screens/mode-select-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/mode-select-screen.ts
   var CARD_W2 = 480;
   var CARD_H2 = 476;
   var CARD_GAP = 24;
@@ -60592,7 +60952,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // src/ui/screens/pause-menu.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/pause-menu.ts
   var PANEL_WIDTH4 = 420;
   var PANEL_HEIGHT4 = 400;
   function soundLabel(enabled2) {
@@ -60664,7 +61024,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // src/ui/screens/result-panel.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/result-panel.ts
   var PANEL_WIDTH5 = 980;
   var PANEL_HEIGHT5 = 520;
   function formatDuration2(seconds) {
@@ -60818,7 +61178,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // src/ui/screens/risk-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/risk-screen.ts
   function valueOf(items) {
     return items.reduce((sum, item) => sum + item.paidPrice, 0);
   }
@@ -60990,7 +61350,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // src/ui/screens/shop-model.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/shop-model.ts
   var SHOP_COLORS = [
     "#C2502F",
     "#2F6FB3",
@@ -61086,7 +61446,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     };
   }
 
-  // src/ui/screens/shop-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/shop-screen.ts
   var SLOT_LABELS7 = {
     weapon: "\u6B66\u5668",
     shield: "\u76FE\u724C",
@@ -62002,7 +62362,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return color.toUpperCase() === "#8A8F98" ? Palette.ink : Palette.paperLight;
   }
 
-  // src/ui/screens/top-right-buttons.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/top-right-buttons.ts
   var BATTLE_SPEEDS = [1, 2, 4];
   var TopRightButtons = class {
     constructor(options) {
@@ -62055,7 +62415,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return `${speed}\xD7`;
   }
 
-  // src/app/arrow-loadout.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/arrow-loadout.ts
   var ARROW_STORAGE_KEY = "battle_circle.arrows.v1";
   function defaultArrowLoadout() {
     return {
@@ -62119,7 +62479,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return side === "blue" ? { blue: next, red: [...loadout.red] } : { blue: [...loadout.blue], red: next };
   }
 
-  // src/app/lineup.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/lineup.ts
   var LINEUP_STORAGE_KEY = "battle_circle.lineup.v1";
   var DEFAULT_HERO_IDS = ["swordsman", "warden", "swift"];
   var LINEUP_VERSION = 2;
@@ -62203,7 +62563,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return valid.map((id) => heroes.find((hero) => hero.id === id) ?? heroes[0]);
   }
 
-  // src/app/weapon-loadout.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/weapon-loadout.ts
   var WEAPON_STORAGE_KEY = "battle_circle.weapons.v1";
   function sanitizeTeam2(raw, fallback) {
     if (!Array.isArray(raw)) return [...fallback];
@@ -62242,7 +62602,11 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return loadout[side][index] === "bow" ? "bow" : "melee";
   }
 
-  // src/app/App.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/App.ts
+  var LEGACY_MOUNT_KEYS = (() => {
+    const plan = bootAssetPlan("conquest");
+    return [...plan.wait, ...plan.background].filter((key) => REQUIRED_ASSET_KEYS.includes(key));
+  })();
   var BattleDebugApi = class {
     constructor(view) {
       this.view = view;
@@ -62372,6 +62736,8 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
        */
       this.uiSpace = currentUiSpace();
       this.uiSpaceApplied = false;
+      /** Visible wait while a legacy route's required art is still streaming in. */
+      this.assetGate = null;
       this.onKeyDown = (event) => {
         if (event.repeat) return;
         const code = event.code;
@@ -62470,6 +62836,9 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
       document.addEventListener("visibilitychange", this.onVisibilityChange);
       window.addEventListener("blur", this.onWindowBlur);
       this.unsubscribeSpace = onUiSpaceChange((space) => this.onUiSpaceChanged(space));
+      this.unsubscribeAssets = onTextureReady((key) => {
+        this.conquest?.noteAssetsReady(key);
+      });
       this.uiSpace = resolveUiSpace(this.pendingRouteKey(params), viewportCss());
       applyUiSpace(Laya.stage, this.uiSpace);
       this.uiSpaceApplied = true;
@@ -62538,6 +62907,8 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
       this.disposed = true;
       this.stopViewportWatch();
       this.unsubscribeSpace();
+      this.unsubscribeAssets();
+      this.dismissAssetGate();
       window.removeEventListener("keydown", this.onKeyDown);
       document.removeEventListener("visibilitychange", this.onVisibilityChange);
       window.removeEventListener("blur", this.onWindowBlur);
@@ -62597,7 +62968,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
       }
       this.mode = modeId;
       saveGameMode(modeId);
-      this.defer(() => this.mountMenu());
+      this.whenLegacyAssets(() => this.defer(() => this.mountMenu()));
     }
     mountConquest() {
       this.destroyModes();
@@ -62615,7 +62986,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
         store,
         uiSpace: this.uiSpace,
         onExit: () => {
-          this.defer(() => this.mountModes());
+          this.whenLegacyAssets(() => this.defer(() => this.mountModes()));
         }
       });
       this.conquest = screen;
@@ -63769,6 +64140,46 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
       this.conquest = null;
       this.debug.conquest = void 0;
     }
+    // ------------------------------------------------------------- assets
+    /**
+     * Mount a legacy route only once the bitmaps that route paints are in memory.
+     * A campaign entry streamed the legacy atlas in the background, so the first
+     * switch out of the campaign can still be waiting. The shipped boot screen is
+     * reused as the wait surface (real count + bar), a failure is reported instead
+     * of faked, and every later mount re-checks / retries the missing keys.
+     */
+    whenLegacyAssets(action) {
+      if (hasAllTextures(LEGACY_MOUNT_KEYS)) {
+        action();
+        return;
+      }
+      if (this.assetGate) return;
+      const gate = new LoadingScreen(Laya.stage, currentUiSpace());
+      gate.progress(0, LEGACY_MOUNT_KEYS.length);
+      this.assetGate = gate;
+      void ensureAssets(LEGACY_MOUNT_KEYS, {
+        onProgress: (loaded, total) => gate.progress(loaded, total)
+      }).then((result) => {
+        if (result.ok || this.disposed) {
+          gate.done();
+          this.assetGate = null;
+          if (!this.disposed) action();
+          return;
+        }
+        console.warn(`[app] legacy art still missing: ${result.failed.join(", ")}`);
+        gate.fail("\u90E8\u5206\u753B\u9762\u7D20\u6750\u52A0\u8F7D\u5931\u8D25\uFF0C\u5DF2\u6539\u7528\u56DE\u9000\u753B\u9762\uFF1B\u518D\u6B21\u8FDB\u5165\u4F1A\u91CD\u8BD5\u7F3A\u5931\u6587\u4EF6\u3002");
+        window.setTimeout(() => {
+          gate.done();
+          this.assetGate = null;
+          if (!this.disposed) action();
+        }, 1600);
+      });
+    }
+    dismissAssetGate() {
+      if (!this.assetGate) return;
+      this.assetGate.done();
+      this.assetGate = null;
+    }
     // ------------------------------------------------------------- hotkeys
     /** Run after the current click dispatch finishes (safe to destroy its owner). */
     defer(action) {
@@ -63779,7 +64190,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // src/ui/screens/param-panel.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/param-panel.ts
   var ROWS = [
     "maxHp",
     "moveSpeed",
@@ -63933,7 +64344,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // src/dev/Workshop.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/dev/Workshop.ts
   var PAGE_SIZE3 = 5;
   var PRESET_IDS = new Set(presetHeroes().map((hero) => hero.id));
   var LEFT = { x: 16, y: 110, w: 328, h: 770, pad: 14 };
@@ -64819,7 +65230,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return new WorkshopScene(root);
   }
 
-  // src/game/gearPreview.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearPreview.ts
   var QUALITIES = ["common", "fine", "rare"];
   var TRIM = {
     common: "#9B8E79",
@@ -64902,7 +65313,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   }
 
-  // src/game/harness.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/harness.ts
   var EVENT_TYPES = [
     "wall",
     "bump",
@@ -65341,7 +65752,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     };
   }
 
-  // src/scene/SmokeScene.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/scene/SmokeScene.ts
   var PALETTE = {
     ink: "#1E1B18",
     paper: "#F4E8CD",
@@ -65505,7 +65916,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     };
   }
 
-  // src/ui/screens/menu-screen.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/menu-screen.ts
   var CARD_WIDTH = 500;
   var CARD_HEIGHT = 176;
   function soundLabel2(enabled2) {
@@ -65696,7 +66107,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // src/ui/screens/global-settings.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/global-settings.ts
   var WIDTH2 = 290;
   var GlobalSettings = class {
     constructor(options) {
@@ -65796,7 +66207,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // src/ui/screens/rule-settings.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/rule-settings.ts
   var WIDTH3 = 290;
   var RuleSettings = class {
     constructor(options) {
@@ -65921,7 +66332,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // src/ui/gallery.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/gallery.ts
   var SCREENS = ["kit", "menu", "params", "pause", "result"];
   function parseScreen(raw) {
     return raw && SCREENS.includes(raw) ? raw : "menu";
@@ -66310,7 +66721,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return "\u968F\u673A";
   }
 
-  // src/router.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/router.ts
   var RUNNERS = {
     app: runApp,
     battle: runBattleHarness,
@@ -66363,7 +66774,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // src/Main.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/Main.ts
   var BACKGROUND = "#1E1B18";
   var BOOT_MIN_VISIBLE_MS = 600;
   var BOOT_HOLD_MAX_MS = 1e4;
@@ -66375,6 +66786,10 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
   function bootRouteKey(params) {
     const mode = params.get("mode");
     return mode === "conquest" || mode === "balls" || mode === "people" ? mode : "modes";
+  }
+  function bootAssetRoute(params) {
+    const scene = sceneFromParams(params);
+    return scene === "app" && bootRouteKey(params) === "conquest" ? "conquest" : "legacy";
   }
   async function boot() {
     const hook = installDebugHook();
@@ -66408,13 +66823,17 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
       applyUiSpace(stage, next);
       loading.setUiSpace(next);
     });
+    const plan = bootAssetPlan(bootAssetRoute(params));
     try {
-      await preloadAll(
-        (loaded, total) => loading.progress(loaded, total),
+      await preloadAssets(plan.wait, {
+        onProgress: (loaded, total) => loading.progress(loaded, total),
         // Optional conquest skins fail open: the campaign mounts and draws its
         // existing vector motifs; the phone-visible loading warning names the fact.
-        (failure4) => loading.noteOptionalFailure(failure4.key)
-      );
+        onFailure: (failure4) => {
+          if (failure4.optional) loading.noteOptionalFailure(failure4.key);
+        },
+        strict: true
+      });
     } catch (error) {
       loading.fail("\u8D44\u6E90\u8F7D\u5165\u5931\u8D25\uFF0C\u8BF7\u67E5\u770B\u63A7\u5236\u53F0\u3002");
       throw error;
@@ -66422,6 +66841,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
       stopBootViewportWatch();
     }
     hook.assetsLoaded = true;
+    hook.assetLoad = assetLoadSnapshot();
     const remaining = minVisibleMs - (performance.now() - bootStarted);
     if (remaining > 0) {
       await new Promise((resolve) => setTimeout(resolve, remaining));
@@ -66430,6 +66850,22 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     const router = new Router(stage);
     router.go(sceneFromParams(params), params);
     hook.ready = true;
+    if (plan.background.length > 0) {
+      void preloadAssets(plan.background, {
+        strict: false,
+        onFailure: (failure4) => {
+          console.warn(`[assets] deferred texture unavailable: ${failure4.message}`);
+        }
+      }).then((report) => {
+        hook.assetLoad = assetLoadSnapshot();
+        console.log(
+          `[assets] deferred wave settled \xB7 ${report.loaded}/${report.total} \xB7 ${report.requiredFailures.length} required failure(s) \xB7 ${report.optionalFailures.length} optional failure(s)`
+        );
+      }).catch((error) => {
+        hook.assetLoad = assetLoadSnapshot();
+        console.error(`[assets] deferred wave stopped: ${String(error)}`);
+      });
+    }
     Laya.timer.frameLoop(1, router, () => {
       const dt = Laya.timer.delta / 1e3;
       hook.frames += 1;
@@ -66437,11 +66873,11 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
       router.update(dt);
     });
     console.log(
-      `[battle-circle] ready \xB7 scene=${router.scene} \xB7 LayaAir ${hook.layaVersion} \xB7 ${ASSET_KEYS.length} assets \xB7 ${describeUiSpace(currentUiSpace())} \xB7 stage ${stage.width}x${stage.height} \xB7 canvas ${describeRenderResolution(canvasResolution.resolution)}`
+      `[battle-circle] ready \xB7 scene=${router.scene} \xB7 LayaAir ${hook.layaVersion} \xB7 ${ASSET_KEYS.length} manifest images (${plan.wait.length} waited, ${plan.background.length} deferred, ${plan.manifestOnly.length} manifest-only) \xB7 ${describeUiSpace(currentUiSpace())} \xB7 stage ${stage.width}x${stage.height} \xB7 canvas ${describeRenderResolution(canvasResolution.resolution)}`
     );
   }
 
-  // src/web.ts
+  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/web.ts
   void main().catch((error) => {
     console.error("[battle-circle] startup failed", error);
   });
