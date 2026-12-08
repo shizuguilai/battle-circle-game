@@ -1168,6 +1168,294 @@
         transparent: true,
         anchor: "top-left",
         use: "conquest static terrain layer, sheet placement from terrain_placements.json"
+      },
+      {
+        key: "locate_disc_landscape",
+        file: "assets/conquest_art/locate_disc_landscape.png",
+        frame: [
+          73,
+          74
+        ],
+        referenceSize: [
+          73,
+          74
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "landscape locate disc: native plate, dark ring/cross; hit stays live"
+      },
+      {
+        key: "zoom_frame_landscape",
+        file: "assets/conquest_art/zoom_frame_landscape.png",
+        frame: [
+          60,
+          104
+        ],
+        referenceSize: [
+          60,
+          104
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "landscape zoom paper block with +/\u2212 and divider; two hit halves stay live"
+      },
+      {
+        key: "baisong_shield_portrait",
+        file: "assets/conquest_art/baisong_shield_portrait.png",
+        frame: [
+          31,
+          34
+        ],
+        referenceSize: [
+          31,
+          34
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "town card straight-top pointed-bottom shield; native lion/gold edge"
+      },
+      {
+        key: "nav_map_scroll_93x51",
+        file: "assets/conquest_art/nav_map_scroll_93x51.png",
+        frame: [
+          93,
+          51
+        ],
+        referenceSize: [
+          93,
+          51
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "portrait active map ink from user reference; no baked UI"
+      },
+      {
+        key: "selected_rail_map",
+        file: "assets/conquest_art/selected_rail_map.png",
+        frame: [
+          59,
+          37
+        ],
+        referenceSize: [
+          59,
+          37
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1672 rail ink from user reference; hit/label stay live"
+      },
+      {
+        key: "selected_rail_army",
+        file: "assets/conquest_art/selected_rail_army.png",
+        frame: [
+          50,
+          46
+        ],
+        referenceSize: [
+          50,
+          46
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1672 rail ink from user reference; hit/label stay live"
+      },
+      {
+        key: "selected_rail_town",
+        file: "assets/conquest_art/selected_rail_town.png",
+        frame: [
+          52,
+          42
+        ],
+        referenceSize: [
+          52,
+          42
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1672 rail ink from user reference; hit/label stay live"
+      },
+      {
+        key: "selected_rail_territory",
+        file: "assets/conquest_art/selected_rail_territory.png",
+        frame: [
+          54,
+          47
+        ],
+        referenceSize: [
+          54,
+          47
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1672 rail ink from user reference; hit/label stay live"
+      },
+      {
+        key: "selected_rail_recruit",
+        file: "assets/conquest_art/selected_rail_recruit.png",
+        frame: [
+          52,
+          52
+        ],
+        referenceSize: [
+          52,
+          52
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1672 rail ink from user reference; hit/label stay live"
+      },
+      {
+        key: "selected_rail_trade",
+        file: "assets/conquest_art/selected_rail_trade.png",
+        frame: [
+          55,
+          43
+        ],
+        referenceSize: [
+          55,
+          43
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1672 rail ink from user reference; hit/label stay live"
+      },
+      {
+        key: "baisong_shield_full_36x40",
+        file: "assets/conquest_art/baisong_shield_full_36x40.png",
+        frame: [
+          36,
+          40
+        ],
+        referenceSize: [
+          36,
+          40
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 36x40 heater shield from user reference"
+      },
+      {
+        key: "quest_medal_26x26",
+        file: "assets/conquest_art/quest_medal_26x26.png",
+        frame: [
+          26,
+          26
+        ],
+        referenceSize: [
+          26,
+          26
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "portrait task solid gold medal with dark !"
+      },
+      {
+        key: "task_arrow_tight",
+        file: "assets/conquest_art/task_arrow_tight.png",
+        frame: [
+          16,
+          25
+        ],
+        referenceSize: [
+          16,
+          25
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "task right arrow ink only"
+      },
+      {
+        key: "town_people_tight",
+        file: "assets/conquest_art/town_people_tight.png",
+        frame: [
+          36,
+          25
+        ],
+        referenceSize: [
+          36,
+          25
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "G3 solid three-person ink"
+      },
+      {
+        key: "task_shield_landscape",
+        file: "assets/conquest_art/task_shield_landscape.png",
+        frame: [
+          82,
+          49
+        ],
+        referenceSize: [
+          82,
+          49
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "landscape task dark shield board"
+      },
+      {
+        key: "nav_town_portrait",
+        file: "assets/conquest_art/nav_town_portrait.png",
+        frame: [
+          68,
+          52
+        ],
+        referenceSize: [
+          68,
+          52
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1086 bottom icon"
+      },
+      {
+        key: "nav_territory_portrait",
+        file: "assets/conquest_art/nav_territory_portrait.png",
+        frame: [
+          50,
+          48
+        ],
+        referenceSize: [
+          50,
+          48
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1086 bottom icon"
+      },
+      {
+        key: "nav_recruit_portrait",
+        file: "assets/conquest_art/nav_recruit_portrait.png",
+        frame: [
+          50,
+          54
+        ],
+        referenceSize: [
+          50,
+          54
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "center",
+        use: "native 1086 bottom icon"
       }
     ],
     nineSlice: {
@@ -1294,6 +1582,24 @@
     "conquest_unread_badge",
     "conquest_quest_alert",
     "conquest_ornament_corner",
+    "locate_disc_landscape",
+    "zoom_frame_landscape",
+    "baisong_shield_portrait",
+    "baisong_shield_full_36x40",
+    "task_shield_landscape",
+    "quest_medal_26x26",
+    "task_arrow_tight",
+    "town_people_tight",
+    "nav_town_portrait",
+    "nav_territory_portrait",
+    "nav_recruit_portrait",
+    "nav_map_scroll_93x51",
+    "selected_rail_map",
+    "selected_rail_army",
+    "selected_rail_town",
+    "selected_rail_territory",
+    "selected_rail_recruit",
+    "selected_rail_trade",
     // Real-time battle: units, damage and weapon effects.
     "unit_blue",
     "unit_red",
@@ -36603,18 +36909,18 @@
     portrait: {
       width: 1086,
       height: 1448,
-      top: 78,
-      mapBottom: 1090,
-      target: { x: 10, y: 1101, w: 1066, h: 120 },
-      task: { x: 10, y: 1234, w: 1066, h: 60 },
-      nav: { x: 0, y: 1326, w: 1086, h: 122 },
-      owner: { x: 12, y: 105, w: 326, h: 133 },
-      actions: { x: 791, y: 105, size: 84, gap: 22 }
+      top: 74,
+      mapBottom: 1101,
+      target: { x: 13, y: 1102, w: 1060, h: 118 },
+      task: { x: 17, y: 1235, w: 1057, h: 59 },
+      nav: { x: 0, y: 1329, w: 1086, h: 119 },
+      owner: { x: 8, y: 102, w: 339, h: 151 },
+      actions: { x: 788, y: 97, size: 84, gap: 24 }
     },
     landscape: {
       width: 1672,
       height: 941,
-      top: 75,
+      top: 71,
       railW: 134,
       map: { x: 145, y: 110, w: 1171, h: 730 },
       target: { x: 1319, y: 250, w: 343, h: 292 },
@@ -36645,42 +36951,47 @@
     const ref = CONQUEST_REFERENCE.portrait;
     const mobile = space.kind !== "design";
     const touch = mobile ? MOBILE_TOUCH : 32;
+    const widePortrait = width >= 900;
     const topH = Math.max(mobile ? 52 : ref.top, clamp4(height * ref.top / ref.height, 44, ref.top), safe.top);
     const navH = Math.max(
       mobile ? 56 : 72,
-      clamp4(height * ref.nav.h / ref.height, 56, ref.nav.h),
+      clamp4(height * (widePortrait ? ref.nav.h : 122) / ref.height, 56, widePortrait ? ref.nav.h : 122),
       safe.bottom + 52
     );
-    const bottomPad = Math.max(8, clamp4(height * 32 / ref.height, 8, 32));
-    const taskH = Math.max(44, clamp4(height * ref.task.h / ref.height, 34, ref.task.h));
-    const targetH = Math.max(mobile ? 70 : 92, clamp4(height * ref.target.h / ref.height, 62, ref.target.h));
-    const widePortrait = width >= 900;
-    const targetGap = widePortrait ? 13 : Math.max(10, clamp4(height * 13 / ref.height, 10, 13));
-    const mapGap = Math.max(3, clamp4(height * 11 / ref.height, 3, 11));
-    const navY = height - navH;
-    const taskY = navY - bottomPad - taskH;
-    const targetY = taskY - targetGap - targetH;
-    const mapBottom = Math.max(topH + 120, targetY - mapGap);
-    const inset = widePortrait ? 10 : mobile ? 8 : 12;
+    const bottomPad = widePortrait ? 35 : Math.max(8, clamp4(height * 32 / ref.height, 8, 32));
+    const taskH = widePortrait ? ref.task.h : Math.max(44, clamp4(height * ref.task.h / ref.height, 34, ref.task.h));
+    const targetH = widePortrait ? ref.target.h : Math.max(mobile ? 70 : 92, clamp4(height * ref.target.h / ref.height, 62, ref.target.h));
+    const targetGap = widePortrait ? 17 : Math.max(10, clamp4(height * 13 / ref.height, 10, 13));
+    const mapGap = widePortrait ? 1 : Math.max(3, clamp4(height * 11 / ref.height, 3, 11));
+    const navY = widePortrait ? ref.nav.y : height - navH;
+    const taskY = widePortrait ? ref.task.y : navY - bottomPad - taskH;
+    const targetY = widePortrait ? ref.target.y : taskY - targetGap - targetH;
+    const mapTop = widePortrait ? 78 : topH;
+    const mapBottom = widePortrait ? mapTop + 1012 : Math.max(topH + 120, targetY - mapGap);
+    const inset = widePortrait ? 13 : mobile ? 8 : 12;
     const top = rect(0, 0, width, topH);
     const narrowRow = mobile && width < 460;
     const sx = widePortrait ? width / 1086 : 1;
     const sy = widePortrait ? height / 1448 : 1;
     const px = (value) => Math.round(value * sx);
     const py = (value) => Math.round(value * sy);
-    const crestW = widePortrait ? px(56) : clamp4(width * 80 / ref.width, 30, 80);
-    const crest = widePortrait ? rect(px(8), 0, crestW, topH - 4) : rect(4, Math.round((topH - Math.min(crestW, topH - 2)) / 2), crestW, Math.min(crestW, topH - 2));
-    const titleW = widePortrait ? px(128) : narrowRow ? 54 : clamp4(width * 156 / ref.width, 54, 156);
-    const title = widePortrait ? rect(px(108), py(2), titleW, py(42)) : rect(crest.x + crest.w + 6, 2, titleW, topH - 4);
-    const dateW = widePortrait ? px(147) : narrowRow ? 46 : clamp4(width * 198 / ref.width, 48, 198);
-    const date = widePortrait ? rect(px(258), py(10), dateW, py(56)) : rect(title.x + title.w + 5, 4, dateW, Math.max(touch, topH - 8));
+    const crestW = widePortrait ? 87 : clamp4(width * 80 / ref.width, 30, 80);
+    const crest = widePortrait ? rect(11, 0, crestW, 102) : rect(4, Math.round((topH - Math.min(crestW, topH - 2)) / 2), crestW, Math.min(crestW, topH - 2));
+    const titleW = widePortrait ? px(120) : narrowRow ? 54 : clamp4(width * 156 / ref.width, 54, 156);
+    const title = widePortrait ? rect(px(107), py(13), titleW, py(28)) : rect(crest.x + crest.w + 6, 2, titleW, topH - 4);
+    const dateW = widePortrait ? px(154) : narrowRow ? 46 : clamp4(width * 198 / ref.width, 48, 198);
+    const date = widePortrait ? rect(px(254), py(20), dateW, py(39)) : rect(title.x + title.w + 5, 4, dateW, Math.max(touch, topH - 8));
     const actionSize = widePortrait ? px(84) : mobile ? Math.max(MOBILE_TOUCH, clamp4(width * ref.actions.size / ref.width, 44, 84)) : 64;
-    const actionH = widePortrait ? py(92) : actionSize;
-    const actionGap = widePortrait ? px(16) : Math.max(4, clamp4(width * ref.actions.gap / ref.width, 4, 19));
-    const actionsX = widePortrait ? px(792) : width - (mobile ? 10 : inset) - actionSize * 3 - actionGap * 2;
-    const actionTop = widePortrait ? py(17) : Math.max(6, clamp4(height * 27 / ref.height, 7, 27));
-    const actionsY = topH + actionTop;
-    const actions = {
+    const actionH = widePortrait ? py(88) : actionSize;
+    const actionGap = widePortrait ? px(24) : Math.max(4, clamp4(width * ref.actions.gap / ref.width, 4, 19));
+    const actionsX = widePortrait ? px(788) : width - (mobile ? 10 : inset) - actionSize * 3 - actionGap * 2;
+    const actionTop = widePortrait ? 0 : Math.max(6, clamp4(height * 27 / ref.height, 7, 27));
+    const actionsY = widePortrait ? py(97) : topH + actionTop;
+    const actions = widePortrait ? {
+      event: rect(px(788), actionsY, px(84), actionH),
+      letters: rect(px(896), actionsY, px(78), actionH),
+      settings: rect(px(998), actionsY, px(76), actionH)
+    } : {
       event: rect(actionsX, actionsY, actionSize, actionH),
       letters: rect(actionsX + actionSize + actionGap, actionsY, actionSize, actionH),
       settings: rect(actionsX + (actionSize + actionGap) * 2, actionsY, actionSize, actionH)
@@ -36696,8 +37007,8 @@
       44,
       Math.min(ownerH - 6, Math.round(ownerW * (widePortrait ? 0.4 : 0.27)))
     );
-    const ownerPortrait = rect(owner.x + 5, owner.y + 3, portraitSize, ownerH - 6);
-    const ownerContent = rect(
+    const ownerPortrait = widePortrait ? rect(px(1), py(96), px(146), py(158)) : rect(owner.x + 5, owner.y + 3, portraitSize, ownerH - 6);
+    const ownerContent = widePortrait ? rect(px(156), py(110), px(182), py(140)) : rect(
       ownerPortrait.x + ownerPortrait.w + 9,
       owner.y + 7,
       Math.max(60, owner.w - (ownerPortrait.w + 25)),
@@ -36739,11 +37050,19 @@
       );
       return slots[4];
     })();
-    const map = rect(0, topH, width, mapBottom - topH);
+    const map = rect(0, mapTop, width, mapBottom - mapTop);
     const target = rect(inset, targetY, width - inset * 2, targetH);
-    const task = rect(inset, taskY, width - inset * 2, taskH);
+    const task = widePortrait ? rect(17, taskY, 1057, taskH) : rect(inset, taskY, width - inset * 2, taskH);
     const nav = rect(0, navY, width, navH);
-    const navItems = equalColumns(nav.x, nav.y, nav.w, nav.h - safe.bottom, 6).map((box, index) => ({
+    const navItems = widePortrait ? (() => {
+      const centers = [135, 321, 494, 662, 818, 978].map(px);
+      const widths = [210, 120, 120, 120, 120, 120].map(px);
+      return centers.map((center, index) => ({
+        id: ["map", "army", "town", "territory", "recruit", "trade"][index],
+        label: ["\u5927\u5730\u56FE", "\u90E8\u961F", "\u57CE\u9547", "\u9886\u5730", "\u62DB\u52DF", "\u8D38\u6613"][index],
+        rect: rect(center - widths[index] / 2, nav.y, widths[index], nav.h - safe.bottom)
+      }));
+    })() : equalColumns(nav.x, nav.y, nav.w, nav.h - safe.bottom, 6).map((box, index) => ({
       id: ["map", "army", "town", "territory", "recruit", "trade"][index],
       label: ["\u5927\u5730\u56FE", "\u90E8\u961F", "\u57CE\u9547", "\u9886\u5730", "\u62DB\u52DF", "\u8D38\u6613"][index],
       rect: box
@@ -36800,15 +37119,15 @@
     const mapGap = Math.max(6, clamp4(width * 11 / ref.width, 6, 11));
     const mapX = railW + mapGap;
     const topGap = Math.max(10, clamp4(height * 35 / ref.height, 10, 35));
-    const mapY = topH + topGap;
-    const actionW = Math.max(MOBILE_TOUCH, Math.round(width * 86 / ref.width));
-    const actionH = Math.max(MOBILE_TOUCH, Math.round(height * 96 / ref.height));
-    const actionsY = Math.max(topH + 2, Math.round(height * 108 / ref.height));
+    const mapY = Math.max(topH + 10, Math.round(height * 110 / ref.height));
+    const actionW = Math.max(MOBILE_TOUCH, Math.round(width * 88 / ref.width));
+    const actionH = Math.max(MOBILE_TOUCH, Math.round(height * 100 / ref.height));
+    const actionsY = Math.max(topH + 2, Math.round(height * 114 / ref.height));
     const actionX = (x) => Math.round(width * x / ref.width);
     const actions = {
-      event: rect(actionX(1335), actionsY, actionW, actionH),
-      letters: rect(actionX(1450), actionsY, actionW, actionH),
-      settings: rect(actionX(1564), actionsY, actionW, actionH)
+      event: rect(actionX(1333), actionsY, actionW, actionH),
+      letters: rect(actionX(1449), actionsY, actionW, actionH),
+      settings: rect(actionX(1563), actionsY, actionW, actionH)
     };
     const targetW = Math.max(mobile ? 210 : 270, clamp4(width * ref.target.w / ref.width, 210, ref.target.w));
     const targetH = Math.max(mobile ? 140 : 210, clamp4(height * ref.target.h / ref.height, 140, ref.target.h));
@@ -36845,19 +37164,21 @@
       Math.max(60, owner.w - (ownerPortrait.w + 25)),
       ownerH - 12
     );
-    const crestW = Math.max(42, Math.min(66, Math.round(width * 81 / ref.width)));
-    const crest = rect(3, Math.round((topH - Math.min(crestW, topH - 2)) / 2), crestW, Math.min(crestW, topH - 2));
+    const crestW = width >= 1024 ? 83 : Math.max(42, Math.min(64, Math.round(width * 67 / ref.width)));
+    const crest = rect(width >= 1024 ? 23 : 3, 0, crestW, width >= 1024 ? 103 : Math.max(72, Math.round(height * 100 / ref.height)));
     const title = rect(
       Math.round(width * 145 / ref.width),
-      Math.round(height * 8 / ref.height),
-      Math.round(width * 191 / ref.width),
-      Math.round(height * 52 / ref.height)
+      Math.round(height * 13 / ref.height),
+      Math.round(width * 165 / ref.width),
+      Math.round(height * 37 / ref.height)
     );
+    const dateY = mobile ? Math.max(0, Math.min(Math.round(height * 17 / ref.height), Math.max(0, topH - touch))) : Math.round(height * 17 / ref.height);
+    const dateH = mobile ? Math.max(touch, Math.round(height * 39 / ref.height)) : Math.round(height * 39 / ref.height);
     const date = rect(
-      Math.round(width * 355 / ref.width),
-      Math.min(Math.round(height * 16 / ref.height), Math.max(0, topH - touch)),
-      Math.round(width * 210 / ref.width),
-      Math.min(topH, Math.max(touch, Math.round(height * 50 / ref.height)))
+      Math.round(width * 374 / ref.width),
+      dateY,
+      Math.round(width * 202 / ref.width),
+      dateH
     );
     const wideLandscape = width >= 1024;
     const sx = width / 1600;
@@ -36887,7 +37208,15 @@
     const topInfo = wideLandscape ? rect(1477 * sx, 12 * sy, 42 * sx, 42 * sy) : null;
     const topSettings = wideLandscape ? rect(1541 * sx, 10 * sy, 46 * sx, 46 * sy) : null;
     const rail = rect(0, topH, railW, height - topH - safe.bottom);
-    const navItems = Array.from({ length: 6 }, (_unused, index) => {
+    const measuredRail = width >= 1024;
+    const navItems = measuredRail ? Array.from({ length: 6 }, (_unused, index) => {
+      const top = index === 0 ? 124 : 234 + (index - 1) * 107;
+      return {
+        id: ["map", "army", "town", "territory", "recruit", "trade"][index],
+        label: ["\u5927\u5730\u56FE", "\u90E8\u961F", "\u57CE\u9547", "\u9886\u5730", "\u62DB\u52DF", "\u8D38\u6613"][index],
+        rect: rect(8, top, rail.w - 8, 100)
+      };
+    }) : Array.from({ length: 6 }, (_unused, index) => {
       const rowH = Math.floor(rail.h / 6);
       return {
         id: ["map", "army", "town", "territory", "recruit", "trade"][index],
@@ -36921,9 +37250,9 @@
       map,
       target,
       task,
-      zoomIn: rect(map.x + 8, map.y + map.h - zoomSize * 2 - 8, zoomSize, zoomSize),
-      zoomOut: rect(map.x + 8, map.y + map.h - zoomSize - 8, zoomSize, zoomSize),
-      locate: rect(map.x + map.w - zoomSize - 8, map.y + map.h - zoomSize - 8, zoomSize, zoomSize),
+      zoomIn: measuredRail ? rect(155, 683, 57, 50) : rect(map.x + 8, map.y + map.h - zoomSize * 2 - 8, zoomSize, zoomSize),
+      zoomOut: measuredRail ? rect(155, 733, 57, 50) : rect(map.x + 8, map.y + map.h - zoomSize - 8, zoomSize, zoomSize),
+      locate: measuredRail ? rect(1174, 716, 70, 73) : rect(map.x + map.w - zoomSize - 8, map.y + map.h - zoomSize - 8, zoomSize, zoomSize),
       safeBottom: safe.bottom,
       settingsPanel: rect(
         Math.max(railW + 10, Math.round(width * 0.17)),
@@ -36951,6 +37280,8 @@
     parchment: "#E9DDC2",
     parchmentLight: "#F2E7CF",
     parchmentDark: "#D4C19B",
+    /** Pale income green used by the original header's daily movement line. */
+    incomeGreen: "#A6D96A",
     copper: "#A97A43",
     gold: "#C7A96B",
     goldBright: "#E4C98D",
@@ -40199,7 +40530,7 @@
     features.forestClumps = forest.clumps;
     features.trees = forest.trees;
     features.bushes = forest.bushes;
-    drawFrame(brush, options.bounds);
+    if (options.frame !== false) drawFrame(brush, options.bounds);
     let roadBuild = { roads: [], crossings: [], junctions: [] };
     if (options.roads && options.roads.length > 0) {
       roadBuild = buildRoadNetwork(options.roads, options.riverLines, options.water, options.seed);
@@ -42131,6 +42462,25 @@
     actionEvent: "conquest_action_event",
     actionLetters: "conquest_action_letters",
     actionSettings: "conquest_action_settings",
+    /** native landscape controls / town shield extracted from the user reference */
+    locateDiscLandscape: "locate_disc_landscape",
+    zoomFrameLandscape: "zoom_frame_landscape",
+    baisongShield: "baisong_shield_portrait",
+    baisongShieldFull: "baisong_shield_full_36x40",
+    taskShieldLandscape: "task_shield_landscape",
+    questMedal: "quest_medal_26x26",
+    taskArrowTight: "task_arrow_tight",
+    townPeopleTight: "town_people_tight",
+    navTownPortrait: "nav_town_portrait",
+    navTerritoryPortrait: "nav_territory_portrait",
+    navRecruitPortrait: "nav_recruit_portrait",
+    selectedMapInkPortrait: "nav_map_scroll_93x51",
+    railMapInk: "selected_rail_map",
+    railArmyInk: "selected_rail_army",
+    railTownInk: "selected_rail_town",
+    railTerritoryInk: "selected_rail_territory",
+    railRecruitInk: "selected_rail_recruit",
+    railTradeInk: "selected_rail_trade",
     coin: "conquest_res_coin",
     grain: "conquest_res_food",
     iron: "conquest_res_iron",
@@ -42532,7 +42882,7 @@
   }
   function drawTerrain(content, paths, view) {
     const sheet = SHEETS[view];
-    const paper = tex("paper");
+    const paper = view === "landscape" ? null : tex("paper");
     if (paper) {
       for (let y = 0; y < sheet.height; y += 512) {
         for (let x = 0; x < sheet.width; x += 512) {
@@ -42559,7 +42909,9 @@
       hills: bitmap ? [] : layers.hills,
       forest: bitmap ? [] : layers.forest,
       roads: paths,
-      detail: "full"
+      detail: "full",
+      // The reference 1672 sheet has only page margin, no inner map rule.
+      frame: view !== "landscape"
     });
     content.addChild(terrain);
     drawBitmapTerrain(content, view);
@@ -43587,6 +43939,10 @@
       };
       this.positionZoomControls();
     }
+    /** Screen-owned reference HUD delegates to the map's real camera step. */
+    zoomBy(direction) {
+      this.zoomStep(direction);
+    }
     zoomStep(direction) {
       this.cameraUserIntent = true;
       const factor = direction > 0 ? 1.25 : 0.8;
@@ -43755,6 +44111,7 @@
         this.paperEdge.destroy(true);
         this.paperEdge = null;
       }
+      if (this.currentSheet === "portrait" || this.currentSheet === "landscape") return;
       const edge = conquestSkinImage(
         CONQUEST_SKIN_KEYS.mapEdge,
         this.viewport.width,
@@ -53799,6 +54156,8 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
     constructor(options) {
       this.view = new Laya.Sprite();
       this.mapUi = new Laya.Sprite();
+      /** Non-interactive parchment page behind the chrome (reference paper margin). */
+      this.pageLayer = null;
       /** Clipped frame that owns the map surface's display transform. */
       this.mapHolder = new Laya.Sprite();
       this.topLayer = new Laya.Sprite();
@@ -53814,6 +54173,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.dateText = null;
       this.dateSubText = null;
       this.ownerNameText = null;
+      this.ownerLevelText = null;
       this.ownerMetaText = null;
       this.ownerTroopText = null;
       this.ownerStatusText = null;
@@ -53923,6 +54283,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       bg.graphics.drawRect(0, 0, this.layout.width, this.layout.height, Palette.charcoalDeep);
       bg.mouseEnabled = false;
       this.view.addChild(bg);
+      this.mountPage();
       this.mapUi.name = "conquest-map-ui";
       this.view.addChild(this.mapUi);
       this.mapHolder.name = "conquest-map-frame";
@@ -54337,6 +54698,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         bg.graphics.clear();
         bg.graphics.drawRect(0, 0, width, height, Palette.charcoalDeep);
       }
+      this.mountPage();
       this.overlay.size(width, height);
       this.rebuildLayers();
       this.applyMapViewport();
@@ -54352,6 +54714,23 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.relayoutOpenModal();
       if (this.mode === "battle") this.relayoutBattle();
     }
+    mountPage() {
+      const { width, height } = this.layout;
+      this.pageLayer?.removeSelf();
+      this.pageLayer?.destroy(true);
+      const tiled = conquestTiledBacking("paperTile", width, height);
+      let page;
+      if (tiled) {
+        page = tiled;
+      } else {
+        page = new Laya.Sprite();
+        page.graphics.drawRect(0, 0, width, height, CONQUEST_COLORS.parchment);
+      }
+      page.name = "conquest-page";
+      page.mouseEnabled = false;
+      this.pageLayer = page;
+      this.view.addChildAt(page, Math.min(1, this.view.numChildren));
+    }
     /** Rebuild the stat strip and dock from the new profile (labels re-refresh). */
     rebuildLayers() {
       this.topLayer.destroyChildren();
@@ -54366,6 +54745,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.targetCard = null;
       this.taskStrip = null;
       this.ownerNameText = null;
+      this.ownerLevelText = null;
       this.ownerMetaText = null;
       this.ownerTroopText = null;
       this.ownerStatusText = null;
@@ -54601,26 +54981,42 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       crest.mouseEnabled = false;
       const crestImage = conquestSkinImage(CONQUEST_SKIN_KEYS.crest, world.crest.w, world.crest.h);
       if (crestImage) {
-        const fitW = Math.min(crest.width, crest.height * 81 / 85);
-        const fitH = fitW * 85 / 81;
-        crestImage.size(fitW, fitH);
-        crestImage.pos(Math.round((crest.width - fitW) / 2), Math.round((crest.height - fitH) / 2));
+        const exactCrest = world.portrait && world.width >= 900 || !this.mobile && !world.portrait && world.width >= 1024;
+        if (exactCrest) {
+          const drawW = world.portrait ? 82.5 : 83.3;
+          const drawH = world.portrait ? 98.3 : 111;
+          crestImage.size(drawW, drawH);
+          crestImage.pos(world.portrait ? 0 : -0.1, world.portrait ? -0.9 : -3.3);
+          crest.scrollRect = new Laya.Rectangle(0, 0, world.crest.w, world.crest.h);
+        } else {
+          const fitW = Math.min(crest.width, crest.height * 81 / 85);
+          const fitH = fitW * 85 / 81;
+          crestImage.size(fitW, fitH);
+          crestImage.pos(Math.round((crest.width - fitW) / 2), Math.round((crest.height - fitH) / 2));
+        }
         crest.addChild(crestImage);
       } else {
         drawCrestFallback(crest.graphics, world.crest.w, world.crest.h);
       }
       this.topLayer.addChild(crest);
-      const titleSize = this.mobile ? Math.max(15, Math.min(18, Math.round(world.title.w / 4.2))) : Math.max(19, Math.min(24, Math.round(world.title.h / 3)));
+      const widePortrait = world.portrait && world.width >= 900;
+      const originalLandscape = !this.mobile && !world.portrait;
+      const wideHeader = widePortrait || originalLandscape;
       const titleImage = conquestSkinImage(
         CONQUEST_SKIN_KEYS.title,
         world.title.w,
-        Math.min(world.title.h - 2, Math.max(12, Math.round(world.title.w * 39 / 167))),
+        wideHeader ? world.title.h : Math.min(world.title.h - 2, Math.max(12, Math.round(world.title.w * 39 / 167))),
         { name: "conquest-title" }
       );
       if (titleImage) {
-        titleImage.pos(world.title.x, world.title.y + Math.max(1, Math.round((world.title.h - titleImage.height) / 2)));
+        if (wideHeader) {
+          titleImage.pos(world.title.x, world.title.y);
+        } else {
+          titleImage.pos(world.title.x, world.title.y + Math.max(1, Math.round((world.title.h - titleImage.height) / 2)));
+        }
         this.topLayer.addChild(titleImage);
       } else {
+        const titleSize = this.mobile ? Math.max(15, Math.min(18, Math.round(world.title.w / 4.2))) : Math.max(19, Math.min(24, Math.round(world.title.h / 3)));
         const title = makeText2("\u5F81\u670D\u7EAA\u5143", titleSize, Palette.paperLight, {
           font: Fonts.title,
           bold: true,
@@ -54651,19 +55047,18 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       );
       dateHit.on(Laya.Event.CLICK, this, () => this.showSettingsSheet());
       this.topLayer.addChild(dateHit);
-      const widePortrait = world.portrait && world.width >= 900;
-      const wideHeader = widePortrait || !this.mobile && !world.portrait;
-      const dateFont = wideHeader ? world.date.w < 160 ? 17 : 19 : this.mobile ? Math.max(10, Math.min(14, Math.round(world.date.h / 3.2))) : 15;
+      const singleDate = wideHeader;
+      const dateFont = singleDate ? 20 : this.mobile ? Math.max(10, Math.min(14, Math.round(world.date.h / 3.2))) : 15;
       const narrowDate = world.date.w < 120;
       this.clockText = makeText2(narrowDate ? "\u7B2C1\u65E5" : "", dateFont, CONQUEST_COLORS.goldBright, {
         font: Fonts.num,
         bold: true,
         width: world.date.w - 6,
         align: "center",
-        height: world.date.h / 2
+        height: singleDate ? 24 : world.date.h / 2
       });
       this.clockText.name = "conquest-clock";
-      this.clockText.pos(3, narrowDate ? 1 : 2);
+      this.clockText.pos(3, singleDate ? 7 : narrowDate ? 1 : 2);
       this.clockText.mouseEnabled = false;
       dateHit.addChild(this.clockText);
       this.statusText = makeText2("", wideHeader ? 14 : this.mobile ? Math.max(9, dateFont - 1) : 11, Palette.paperDark, {
@@ -54674,6 +55069,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.statusText.name = "conquest-status";
       this.statusText.pos(3, illustrationDateSubY(world.date.h, dateFont));
       this.statusText.mouseEnabled = false;
+      this.statusText.visible = !singleDate;
       dateHit.addChild(this.statusText);
       this.dateText = this.clockText;
       this.dateSubText = this.statusText;
@@ -54701,8 +55097,8 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         this.topLayer.addChild(hit);
         const glyph = new Laya.Sprite();
         glyph.mouseEnabled = false;
-        const iconSize = referenceLandscape ? 34 : widePortrait ? hasResource ? 34 : 28 : Math.max(10, Math.min(box.h - 16, box.w < 90 ? 13 : 24));
-        const glyphY = widePortrait ? 0 : Math.max(2, Math.round((box.h - iconSize) / 2) - (this.mobile && box.w < 90 ? 3 : 0));
+        const iconSize = referenceLandscape ? 44 : widePortrait ? 44 : Math.max(10, Math.min(box.h - 16, box.w < 90 ? 13 : 24));
+        const glyphY = referenceLandscape || widePortrait ? 0 : Math.max(2, Math.round((box.h - iconSize) / 2) - (this.mobile && box.w < 90 ? 3 : 0));
         const glyphX = referenceLandscape ? index === 2 || index === 4 ? 7 : 5 : widePortrait ? 5 : box.w < 90 ? 2 : 5;
         glyph.pos(glyphX, glyphY);
         glyph.size(iconSize, iconSize);
@@ -54711,11 +55107,37 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         if (texture) {
           const img = new Laya.Image();
           img.source = texture;
-          const native = { gold: [55, 36], grain: [51, 47], iron: [53, 30], timber: [53, 37], people: [39, 37], info: [37, 31] }[skinKind];
-          const fitW = Math.min(box.w < 90 ? iconSize + 5 : iconSize + 10, iconSize * native[0] / native[1]);
-          const fitH = Math.min(iconSize, fitW * native[1] / native[0]);
-          img.size(fitW, fitH);
-          img.pos(-2, Math.max(1, Math.round((box.h - fitH) / 2) - 2));
+          if (referenceLandscape) {
+            const drawn = {
+              gold: [48, 35, 11],
+              grain: [34, 48, 7],
+              iron: [46, 44, 6],
+              timber: [46, 43, 7],
+              people: [30, 34, 12],
+              info: [26, 27, 15]
+            };
+            const [w, h, y] = drawn[skinKind] ?? [iconSize, iconSize, 8];
+            img.size(w, h);
+            img.pos(-2, y);
+          } else if (widePortrait) {
+            const drawn = {
+              gold: [40, 47, 18],
+              grain: [39, 47, 13],
+              iron: [44, 38, 15],
+              timber: [44, 39, 13],
+              people: [31, 29, 20],
+              info: [29, 27, 21]
+            };
+            const [w, h, y] = drawn[skinKind] ?? [iconSize, iconSize, 9];
+            img.size(w, h);
+            img.pos(-2, y);
+          } else {
+            const native = { gold: [55, 36], grain: [51, 47], iron: [53, 30], timber: [53, 37], people: [39, 37], info: [37, 31] }[skinKind];
+            const fitW = Math.min(box.w < 90 ? iconSize + 5 : iconSize + 10, iconSize * native[0] / native[1]);
+            const fitH = Math.min(iconSize, fitW * native[1] / native[0]);
+            img.size(fitW, fitH);
+            img.pos(-2, Math.max(1, Math.round((box.h - fitH) / 2) - 2));
+          }
           img.mouseEnabled = false;
           glyph.addChild(img);
         } else {
@@ -54723,7 +55145,8 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         }
         hit.addChild(glyph);
         const textX = referenceLandscape ? hasResource ? 70 : 52 : widePortrait ? !hasResource ? 40 : [57, 55, 59, 56][index] ?? 57 : box.w < 90 ? iconSize + 3 : iconSize + 10;
-        const textW = widePortrait && !hasResource ? 45 : Math.max(12, box.w - textX - 3);
+        const nextX = hasResource && index + 1 < world.resources.length ? world.resources[index + 1].rect.x : world.troopSlot.x;
+        const textW = widePortrait && hasResource ? Math.max(40, nextX - box.x - textX - 2) : widePortrait && !hasResource ? 45 : Math.max(12, box.w - textX - 3);
         if (box.w >= 88 && !hideResourceLabels) {
           const label2 = makeText2(metric.label, this.mobile ? 10 : 11, Palette.paperDark, {
             width: textW,
@@ -54737,27 +55160,30 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         } else {
           this.headerLabels.push(makeText2("", 1, Palette.paperDark, { width: 1, height: 1 }));
         }
-        const valueFont = referenceLandscape ? 22 : widePortrait && !hasResource ? 19 : wideHeader ? world.date.w < 160 ? 21 : 24 : this.mobile ? Math.max(10, Math.min(13, Math.round(box.w < 60 ? 11 : box.h / 4.5))) : Math.max(13, Math.min(18, Math.round(box.h / 3.4)));
+        const valueFont = referenceLandscape ? 27 : widePortrait && !hasResource ? 19 : widePortrait ? 24 : this.mobile ? Math.max(10, Math.min(13, Math.round(box.w < 60 ? 11 : box.h / 4.5))) : Math.max(13, Math.min(18, Math.round(box.h / 3.4)));
         const value = makeText2(metric.value, valueFont, CONQUEST_COLORS.parchmentLight, {
           font: Fonts.num,
           bold: true,
           width: textW,
-          height: Math.max(14, valueFont + 4)
+          height: Math.max(14, valueFont + 5)
         });
         value.name = `conquest-resource-value-${index}`;
         value.pos(
           textX,
-          hideResourceLabels ? 9 : box.w >= 88 ? 16 : Math.max(1, Math.round((box.h - valueFont) / 2) - 2)
+          widePortrait ? hasResource ? 9 : 22 : referenceLandscape ? hasResource ? -1 : 16 : hideResourceLabels ? 9 : box.w >= 88 ? 16 : Math.max(1, Math.round((box.h - valueFont) / 2) - 2)
         );
         value.mouseEnabled = false;
         hit.addChild(value);
         this.headerValues.push(value);
-        const sub2 = makeText2(metric.sub, wideHeader ? 11 : this.mobile ? 9 : 10, CONQUEST_COLORS.goldBright, {
+        const sub2 = makeText2(metric.sub, wideHeader ? referenceLandscape ? 19 : 16 : this.mobile ? 9 : 10, wideHeader ? CONQUEST_COLORS.incomeGreen : CONQUEST_COLORS.goldBright, {
           width: textW,
-          height: 13
+          height: 18
         });
         sub2.name = `conquest-resource-sub-${index}`;
-        sub2.pos(textX, box.w >= 88 ? Math.max(34, box.h - 16) : box.h + 1);
+        sub2.pos(
+          textX,
+          widePortrait ? 42 : referenceLandscape ? 37 : box.w >= 88 ? Math.max(34, box.h - 16) : box.h + 1
+        );
         sub2.visible = box.w >= 88 && wideHeader && metric.sub.length > 0;
         sub2.mouseEnabled = false;
         hit.addChild(sub2);
@@ -54769,7 +55195,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       const alert = new Laya.Sprite();
       alert.name = "conquest-event-alert";
       alert.mouseEnabled = false;
-      const badgeSize = Math.max(12, Math.round(world.actions.event.w * 0.25));
+      const badgeSize = wideHeader ? 28 : Math.max(12, Math.round(world.actions.event.w * 0.25));
       const badgeImage = conquestSkinImage(CONQUEST_SKIN_KEYS.unreadBadge, badgeSize, badgeSize);
       if (badgeImage) alert.addChild(badgeImage);
       else alert.graphics.drawCircle(0, 0, Math.max(4, Math.round(world.actions.event.w * 0.09)), CONQUEST_COLORS.danger, Palette.paperLight, 1);
@@ -54783,10 +55209,15 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       mark.pos(0, 1);
       mark.mouseEnabled = false;
       alert.addChild(mark);
-      alert.pos(world.actions.event.x + world.actions.event.w - badgeSize * 0.6, world.actions.event.y + badgeSize * 0.35);
+      alert.pos(
+        wideHeader ? world.actions.event.x + world.actions.event.w - 20 : world.actions.event.x + world.actions.event.w - badgeSize * 0.6,
+        wideHeader ? world.actions.event.y - 5 : world.actions.event.y + badgeSize * 0.35
+      );
       alert.visible = hudDispatchData(this.store.state).alert;
       this.topLayer.addChild(alert);
       this.mapUi.addChild(this.map.zoomHudView);
+      const referenceLandscapeHud = world.rail !== null && world.width >= 1024;
+      this.map.zoomHudView.visible = !referenceLandscapeHud;
     }
     /**
      * The reference tail after troops: an info medallion and, on the wide
@@ -54807,8 +55238,8 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
           else this.openDrawer("army");
         });
         this.bindChipTooltip(hit, world.resources.length);
-        const fitH = Math.min(24, info.h * 0.65);
-        const fitW = fitH * 111 / 93;
+        const fitH = !world.portrait && !this.mobile && world.width >= 1024 ? 30 : Math.min(24, info.h * 0.65);
+        const fitW = !world.portrait && !this.mobile && world.width >= 1024 ? 31 : fitH * 111 / 93;
         const medallion = conquestSkinImage(CONQUEST_SKIN_KEYS.info, fitW, fitH);
         if (medallion) {
           medallion.pos(
@@ -54865,16 +55296,40 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
     buildOwnerCard() {
       const world = this.layout.world;
       const data = hudOwnerData(this.store.state);
+      const widePortrait = world.portrait && world.width >= 900;
+      const originalLandscape = !this.mobile && !world.portrait && world.width >= 1024;
+      const referenceOwner = widePortrait || originalLandscape;
       const owner = new Laya.Sprite();
       owner.name = "conquest-character-open";
       owner.size(world.owner.w, world.owner.h);
       owner.pos(world.owner.x, world.owner.y);
       owner.mouseEnabled = true;
-      const ownerFrame = conquestSkinImage(CONQUEST_SKIN_KEYS.paperFrame, world.owner.w, world.owner.h);
-      if (ownerFrame) owner.addChild(ownerFrame);
-      else drawContextFrame(owner.graphics, world.owner.w, world.owner.h);
       owner.on(Laya.Event.CLICK, this, () => this.openDrawer("character"));
-      this.topLayer.addChild(owner);
+      if (referenceOwner) {
+        const bannerH = widePortrait ? 51 : 47;
+        const bannerW = widePortrait ? 206 : 222;
+        const bannerX = widePortrait ? 132 : 127;
+        const ribbon = new Laya.Sprite();
+        ribbon.name = "conquest-owner-ribbon";
+        ribbon.mouseEnabled = false;
+        ribbon.size(bannerW, bannerH);
+        const plate = conquestSkinImage(CONQUEST_SKIN_KEYS.plateDark, bannerW, bannerH);
+        if (plate) ribbon.addChild(plate);
+        else ribbon.graphics.drawRect(0, 0, bannerW, bannerH, CONQUEST_COLORS.charcoalSoft, CONQUEST_COLORS.copper, 1);
+        const notch = new Laya.Sprite();
+        notch.name = "conquest-owner-ribbon-notch";
+        notch.mouseEnabled = false;
+        notch.size(18, bannerH);
+        notch.pos(bannerW - 18, 0);
+        notch.graphics.drawPoly(0, 0, [18, 0, 0, bannerH / 2, 18, bannerH], CONQUEST_COLORS.parchment);
+        ribbon.addChild(notch);
+        ribbon.pos(bannerX, widePortrait ? 7 : 3);
+        owner.addChild(ribbon);
+      } else {
+        const ownerFrame = conquestSkinImage(CONQUEST_SKIN_KEYS.paperFrame, world.owner.w, world.owner.h);
+        if (ownerFrame) owner.addChild(ownerFrame);
+        else drawContextFrame(owner.graphics, world.owner.w, world.owner.h);
+      }
       const portrait = new Laya.Sprite();
       portrait.name = "conquest-owner-portrait";
       portrait.size(world.ownerPortrait.w, world.ownerPortrait.h);
@@ -54882,10 +55337,20 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       portrait.mouseEnabled = false;
       const portraitImage = conquestSkinImage(CONQUEST_SKIN_KEYS.portrait, portrait.width, portrait.height);
       if (portraitImage) {
-        const fitH = Math.min(portrait.height, portrait.width * 168 / 151);
-        const fitW = fitH * 151 / 168;
-        portraitImage.size(fitW, fitH);
-        portraitImage.pos(Math.round((portrait.width - fitW) / 2), Math.round((portrait.height - fitH) / 2));
+        if (referenceOwner) {
+          const drawW = widePortrait ? portrait.width : 139;
+          const drawH = widePortrait ? portrait.height : 150;
+          portraitImage.size(drawW, drawH);
+          portraitImage.pos(
+            Math.round((portrait.width - drawW) / 2),
+            Math.round((portrait.height - drawH) / 2)
+          );
+        } else {
+          const fitH = Math.min(portrait.height, portrait.width * 168 / 151);
+          const fitW = fitH * 151 / 168;
+          portraitImage.size(fitW, fitH);
+          portraitImage.pos(Math.round((portrait.width - fitW) / 2), Math.round((portrait.height - fitH) / 2));
+        }
         portrait.addChild(portraitImage);
       } else {
         drawPortraitFallback(portrait.graphics, portrait.width, portrait.height);
@@ -54907,7 +55372,88 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         }
       }
       owner.addChild(portrait);
+      this.topLayer.addChild(owner);
       const cw = world.ownerContent.w;
+      if (referenceOwner) {
+        const contentX = world.ownerContent.x - world.owner.x - (originalLandscape ? 9 : 0);
+        const nameSize2 = widePortrait ? 22 : 22;
+        const rowSize = 18;
+        this.ownerNameText = makeText2(`${data.banner} \xB7 ${data.name}`, nameSize2, Palette.paperLight, {
+          font: Fonts.title,
+          bold: true,
+          width: Math.max(150, cw),
+          height: nameSize2 + 8
+        });
+        this.ownerNameText.name = "conquest-owner-name";
+        this.ownerNameText.pos(contentX + (widePortrait ? 0 : 13), widePortrait ? 14 : 19);
+        this.ownerNameText.mouseEnabled = false;
+        owner.addChild(this.ownerNameText);
+        this.ownerLevelText = makeText2(data.level, 16, CONQUEST_COLORS.ink, {
+          width: 60,
+          height: 20
+        });
+        this.ownerLevelText.name = "conquest-owner-level";
+        this.ownerLevelText.pos(contentX - 2, 53);
+        this.ownerLevelText.mouseEnabled = false;
+        owner.addChild(this.ownerLevelText);
+        const barW2 = 112;
+        const barH = 14;
+        this.ownerXpBar = new Laya.Sprite();
+        this.ownerXpBar.name = "conquest-owner-xp";
+        this.ownerXpBar.size(barW2, barH);
+        this.ownerXpBar.pos(contentX + 55, 56);
+        this.ownerXpBar.mouseEnabled = false;
+        this.ownerXpBar.graphics.drawRect(0, 0, barW2, barH, CONQUEST_COLORS.charcoalSoft, CONQUEST_COLORS.inkSoft, 1);
+        this.ownerXpFill = new Laya.Sprite();
+        this.ownerXpFill.name = "conquest-owner-xp-fill";
+        this.ownerXpFill.size(1, barH - 4);
+        this.ownerXpFill.pos(2, 2);
+        this.ownerXpFill.graphics.drawRect(0, 0, 1, barH - 4, CONQUEST_COLORS.goldBright);
+        this.ownerXpBar.addChild(this.ownerXpFill);
+        owner.addChild(this.ownerXpBar);
+        const rowIcon = conquestHeaderTexture("people");
+        for (const [iconName, iconY] of [["conquest-owner-renown-icon", 81], ["conquest-owner-troop-icon", 110]]) {
+          const icon = new Laya.Sprite();
+          icon.name = iconName;
+          icon.size(24, 24);
+          icon.pos(contentX - 2, iconY);
+          icon.mouseEnabled = false;
+          if (rowIcon) {
+            const img = new Laya.Image();
+            img.source = rowIcon;
+            img.size(24, 24);
+            img.mouseEnabled = false;
+            icon.addChild(img);
+          }
+          owner.addChild(icon);
+        }
+        this.ownerMetaText = makeText2("", rowSize, CONQUEST_COLORS.inkSoft, {
+          width: cw,
+          height: rowSize + 6
+        });
+        this.ownerMetaText.name = "conquest-owner-meta";
+        this.ownerMetaText.pos(contentX + 51, 83);
+        this.ownerMetaText.mouseEnabled = false;
+        owner.addChild(this.ownerMetaText);
+        this.ownerTroopText = makeText2("", rowSize, CONQUEST_COLORS.inkSoft, {
+          width: cw,
+          height: rowSize + 6
+        });
+        this.ownerTroopText.name = "conquest-owner-troops";
+        this.ownerTroopText.pos(contentX + 31, widePortrait ? 114 : 106);
+        this.ownerTroopText.mouseEnabled = false;
+        owner.addChild(this.ownerTroopText);
+        this.ownerStatusText = makeText2("", 10, CONQUEST_COLORS.muted, {
+          width: cw,
+          height: 13
+        });
+        this.ownerStatusText.name = "conquest-owner-status";
+        this.ownerStatusText.pos(contentX - 2, widePortrait ? 136 : 132);
+        this.ownerStatusText.visible = world.owner.h >= 72;
+        this.ownerStatusText.mouseEnabled = false;
+        owner.addChild(this.ownerStatusText);
+        return;
+      }
       const compact = world.owner.h < 94;
       const wideOwner = world.width >= 700;
       const nameSize = wideOwner ? world.portrait ? 25 : 26 : compact ? 14 : 16;
@@ -55075,15 +55621,26 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         view.pos(item.rect.x, item.rect.y);
         view.mouseEnabled = true;
         const active = item.id === "map";
+        const measuredRail = world.rail !== null && world.width >= 1024;
+        const wideDock = world.rail === null && world.portrait && world.width >= 900;
         if (active) {
           const selection = conquestSelectionTexture(world.rail ? "rail" : "dock");
           if (selection) {
             const img = new Laya.Image();
             img.source = selection;
-            img.size(item.rect.w - (world.rail ? 2 : 4), item.rect.h - (world.rail ? 2 : 2));
-            img.pos(world.rail ? 1 : 2, 1);
+            if (measuredRail) {
+              img.size(item.rect.w + 14, item.rect.h + 21);
+              img.pos(-8, -9);
+              img.sizeGrid = "28,28,28,28";
+            } else if (wideDock) {
+              img.size(item.rect.w + 9, 120);
+              img.pos(-5, -1);
+            } else {
+              img.size(item.rect.w - (world.rail ? 2 : 4), item.rect.h - (world.rail ? 2 : 2));
+              img.pos(world.rail ? 1 : 2, 1);
+              if (world.rail) img.sizeGrid = "30,30,32,30";
+            }
             img.mouseEnabled = false;
-            if (world.rail) img.sizeGrid = "28,28,28,28";
             view.addChildAt(img, 0);
           } else {
             drawInkRoundRect(view.graphics, 2, 2, item.rect.w - 4, item.rect.h - 4, 5, CONQUEST_COLORS.goldFill, CONQUEST_COLORS.gold, 1.2, 71);
@@ -55091,16 +55648,34 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         }
         view.on(Laya.Event.CLICK, this, action.run);
         const row = world.rail !== null;
-        const iconBox = row ? Math.max(16, Math.min(item.rect.w - 14, Math.round(item.rect.h * 0.32), 30)) : Math.max(16, Math.min(item.rect.w - 10, 26));
-        const iconY = row ? Math.max(5, Math.round(item.rect.h * 0.2)) : 5;
+        const referenceNavDraw = measuredRail ? {
+          map: [59, 37],
+          army: [53, 48],
+          town: [52, 41],
+          territory: [54, 46],
+          recruit: [55, 53],
+          trade: [57, 42]
+        }[item.id] ?? null : wideDock ? {
+          map: [100, 56],
+          army: [68, 66],
+          town: [62, 64],
+          territory: [53, 57],
+          recruit: [66, 68],
+          trade: [78, 67]
+        }[item.id] ?? null : null;
+        const iconBox = row ? measuredRail ? 48 : Math.max(16, Math.min(item.rect.w - 14, Math.round(item.rect.h * 0.32), 30)) : wideDock ? 52 : Math.max(16, Math.min(item.rect.w - 10, 26));
+        const iconY = row ? measuredRail ? active && item.id === "map" ? 24 : 13 : Math.max(5, Math.round(item.rect.h * 0.2)) : wideDock ? item.id === "town" ? 2 : item.id === "territory" ? 11 : item.id === "recruit" ? -3 : Math.round(1369 - item.rect.y - (referenceNavDraw?.[1] ?? iconBox) / 2) : 5;
         const railActiveMap = active && world.rail !== null && item.id === "map";
-        const texture = railActiveMap ? conquestNavTexture("map", false) : conquestNavTexture(item.id, active);
+        const texture = railActiveMap && measuredRail ? conquestNavTexture("map", false) : conquestNavTexture(item.id, active);
         if (texture) {
           const img = new Laya.Image();
           img.source = texture;
           let iconW = iconBox;
           let iconH = iconBox;
-          if (item.id === "map") {
+          if (referenceNavDraw) {
+            iconW = referenceNavDraw[0];
+            iconH = referenceNavDraw[1];
+          } else if (item.id === "map") {
             const aspect = active && world.rail === null ? 200 / 84 : 122 / 88;
             iconW = railActiveMap ? Math.min(40, item.rect.w - 10, Math.max(24, (item.rect.h - 34) * aspect)) : Math.min(item.rect.w - 10, active ? 36 : iconBox * 1.15);
             iconH = iconW / aspect;
@@ -55108,26 +55683,69 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
           img.size(iconW, iconH);
           img.pos(Math.round((item.rect.w - img.width) / 2), iconY);
           img.mouseEnabled = false;
-          applyConquestNavState(img, item.id, railActiveMap ? false : active);
+          applyConquestNavState(img, item.id, active);
           if (active && world.rail === null) img.color = "#1F1710";
           view.addChild(img);
+          if (active && world.rail === null && item.id === "map") {
+            const mapInk = conquestSkinImage(CONQUEST_SKIN_KEYS.selectedMapInkPortrait, 93, 51);
+            if (mapInk) {
+              mapInk.name = "conquest-nav-map-ink";
+              mapInk.pos(60, 18);
+              img.visible = false;
+              view.addChild(mapInk);
+            }
+          }
+          if (!measuredRail && wideDock) {
+            const native = {
+              town: [CONQUEST_SKIN_KEYS.navTownPortrait, 26, 12, 68, 52],
+              territory: [CONQUEST_SKIN_KEYS.navTerritoryPortrait, 39, 17, 50, 48],
+              recruit: [CONQUEST_SKIN_KEYS.navRecruitPortrait, 36, 10, 50, 54]
+            };
+            const entry = native[item.id];
+            if (entry) {
+              const nativeArt = conquestSkinImage(entry[0], entry[3], entry[4]);
+              if (nativeArt) {
+                nativeArt.name = "conquest-nav-portrait-ink";
+                nativeArt.pos(entry[1], entry[2]);
+                img.visible = false;
+                view.addChild(nativeArt);
+              }
+            }
+          }
+          if (measuredRail) {
+            const railInk = {
+              map: [CONQUEST_SKIN_KEYS.railMapInk, 28.4, 17.6, 56.5, 35.4],
+              army: [CONQUEST_SKIN_KEYS.railArmyInk, 36, 12.9, 47.8, 44],
+              town: [CONQUEST_SKIN_KEYS.railTownInk, 33.1, 11.2, 49.8, 40.2],
+              territory: [CONQUEST_SKIN_KEYS.railTerritoryInk, 33.1, 8.5, 51.7, 45],
+              recruit: [CONQUEST_SKIN_KEYS.railRecruitInk, 36, 7.7, 49.8, 49.8],
+              trade: [CONQUEST_SKIN_KEYS.railTradeInk, 33.1, 10.7, 52.6, 41.1]
+            };
+            const [key, rx, ry, rw, rh] = railInk[item.id];
+            const ink = conquestSkinImage(key, rw, rh);
+            if (ink) {
+              ink.name = "conquest-nav-rail-ink";
+              ink.pos(rx, ry);
+              img.visible = false;
+              view.addChild(ink);
+            }
+          }
         } else {
           drawNavFallback(view.graphics, item.id, item.rect.w / 2, iconY + iconBox / 2, iconBox);
         }
-        const labelSize = row ? Math.max(12, Math.min(17, Math.round(item.rect.w / 6.5))) : Math.max(12, Math.min(15, Math.round(item.rect.w / 5.4)));
+        const labelSize = row ? measuredRail ? 23 : Math.max(12, Math.min(17, Math.round(item.rect.w / 6.5))) : wideDock ? 28 : Math.max(12, Math.min(15, Math.round(item.rect.w / 5.4)));
         const labelColor = active && world.rail === null ? CONQUEST_COLORS.ink : Palette.paperLight;
         const label2 = makeText2(item.label, labelSize, labelColor, {
           font: Fonts.title,
           bold: true,
           width: item.rect.w,
-          align: "center",
+          align: measuredRail ? "left" : "center",
           height: labelSize + 4
         });
         label2.name = `${action.name}-label`;
-        label2.pos(
-          0,
-          item.rect.h - labelSize - (row ? Math.max(14, Math.round(item.rect.h * 0.14)) : 8)
-        );
+        const labelY = measuredRail ? active ? 61 : [66, 62, 60, 66, 64][world.navItems.indexOf(item) - 1] ?? 65 : wideDock ? 73 : row ? item.rect.h - labelSize - Math.max(14, Math.round(item.rect.h * 0.14)) : item.rect.h - labelSize - 8;
+        const railLabelX = measuredRail ? [15, 32, 32, 32, 35, 37][world.navItems.indexOf(item)] ?? 0 : 0;
+        label2.pos(railLabelX, labelY);
         label2.mouseEnabled = false;
         view.addChild(label2);
         this.navItems.push(view);
@@ -55135,8 +55753,59 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         this.bottomLayer.addChild(view);
       });
       this.buildLocateControl();
+      this.buildReferenceZoomFrame();
       this.rebuildTargetCard();
       this.rebuildTaskStrip();
+      this.mapUi.addChild(this.topLayer);
+    }
+    /**
+     * Original 1672 zoom is one parchment block (59x88 CSS) with a centre rule
+     * and two separate touch halves. Phones keep the map's own two-button HUD.
+     */
+    buildReferenceZoomFrame() {
+      const world = this.layout.world;
+      if (!(world.rail !== null && world.width >= 1024)) return;
+      const plus = world.zoomIn;
+      const minus = world.zoomOut;
+      const x = plus.x;
+      const y = plus.y;
+      const w = Math.max(plus.w, minus.w);
+      const h = minus.y + minus.h - y;
+      const frame = new Laya.Sprite();
+      frame.name = "conquest-map-zoom-frame";
+      frame.mouseEnabled = false;
+      frame.size(w, h);
+      frame.pos(x, y);
+      const zoomArt = conquestSkinImage(CONQUEST_SKIN_KEYS.zoomFrameLandscape, 57.4, 99.5);
+      if (zoomArt) {
+        zoomArt.name = "conquest-zoom-frame-art";
+        zoomArt.pos(0, 0);
+        frame.addChild(zoomArt);
+      } else {
+        frame.graphics.drawRect(0, 0, w, h, CONQUEST_COLORS.parchment, CONQUEST_COLORS.inkSoft, 1.6);
+        frame.graphics.drawRect(3, 3, w - 6, h - 6, null, CONQUEST_COLORS.gold, 0.9);
+        drawChromeLine(frame.graphics, Math.round((w - 44) / 2), Math.round(h / 2), Math.round((w + 44) / 2), Math.round(h / 2), CONQUEST_COLORS.inkSoft, 2.4);
+        const plusLabel = makeText2("+", 46, CONQUEST_COLORS.ink, { font: Fonts.ui, bold: true, width: w, align: "center", height: 50 });
+        plusLabel.pos(0, 0);
+        plusLabel.mouseEnabled = false;
+        frame.addChild(plusLabel);
+        const minusLabel = makeText2("\u2212", 46, CONQUEST_COLORS.ink, { font: Fonts.ui, bold: true, width: w, align: "center", height: 50 });
+        minusLabel.pos(0, h / 2);
+        minusLabel.mouseEnabled = false;
+        frame.addChild(minusLabel);
+      }
+      this.bottomLayer.addChild(frame);
+      const makeHit = (rect5, name, direction) => {
+        const hit = new Laya.Sprite();
+        hit.name = name;
+        hit.size(rect5.w, rect5.h);
+        hit.pos(rect5.x, rect5.y);
+        hit.mouseEnabled = true;
+        hit.on(Laya.Event.CLICK, this, () => this.map.zoomBy(direction));
+        this.bottomLayer.addChild(hit);
+      };
+      makeHit(plus, "conquest-zoom-plus-hit", 1);
+      makeHit(minus, "conquest-zoom-minus-hit", -1);
     }
     buildLocateControl() {
       const world = this.layout.world;
@@ -55145,13 +55814,22 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       locate.size(world.locate.w, world.locate.h);
       locate.pos(world.locate.x, world.locate.y);
       locate.mouseEnabled = true;
-      drawInkRoundRect(locate.graphics, 0, 0, locate.width, locate.height, Math.round(locate.width / 2), CONQUEST_COLORS.charcoal, CONQUEST_COLORS.gold, 1.4, 81);
-      const cx = locate.width / 2;
-      const cy = locate.height / 2;
-      locate.graphics.drawCircle(cx, cy, locate.width * 0.2, null, CONQUEST_COLORS.goldBright, 1.2);
-      locate.graphics.drawCircle(cx, cy, 2, CONQUEST_COLORS.goldBright);
-      for (const angle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
-        drawChromeLine(locate.graphics, cx + Math.cos(angle) * locate.width * 0.22, cy + Math.sin(angle) * locate.width * 0.22, cx + Math.cos(angle) * locate.width * 0.38, cy + Math.sin(angle) * locate.width * 0.38, CONQUEST_COLORS.gold, 1.2);
+      const locateArt = conquestSkinImage(CONQUEST_SKIN_KEYS.locateDiscLandscape, 70, 70.8);
+      if (locateArt) {
+        locateArt.name = "conquest-locate-disc-art";
+        locateArt.pos(0, 0);
+        locate.addChild(locateArt);
+      } else {
+        drawInkRoundRect(locate.graphics, 0, 0, locate.width, locate.height, Math.round(locate.width / 2), CONQUEST_COLORS.parchment, CONQUEST_COLORS.inkSoft, 1.6, 81);
+        const cx = locate.width / 2;
+        const cy = locate.height / 2;
+        locate.graphics.drawCircle(cx, cy, locate.width * 0.31, null, CONQUEST_COLORS.inkSoft, 1.8);
+        locate.graphics.drawCircle(cx, cy, 2.2, CONQUEST_COLORS.inkSoft);
+        const arm = 21;
+        drawChromeLine(locate.graphics, cx - arm, cy, cx, cy, CONQUEST_COLORS.inkSoft, 3.4);
+        drawChromeLine(locate.graphics, cx, cy, cx + arm, cy, CONQUEST_COLORS.inkSoft, 3.4);
+        drawChromeLine(locate.graphics, cx, cy - arm, cx, cy, CONQUEST_COLORS.inkSoft, 3.4);
+        drawChromeLine(locate.graphics, cx, cy, cx, cy + arm, CONQUEST_COLORS.inkSoft, 3.4);
       }
       locate.on(Laya.Event.CLICK, this, () => this.locateParty());
       this.bottomLayer.addChild(locate);
@@ -55172,9 +55850,16 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         event?.stopPropagation?.();
         this.openTargetDetails();
       });
-      const cardFrame = conquestSkinImage(CONQUEST_SKIN_KEYS.paperFrame, card.width, card.height);
-      if (cardFrame) card.addChild(cardFrame);
-      else drawContextFrame(card.graphics, card.width, card.height);
+      const frameBleed = card.width >= 280;
+      const cardFrame = conquestSkinImage(
+        CONQUEST_SKIN_KEYS.paperFrame,
+        card.width + (frameBleed ? 4 : 0),
+        card.height + (frameBleed ? 7 : 0)
+      );
+      if (cardFrame) {
+        if (frameBleed) cardFrame.pos(-1, -3);
+        card.addChild(cardFrame);
+      } else drawContextFrame(card.graphics, card.width, card.height);
       this.targetCard = card;
       this.bottomLayer.addChild(card);
       if (!data) {
@@ -55187,10 +55872,10 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       const pad = compact ? 6 : 8;
       const originalVertical = wideText && !portraitHorizontal;
       const tokenSize = compact ? Math.min(card.height - 12, 48) : portraitHorizontal ? Math.min(card.height - 14, 100) : wideText ? 128 : Math.min(56, card.height - 16);
-      const tokenW = originalVertical ? 101 : tokenSize;
-      const tokenH = originalVertical ? 88 : tokenSize;
-      const tokenX = originalVertical ? 10 : pad;
-      const tokenY = originalVertical ? 18 : Math.round((card.height - tokenH) / 2);
+      const tokenW = portraitHorizontal ? 123 : originalVertical ? 105 : tokenSize;
+      const tokenH = portraitHorizontal ? 84 : originalVertical ? 95 : tokenSize;
+      const tokenX = portraitHorizontal ? 6 : originalVertical ? 13 : pad;
+      const tokenY = portraitHorizontal ? 12 : originalVertical ? 17 : Math.round((card.height - tokenH) / 2);
       const token = new Laya.Sprite();
       token.name = "conquest-target-token";
       token.size(tokenW, tokenH);
@@ -55200,11 +55885,11 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       if (targetTexture) {
         const img = new Laya.Image();
         img.source = targetTexture;
-        const fitW = originalVertical ? tokenW : Math.min(tokenSize, tokenSize * 129 / 89);
-        const fitH = originalVertical ? tokenH : fitW * 89 / 129;
-        img.size(fitW, fitH);
-        img.pos(Math.round((tokenW - fitW) / 2), Math.round((tokenH - fitH) / 2));
+        const tokenCropW = 238;
+        img.size(tokenW * 258 / tokenCropW, tokenH);
+        img.pos(0, 0);
         img.mouseEnabled = false;
+        token.scrollRect = new Laya.Rectangle(0, 0, tokenW, tokenH);
         token.addChild(img);
       } else if (data.kind === "town") {
         drawTargetTokenFallback(token.graphics, tokenW, tokenH, "town");
@@ -55218,64 +55903,150 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         divider.mouseEnabled = false;
         divider.size(card.width - 30, 1);
         divider.pos(12, 120);
-        drawChromeLine(divider.graphics, 0, 0, card.width - 36, 0, CONQUEST_COLORS.copper, 1);
+        for (let x = 0; x < card.width - 36; x += 10) {
+          drawChromeLine(divider.graphics, x, 0, Math.min(card.width - 36, x + 6), 0, CONQUEST_COLORS.copper, 1);
+        }
         card.addChild(divider);
       }
-      const textX = originalVertical ? 130 : pad + tokenSize + (compact ? 7 : 11);
+      const textX = portraitHorizontal ? 145 : originalVertical ? 128 : pad + tokenSize + (compact ? 7 : 11);
       const textW = Math.max(
         50,
         card.width - textX - (compact || portraitHorizontal ? 28 : 18)
       );
-      const nameSize = compact ? Math.max(14, Math.min(17, Math.round(card.width / 22))) : wideText ? 31 : 16;
-      this.addTargetText(data.name, nameSize, CONQUEST_COLORS.ink, textX, compact ? 2 : portraitHorizontal ? 7 : 9, textW, true, card);
-      const metaSize = compact ? 10 : wideText ? portraitHorizontal ? 18 : 17 : 13;
-      const metaW = compact ? textW : wideText ? card.width - textX - 28 : textW;
-      this.addTargetText(
+      const nameSize = compact ? Math.max(14, Math.min(17, Math.round(card.width / 22))) : portraitHorizontal ? 40 : originalVertical ? 34 : 31;
+      const nameY = compact ? 2 : portraitHorizontal ? 11 : originalVertical ? 14 : 9;
+      const nameNode = this.addTargetText(
+        data.name,
+        nameSize,
+        CONQUEST_COLORS.ink,
+        textX,
+        nameY,
+        textW,
+        true,
+        card
+      );
+      if (portraitHorizontal) {
+        nameNode.x = 138;
+        nameNode.y = 3;
+        nameNode.scaleY = 1.38;
+      } else if (originalVertical) {
+        nameNode.x = 122;
+        nameNode.y = 18;
+        nameNode.scaleX = 1.16;
+        nameNode.scaleY = 1.19;
+      }
+      const metaSize = compact ? 10 : portraitHorizontal ? 20 : originalVertical ? 19 : 13;
+      const metaX = portraitHorizontal ? 187 : originalVertical ? 168 : textX;
+      const metaY = compact ? nameSize + 5 : portraitHorizontal ? 64 : originalVertical ? 74 : nameSize + 14;
+      const metaW = compact ? textW : wideText ? card.width - metaX - 28 : textW;
+      const metaNode = this.addTargetText(
         data.meta,
         metaSize,
         CONQUEST_COLORS.inkSoft,
-        textX,
-        compact ? nameSize + 5 : portraitHorizontal ? nameSize + 10 : nameSize + 14,
+        metaX,
+        metaY,
         metaW,
         false,
-        card,
-        wideText ? 40 : void 0
+        card
       );
+      if (portraitHorizontal) {
+        metaNode.x = 185;
+        metaNode.y = 70;
+        metaNode.scaleX = 0.766;
+      } else if (originalVertical) {
+        metaNode.x = 166;
+        metaNode.y = 75;
+        metaNode.scaleX = 0.72;
+        metaNode.scaleY = 1.05;
+      }
+      if (portraitHorizontal || originalVertical) {
+        const crestW = portraitHorizontal ? 36 : 31.6;
+        const crestH = portraitHorizontal ? 40 : 36.4;
+        const shield = new Laya.Sprite();
+        shield.name = "conquest-target-crest";
+        shield.size(crestW, crestH);
+        shield.pos(portraitHorizontal ? 142 : 128.4, portraitHorizontal ? 60 : 67.2);
+        shield.mouseEnabled = false;
+        const shieldArt2 = conquestSkinImage(CONQUEST_SKIN_KEYS.baisongShieldFull, crestW, crestH) ?? conquestSkinImage(CONQUEST_SKIN_KEYS.baisongShield, crestW, crestH);
+        if (shieldArt2) {
+          shieldArt2.name = "conquest-target-shield-art";
+          shield.addChild(shieldArt2);
+        } else {
+          shield.graphics.drawPoly(
+            0,
+            0,
+            [1, 1, crestW - 1, 1, crestW - 1, crestH * 0.56, crestW / 2, crestH - 1, 1, crestH * 0.56],
+            "#8C3A2C",
+            CONQUEST_COLORS.gold,
+            1.4
+          );
+          const crestTexture = conquestSkinTexture(CONQUEST_SKIN_KEYS.crest);
+          if (crestTexture) {
+            const lionW = Math.round(crestW * 0.78);
+            const lionH = Math.round(crestH * 0.82);
+            const sx = lionW / 93;
+            const sy = lionH / 109;
+            const lion = new Laya.Sprite();
+            lion.name = "conquest-target-lion";
+            lion.size(lionW, lionH);
+            lion.pos(Math.round((crestW - lionW) / 2), Math.round((crestH - lionH) / 2) + 1);
+            lion.scrollRect = new Laya.Rectangle(0, 0, lionW, lionH);
+            const img = new Laya.Image();
+            img.source = crestTexture;
+            img.size(162 * sx, 170 * sy);
+            img.pos(-40 * sx, -38 * sy);
+            img.mouseEnabled = false;
+            lion.addChild(img);
+            shield.addChild(lion);
+          } else {
+            drawCrestFallback(shield.graphics, crestW, crestH);
+          }
+        }
+        card.addChild(shield);
+      }
       if (compact) {
         const statsLine = data.stats.map((stat) => `${stat.label} ${stat.value}`).join(" \xB7 ");
         this.addTargetText(statsLine, 9, CONQUEST_COLORS.ink, textX, card.height - 24, textW, false, card);
       } else if (portraitHorizontal) {
-        const statY = Math.max(nameSize + metaSize + 16, Math.round(card.height * 0.55));
-        const statStart = Math.round(card.width * 0.43);
-        const statGap = Math.round(card.width * 0.19);
+        const iconX = [411, 576, 813];
+        const statX = [454, 625, 860];
+        const statW = [104, 200, 150];
+        const statY = 55;
+        const iconSize = [30, 35, 25];
         data.stats.forEach((stat, index) => {
-          const x = statStart + index * statGap;
-          const cellW = Math.round(card.width * 0.18);
-          this.addTargetStatIcon(index, x, statY + 3, card, 16);
+          this.addTargetStatIcon(index, iconX[index], index === 2 ? 51 : index === 1 ? 48 : 49, card, iconSize[index], index === 1 ? 35 : index === 2 ? 36 : 0, index === 2 ? CONQUEST_SKIN_KEYS.townPeopleTight : void 0);
           this.addTargetText(
             `${stat.label} ${stat.value}`,
             20,
             CONQUEST_COLORS.ink,
-            x + 23,
+            statX[index],
             statY,
-            cellW - 23,
+            statW[index],
             false,
             card
           );
         });
       } else {
-        const startY = originalVertical ? 144 : Math.max(
+        const startY = originalVertical ? 138 : Math.max(
           nameSize + metaSize + (wideText ? 24 : 22),
           Math.round(card.height * (wideText ? 0.45 : 0.36))
         );
         const step = originalVertical ? 44 : wideText ? 34 : 22;
-        const statsSize = wideText ? 20 : 13;
+        const statsSize = wideText ? originalVertical ? 23 : 19 : 13;
         const statsX = wideText ? 26 : textX;
         const statsTextX = statsX + (wideText ? 54 : 23);
         const statsW = originalVertical ? 188 : wideText ? card.width - statsTextX - 28 : Math.max(40, textW - 23);
+        const statHeights = [25, 32, 27];
         data.stats.forEach((stat, index) => {
           const y = startY + index * step;
-          this.addTargetStatIcon(index, statsX, y + 2, card, wideText ? 24 : 16, wideText ? 32 : 0);
+          this.addTargetStatIcon(
+            index,
+            statsX,
+            y + (originalVertical ? 0 : 2),
+            card,
+            originalVertical ? statHeights[index] : wideText ? 28 : 16,
+            wideText ? 34 : 0
+          );
           this.addTargetText(
             `${stat.label} ${stat.value}`,
             statsSize,
@@ -55289,20 +56060,36 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
           );
         });
       }
-      const chevron = makeText2("\u203A", compact ? 18 : 26, CONQUEST_COLORS.inkSoft, {
-        font: Fonts.title,
-        bold: true,
-        width: 24,
-        align: "right"
-      });
-      chevron.name = "conquest-target-chevron";
-      const chevronX = compact ? card.width - 22 : originalVertical ? card.width - 26 - 24 - 2 : card.width - 28;
-      chevron.pos(chevronX, Math.round((card.height - (compact ? 20 : 30)) / 2));
+      const chevronSize = compact ? 18 : portraitHorizontal ? 32 : originalVertical ? 26 : 26;
+      let chevron;
+      const chevronX = compact ? card.width - 22 : portraitHorizontal ? 1013 : originalVertical ? 283 : card.width - 28;
+      const chevronY = compact ? Math.round((card.height - 20) / 2) : portraitHorizontal ? 41 : originalVertical ? 182 : Math.round((card.height - 30) / 2);
+      if (portraitHorizontal || originalVertical) {
+        const arrowW = portraitHorizontal ? 42 : 19;
+        const arrowH = portraitHorizontal ? 34 : 32;
+        chevron = new Laya.Sprite();
+        chevron.name = "conquest-target-chevron";
+        chevron.size(arrowW, arrowH);
+        chevron.pos(chevronX, chevronY);
+        drawChromeLine(chevron.graphics, 2, 2, arrowW - 2, arrowH / 2, CONQUEST_COLORS.ink, 4);
+        drawChromeLine(chevron.graphics, arrowW - 2, arrowH / 2, 2, arrowH - 2, CONQUEST_COLORS.ink, 4);
+      } else {
+        const textChevron = makeText2("\u203A", chevronSize, CONQUEST_COLORS.inkSoft, {
+          font: Fonts.title,
+          bold: true,
+          width: 24,
+          align: "right"
+        });
+        textChevron.pos(chevronX, chevronY);
+        chevron = textChevron;
+      }
       chevron.mouseEnabled = false;
       card.addChild(chevron);
-      if (data.progress) {
+      const standingProgress = data.progress === "\u5C1A\u672A\u51FA\u53D1" || data.progress === "\u5DF2\u5728\u6B64\u5730";
+      if (data.progress && (world.width < 900 || !standingProgress)) {
         const progressW = compact ? Math.min(104, Math.round(card.width * 0.28)) : card.width - pad * 2 - (originalVertical ? 20 : 6);
-        const progress = makeText2(data.progress, compact ? 10 : portraitHorizontal ? 13 : 11, CONQUEST_COLORS.copper, {
+        const progressSize = compact ? 10 : portraitHorizontal ? 13 : 11;
+        const progress = makeText2(data.progress, progressSize, CONQUEST_COLORS.copper, {
           width: progressW,
           align: "right",
           height: compact ? 15 : 16
@@ -55318,14 +56105,14 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.targetOpenButton = card;
     }
     /** Small real stat glyph reused from the already-preloaded header skin. */
-    addTargetStatIcon(index, x, y, parent, size, iconW = 0) {
+    addTargetStatIcon(index, x, y, parent, size, iconW = 0, nativeKey) {
       const kind = index === 1 ? "gold" : "people";
       const width = iconW > 0 ? iconW : size;
       const icon = new Laya.Sprite();
       icon.name = `conquest-target-stat-icon-${index}`;
       icon.size(width, size);
       icon.mouseEnabled = false;
-      const texture = conquestHeaderTexture(kind);
+      const texture = nativeKey ? conquestSkinTexture(nativeKey) : conquestHeaderTexture(kind);
       if (texture) {
         const img = new Laya.Image();
         img.source = texture;
@@ -55361,6 +56148,22 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.targetTexts.push(node);
       return node;
     }
+    /** Task alert: portrait gold coin, landscape gold shield with the same !. */
+    drawTaskAlert(g, w, h, shield) {
+      if (!shield) {
+        g.drawCircle(w / 2, h / 2, w / 2 - 1, "#3A2616", CONQUEST_COLORS.gold, 1.2);
+        g.drawCircle(w / 2, h / 2, w / 2 - 3, CONQUEST_COLORS.gold, CONQUEST_COLORS.copper, 0.8);
+        g.drawRect(w / 2 - 2.5, 5, 5, 10, CONQUEST_COLORS.ink);
+        g.drawCircle(w / 2, h - 7, 2.6, CONQUEST_COLORS.ink);
+        return;
+      }
+      const outer = [2, 5, w * 0.14, 1, w - 4, 1, w - 1, 7, w - 5, h * 0.6, w / 2, h - 2, 5, h * 0.6];
+      g.drawPoly(0, 0, outer, "#3A2616", CONQUEST_COLORS.gold, 2);
+      g.drawPoly(4, 4, [6, 7, w * 0.18, 4, w - 8, 4, w - 4, 9, w - 9, h * 0.57, w / 2, h - 6, 9, h * 0.57], CONQUEST_COLORS.goldFill, CONQUEST_COLORS.copper, 1);
+      g.drawCircle(w / 2, h * 0.47, Math.min(w, h) * 0.29, CONQUEST_COLORS.gold, CONQUEST_COLORS.inkSoft, 1.2);
+      g.drawRect(w / 2 - 2, h * 0.36, 4, h * 0.22, CONQUEST_COLORS.ink);
+      g.drawCircle(w / 2, h * 0.64, 2.2, CONQUEST_COLORS.ink);
+    }
     rebuildTaskStrip() {
       const world = this.layout.world;
       this.taskStrip?.removeSelf();
@@ -55383,19 +56186,112 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       this.bottomLayer.addChild(strip);
       const compact = strip.height < 48;
       const wideTask = strip.width >= 700 || !this.mobile && strip.width >= 300;
-      const badgeSize = compact ? 11 : wideTask ? 14 : 12;
+      if (wideTask) {
+        const portrait = world.portrait;
+        const alertW = portrait ? 26 : 75;
+        const alertH = portrait ? 26 : 46;
+        const alert = new Laya.Sprite();
+        alert.name = "conquest-task-alert";
+        alert.size(alertW, alertH);
+        alert.pos(portrait ? 18 : 8, portrait ? 17 : 7);
+        alert.mouseEnabled = false;
+        const shieldArt2 = portrait ? null : conquestSkinImage(CONQUEST_SKIN_KEYS.taskShieldLandscape, 75, 46);
+        if (shieldArt2) {
+          shieldArt2.name = "conquest-task-shield-art";
+          shieldArt2.pos(0, 0);
+          alert.addChild(shieldArt2);
+          const medal = conquestSkinImage(CONQUEST_SKIN_KEYS.questMedal, 25, 25);
+          if (medal) {
+            medal.pos(15, 9);
+            alert.addChild(medal);
+          }
+        } else {
+          const medalArt = portrait ? conquestSkinImage(CONQUEST_SKIN_KEYS.questMedal, 26, 26) : null;
+          if (medalArt) {
+            medalArt.name = "conquest-task-medal-art";
+            alert.addChild(medalArt);
+          } else {
+            this.drawTaskAlert(alert.graphics, alertW, alertH, !portrait);
+          }
+        }
+        strip.addChild(alert);
+        const pill = new Laya.Sprite();
+        pill.name = "conquest-task-badge";
+        pill.mouseEnabled = false;
+        const pillX = portrait ? 49 : 70;
+        const pillY = portrait ? 11 : 17;
+        const pillW = portrait ? 79 : 62;
+        const pillH = portrait ? 35 : 28;
+        pill.size(pillW, pillH);
+        drawInkRoundRect(pill.graphics, 0, 0, pillW, pillH, 6, CONQUEST_COLORS.charcoalSoft, CONQUEST_COLORS.gold, 1.2, 93);
+        pill.pos(pillX, pillY);
+        strip.addChild(pill);
+        const badgeSize2 = portrait ? 26 : 20;
+        const badge2 = makeText2(data.badge, badgeSize2, CONQUEST_COLORS.goldBright, {
+          font: Fonts.title,
+          bold: true,
+          width: pillW,
+          align: "center",
+          height: badgeSize2 + 5
+        });
+        badge2.name = "conquest-task-badge-label";
+        badge2.pos(0, Math.round((pillH - badgeSize2 - 4) / 2));
+        badge2.mouseEnabled = false;
+        pill.addChild(badge2);
+        this.taskTexts.push(badge2);
+        const textX2 = portrait ? 148 : 152;
+        const textY = portrait ? 21 : 16;
+        const fontSize = portrait ? 23 : 24;
+        const line2 = `${data.title}\uFF1A${data.detail}${data.progress ? `\uFF08${data.progress}\uFF09` : ""}`;
+        const detail2 = makeText2(line2, fontSize, Palette.paperLight, {
+          font: Fonts.title,
+          bold: true,
+          width: Math.max(80, portrait ? strip.width - textX2 - 60 : 1042 - textX2 - 10),
+          height: fontSize + 8
+        });
+        detail2.name = "conquest-task-line";
+        detail2.scrollRect = new Laya.Rectangle(0, 0, Math.max(80, portrait ? strip.width - textX2 - 60 : 1042 - textX2 - 10), fontSize + 8);
+        detail2.pos(textX2, textY);
+        detail2.mouseEnabled = false;
+        strip.addChild(detail2);
+        this.taskTexts.push(detail2);
+        strip.graphics.drawRect(
+          textX2,
+          strip.height - 2,
+          Math.max(1, (strip.width - textX2 - (portrait ? 70 : 80)) * data.ratio),
+          2,
+          CONQUEST_COLORS.gold
+        );
+        const arrow2 = new Laya.Sprite();
+        arrow2.name = "conquest-task-arrow";
+        arrow2.size(16, 25);
+        arrow2.pos(portrait ? 1019 : 1046, portrait ? 18 : 16);
+        drawChromeLine(arrow2.graphics, 2, 3, 12, 12, CONQUEST_COLORS.goldBright, 2.4);
+        drawChromeLine(arrow2.graphics, 12, 12, 2, 22, CONQUEST_COLORS.goldBright, 2.4);
+        const arrowArt = conquestSkinImage(CONQUEST_SKIN_KEYS.taskArrowTight, 16, 25);
+        if (arrowArt) {
+          arrowArt.pos(0, 0);
+          arrowArt.mouseEnabled = false;
+          arrow2.addChild(arrowArt);
+        }
+        arrow2.mouseEnabled = false;
+        strip.addChild(arrow2);
+        this.taskOpenButton = strip;
+        return;
+      }
+      const badgeSize = compact ? 11 : 12;
       const badge = makeText2(data.badge, badgeSize, CONQUEST_COLORS.goldBright, {
         font: Fonts.title,
         bold: true,
-        width: compact ? 32 : wideTask ? 44 : 38,
+        width: compact ? 32 : 38,
         align: "center"
       });
       badge.pos(compact ? 10 : 14, Math.round((strip.height - badgeSize - 4) / 2));
       badge.mouseEnabled = false;
       strip.addChild(badge);
       this.taskTexts.push(badge);
-      const textX = compact ? 46 : wideTask ? 66 : 58;
-      const title = makeText2(data.title, compact ? 12 : wideTask ? 20 : 14, Palette.paperLight, {
+      const textX = compact ? 46 : 58;
+      const title = makeText2(data.title, compact ? 12 : 14, Palette.paperLight, {
         font: Fonts.title,
         bold: true,
         width: Math.max(80, strip.width - textX - (compact ? 28 : 48)),
@@ -55409,7 +56305,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       const detailText = compact && march.includes("\u884C\u519B") ? march : march.includes("\u884C\u519B") ? `${data.detail} \xB7 ${march}` : `${data.detail}${data.progress ? `\uFF08${data.progress}\uFF09` : ""}`;
       const detail = makeText2(
         detailText,
-        compact ? 10 : wideTask ? 15 : 12,
+        compact ? 10 : 12,
         CONQUEST_COLORS.parchmentDark,
         { width: Math.max(80, strip.width - textX - (compact ? 28 : 48), 0), height: compact ? 15 : 22 }
       );
@@ -55935,12 +56831,14 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       const header = hudHeaderData(save);
       const owner = hudOwnerData(save);
       const narrowDate = world.date.w < 120;
+      const singleDate = world.portrait ? world.width >= 900 : !this.mobile && !world.portrait && world.width >= 1024;
       const day = Math.floor(save.world.timeMinutes / 1440) + 1;
       if (this.clockText) {
         this.clockText.text = narrowDate ? `\u7B2C ${day} \u65E5` : header.date;
       }
       if (this.statusText) {
-        this.statusText.text = narrowDate ? header.date.replace(/^第 \d+ 日 · /, "") : header.dateSub;
+        this.statusText.text = singleDate ? "" : narrowDate ? header.date.replace(/^第 \d+ 日 · /, "") : header.dateSub;
+        this.statusText.visible = !singleDate;
       }
       const metrics = [...header.resources.slice(0, world.resources.length), header.troop];
       metrics.forEach((metric, index) => {
@@ -55954,8 +56852,9 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         if (label2 && label2.width > 2) label2.text = metric.label;
       });
       if (this.ownerNameText) this.ownerNameText.text = `${owner.banner} \xB7 ${owner.name}`;
+      if (this.ownerLevelText) this.ownerLevelText.text = owner.level;
       if (this.ownerMetaText) {
-        this.ownerMetaText.text = `${owner.level} \xB7 \u58F0\u671B ${owner.renown}`;
+        this.ownerMetaText.text = this.ownerLevelText ? `\u58F0\u671B ${owner.renown}` : `${owner.level} \xB7 \u58F0\u671B ${owner.renown}`;
         this.ownerMetaText.color = owner.renownEmpty ? CONQUEST_COLORS.muted : CONQUEST_COLORS.inkSoft;
       }
       if (this.ownerTroopText) {
