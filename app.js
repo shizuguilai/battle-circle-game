@@ -54169,29 +54169,43 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
       const wideText = card.width >= 280;
       const portraitHorizontal = card.width >= 700 && card.height < 170;
       const pad = compact ? 6 : 8;
-      const tokenSize = compact ? Math.min(card.height - 12, 48) : portraitHorizontal ? Math.min(card.height - 14, 100) : wideText ? Math.min(128, card.height - 20, Math.round(card.width * 0.39)) : Math.min(56, card.height - 16);
+      const originalVertical = wideText && !portraitHorizontal;
+      const tokenSize = compact ? Math.min(card.height - 12, 48) : portraitHorizontal ? Math.min(card.height - 14, 100) : wideText ? 128 : Math.min(56, card.height - 16);
+      const tokenW = originalVertical ? 101 : tokenSize;
+      const tokenH = originalVertical ? 88 : tokenSize;
+      const tokenX = originalVertical ? 10 : pad;
+      const tokenY = originalVertical ? 18 : Math.round((card.height - tokenH) / 2);
       const token = new Laya.Sprite();
       token.name = "conquest-target-token";
-      token.size(tokenSize, tokenSize);
-      token.pos(pad, Math.round((card.height - tokenSize) / 2));
+      token.size(tokenW, tokenH);
+      token.pos(tokenX, tokenY);
       token.mouseEnabled = false;
       const targetTexture = data.kind === "town" ? conquestSkinTexture(CONQUEST_SKIN_KEYS.townTarget) : null;
       if (targetTexture) {
         const img = new Laya.Image();
         img.source = targetTexture;
-        const fitW = Math.min(tokenSize, tokenSize * 129 / 89);
-        const fitH = fitW * 89 / 129;
+        const fitW = originalVertical ? tokenW : Math.min(tokenSize, tokenSize * 129 / 89);
+        const fitH = originalVertical ? tokenH : fitW * 89 / 129;
         img.size(fitW, fitH);
-        img.pos(Math.round((tokenSize - fitW) / 2), Math.round((tokenSize - fitH) / 2));
+        img.pos(Math.round((tokenW - fitW) / 2), Math.round((tokenH - fitH) / 2));
         img.mouseEnabled = false;
         token.addChild(img);
       } else if (data.kind === "town") {
-        drawTargetTokenFallback(token.graphics, tokenSize, tokenSize, "town");
+        drawTargetTokenFallback(token.graphics, tokenW, tokenH, "town");
       } else {
-        drawTargetTokenFallback(token.graphics, tokenSize, tokenSize, "village");
+        drawTargetTokenFallback(token.graphics, tokenW, tokenH, "village");
       }
       card.addChild(token);
-      const textX = pad + tokenSize + (compact ? 7 : 11);
+      if (originalVertical) {
+        const divider = new Laya.Sprite();
+        divider.name = "conquest-target-divider";
+        divider.mouseEnabled = false;
+        divider.size(card.width - 30, 1);
+        divider.pos(12, 120);
+        drawChromeLine(divider.graphics, 0, 0, card.width - 36, 0, CONQUEST_COLORS.copper, 1);
+        card.addChild(divider);
+      }
+      const textX = originalVertical ? 130 : pad + tokenSize + (compact ? 7 : 11);
       const textW = Math.max(
         50,
         card.width - textX - (compact || portraitHorizontal ? 28 : 18)
@@ -54234,15 +54248,15 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
           );
         });
       } else {
-        const startY = Math.max(
+        const startY = originalVertical ? 144 : Math.max(
           nameSize + metaSize + (wideText ? 24 : 22),
           Math.round(card.height * (wideText ? 0.45 : 0.36))
         );
-        const step = wideText ? 34 : 22;
+        const step = originalVertical ? 44 : wideText ? 34 : 22;
         const statsSize = wideText ? 20 : 13;
         const statsX = wideText ? 26 : textX;
         const statsTextX = statsX + (wideText ? 54 : 23);
-        const statsW = wideText ? card.width - statsTextX - 28 : Math.max(40, textW - 23);
+        const statsW = originalVertical ? 188 : wideText ? card.width - statsTextX - 28 : Math.max(40, textW - 23);
         data.stats.forEach((stat, index) => {
           const y = startY + index * step;
           this.addTargetStatIcon(index, statsX, y + 2, card, wideText ? 24 : 16, wideText ? 32 : 0);
@@ -54254,7 +54268,8 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
             y,
             statsW,
             false,
-            card
+            card,
+            originalVertical ? 22 : void 0
           );
         });
       }
@@ -54265,12 +54280,12 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         align: "right"
       });
       chevron.name = "conquest-target-chevron";
-      const chevronX = compact ? card.width - 22 : wideText ? card.width - 26 - 24 - 2 : card.width - 28;
+      const chevronX = compact ? card.width - 22 : originalVertical ? card.width - 26 - 24 - 2 : card.width - 28;
       chevron.pos(chevronX, Math.round((card.height - (compact ? 20 : 30)) / 2));
       chevron.mouseEnabled = false;
       card.addChild(chevron);
       if (data.progress) {
-        const progressW = compact ? Math.min(104, Math.round(card.width * 0.28)) : card.width - pad * 2 - (wideText ? 22 : 6);
+        const progressW = compact ? Math.min(104, Math.round(card.width * 0.28)) : card.width - pad * 2 - (originalVertical ? 20 : 6);
         const progress = makeText2(data.progress, compact ? 10 : portraitHorizontal ? 13 : 11, CONQUEST_COLORS.copper, {
           width: progressW,
           align: "right",
@@ -54279,7 +54294,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
         progress.name = "conquest-target-progress";
         progress.pos(
           compact ? card.width - 28 - progressW : pad,
-          compact ? 3 : card.height - (portraitHorizontal ? 20 : wideText ? 46 : 22)
+          compact ? 3 : originalVertical ? card.height - 21 : card.height - (portraitHorizontal ? 20 : 22)
         );
         progress.mouseEnabled = false;
         card.addChild(progress);
