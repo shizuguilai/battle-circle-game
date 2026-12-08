@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/assets/art_manifest.json
+  // assets/art_manifest.json
   var art_manifest_default = {
     designSize: [
       1600,
@@ -579,7 +579,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/assets/conquest_art_manifest.json
+  // assets/conquest_art_manifest.json
   var conquest_art_manifest_default = {
     version: 1,
     generatedBy: "tools/art/gen_conquest_art.py",
@@ -1104,6 +1104,70 @@
         transparent: true,
         anchor: "center",
         use: "transparent deckle/edge shadow for the map sheet; no text, no map content, no hit"
+      },
+      {
+        key: "terrain_coast_bay",
+        file: "assets/conquest_terrain/terrain_coast_bay.png",
+        frame: [
+          320,
+          332
+        ],
+        referenceSize: [
+          320,
+          332
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "top-left",
+        use: "conquest static terrain layer, sheet placement from terrain_placements.json"
+      },
+      {
+        key: "terrain_mountains_north_east",
+        file: "assets/conquest_terrain/terrain_mountains_north_east.png",
+        frame: [
+          345,
+          199
+        ],
+        referenceSize: [
+          345,
+          199
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "top-left",
+        use: "conquest static terrain layer, sheet placement from terrain_placements.json"
+      },
+      {
+        key: "terrain_mountains_gu_yan",
+        file: "assets/conquest_terrain/terrain_mountains_gu_yan.png",
+        frame: [
+          260,
+          205
+        ],
+        referenceSize: [
+          260,
+          205
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "top-left",
+        use: "conquest static terrain layer, sheet placement from terrain_placements.json"
+      },
+      {
+        key: "terrain_forest_north",
+        file: "assets/conquest_terrain/terrain_forest_north.png",
+        frame: [
+          300,
+          195
+        ],
+        referenceSize: [
+          300,
+          195
+        ],
+        sourceScale: 1,
+        transparent: true,
+        anchor: "top-left",
+        use: "conquest static terrain layer, sheet placement from terrain_placements.json"
       }
     ],
     nineSlice: {
@@ -1140,7 +1204,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/assets.ts
+  // src/assets.ts
   var EXT = /\.(?:png|jpe?g|webp)$/i;
   function keyOf(file) {
     const name = file.split("/").pop() ?? file;
@@ -1194,6 +1258,12 @@
     "hud_frame",
     "conquest_paper_tile",
     "conquest_map_paper_edge",
+    // Four shared terrain bitmaps: the map draws its complete vector fallback
+    // until the last one lands, then swaps to the full sheet layer. The river is a per-sheet vector pass, not a runtime bitmap.
+    "terrain_coast_bay",
+    "terrain_mountains_north_east",
+    "terrain_mountains_gu_yan",
+    "terrain_forest_north",
     "conquest_leather_tile",
     "conquest_paper_frame",
     "conquest_plate_dark",
@@ -1483,7 +1553,7 @@
     return (NINE_SLICE[key] ?? []).join(",");
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/boot/screen-profile.ts
+  // src/boot/screen-profile.ts
   var DESIGN_SPACE = Object.freeze({
     kind: "design",
     width: 1600,
@@ -1619,7 +1689,7 @@
     return space.kind === "design" ? `ui design ${space.width}x${space.height}` : `ui viewport ${space.width}x${space.height} ${space.orientation} (1u=1csspx)`;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/theme.ts
+  // src/theme.ts
   var Palette = {
     ink: "#2A1D16",
     inkSoft: "#3B2C22",
@@ -1671,7 +1741,7 @@
   };
   var DESIGN = { width: 1600, height: 900 };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/draw/text.ts
+  // src/draw/text.ts
   function makeText(text2, x, y, width, fontSize, color, options = {}) {
     const label2 = new Laya.Text();
     label2.text = text2;
@@ -1691,7 +1761,7 @@
     return label2;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/boot/LoadingScreen.ts
+  // src/boot/LoadingScreen.ts
   var BAR_WIDTH = 520;
   var BAR_HEIGHT = 16;
   var BAR_X = (DESIGN.width - BAR_WIDTH) / 2;
@@ -1859,7 +1929,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/boot/render-resolution.ts
+  // src/boot/render-resolution.ts
   var DESIGN_CANVAS = Object.freeze({ width: 1600, height: 900 });
   var MAX_RENDER_PIXELS = 83e5;
   var MAX_RENDER_DPR = 2;
@@ -1984,7 +2054,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/debug-hook.ts
+  // src/debug-hook.ts
   function installDebugHook() {
     const layaVersion = typeof Laya === "undefined" ? "engine-not-loaded" : Laya.LayaEnv.version;
     const hook = {
@@ -2002,7 +2072,7 @@
     return window.__game;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/audio/sound.ts
+  // src/audio/sound.ts
   var SOUND_URLS = Object.freeze({
     block: "assets/audio/block.wav",
     clash: "assets/audio/clash.wav",
@@ -2304,7 +2374,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/math.ts
+  // src/core/math.ts
   function sub(a, b) {
     return { x: a.x - b.x, y: a.y - b.y };
   }
@@ -2402,7 +2472,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/draw/handdrawn.ts
+  // src/draw/handdrawn.ts
   function rng(seed) {
     return mulberry32(seed >>> 0);
   }
@@ -2486,7 +2556,7 @@
     return points;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/draw/hero-pattern.ts
+  // src/draw/hero-pattern.ts
   var HERO_PATTERN_IDS = ["sword", "shield", "wind", "hammer"];
   var HERO_PATTERN_LABELS = {
     sword: "\u5251\u5FBD",
@@ -2675,7 +2745,7 @@
     else drawSword(g, brush);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/types.ts
+  // src/economy/types.ts
   var ECONOMY_VERSION = 1;
   var ECONOMY_STORAGE_KEY = "battle_circle.economy.v1";
   var MAX_COINS = 1e6;
@@ -2688,7 +2758,7 @@
   var WAREHOUSE_MAX_ROWS = 1e3;
   var WAREHOUSE_LAYOUT_VERSION = 2;
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/slots.ts
+  // src/economy/slots.ts
   var EQUIPMENT_SLOTS = [
     "weapon",
     "weapon2",
@@ -2730,7 +2800,7 @@
     return ids;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/people-containers.ts
+  // src/core/people-containers.ts
   var MAX_POCKET_OWNER_INDEX = 999999;
   var BUILTIN_POCKET_PREFIX = "builtin-pocket-";
   var POCKET_COLUMNS = 4;
@@ -2771,7 +2841,7 @@
     return width === 1 && height === 1;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/owners.ts
+  // src/economy/owners.ts
   var LIGHT_SOLDIER_POCKET_BASE = 3;
   var GUARD_SOLDIER_POCKET_BASE = 15;
   var SOLDIERS_PER_KIND = 12;
@@ -2835,7 +2905,7 @@
     return soldierById(state, owner.soldierId)?.loadout ?? null;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/config.ts
+  // src/core/config.ts
   function defaultUnitParams(side) {
     return {
       maxHp: 100,
@@ -2891,7 +2961,7 @@
   };
   var SPAWN_DISTANCE_RATIO = 0.15;
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/minions.ts
+  // src/game/minions.ts
   var MINION_COUNTS = [0, 4, 8, 12];
   var MINION_COUNT_MAX = 12;
   var DEFAULT_MINION_COUNT = 8;
@@ -2968,7 +3038,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/durability.ts
+  // src/economy/durability.ts
   var DURABILITY_MAX = 100;
   var DURABILITY_CAP_FLOOR = 1;
   var WEAR_PER_RUN = 8;
@@ -3060,7 +3130,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/catalog.ts
+  // src/economy/catalog.ts
   var GEAR_NAME_MAX = 24;
   var HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
   var QUALITY_META = {
@@ -3434,7 +3504,7 @@
     });
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/footprints.ts
+  // src/economy/footprints.ts
   var LEGACY_FOOTPRINTS = {
     // Canonical gearPaint orientation: blades run along +X, so swords are wide.
     "straight-sword": { width: 2, height: 1 },
@@ -3478,7 +3548,7 @@
     return people?.medicine ? people.medicine.heal : null;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/util.ts
+  // src/economy/util.ts
   var SAFE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
   var UNSAFE_OBJECT_KEYS = /* @__PURE__ */ new Set([
     "__proto__",
@@ -3523,7 +3593,7 @@
     return { ok: true, state: cloneJson(state), ...extra };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/containers.ts
+  // src/economy/containers.ts
   function cellKey(x, y) {
     return `${x},${y}`;
   }
@@ -3737,7 +3807,7 @@
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/warehouse.ts
+  // src/economy/warehouse.ts
   function nonWarehouseIds(state) {
     const ids = allEquippedIds(state.loadouts, state.soldierLoadouts);
     for (const id of containedItemIds(state)) ids.add(id);
@@ -4150,7 +4220,7 @@
     return success(next);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/gearStats.ts
+  // src/core/gearStats.ts
   var GEAR_PARAM_KEYS = [
     "maxHp",
     "moveSpeed",
@@ -4189,7 +4259,7 @@
     return clampGearParams(out);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/inventory.ts
+  // src/economy/inventory.ts
   function lockedIds(state) {
     return new Set(state.pendingRun?.lockedPlayerItemIds ?? []);
   }
@@ -4534,7 +4604,7 @@
     return success(next, { item: cloneJson(item) });
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/equipment.ts
+  // src/economy/equipment.ts
   function gearStatParts(raw) {
     const validated = validateBlueprint(raw);
     if (!validated.ok) return [];
@@ -4738,7 +4808,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/soldiers.ts
+  // src/economy/soldiers.ts
   function clampCount2(count) {
     if (!Number.isFinite(count)) return 0;
     return Math.max(0, Math.min(SOLDIERS_PER_KIND, Math.trunc(count)));
@@ -4910,7 +4980,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/auto-equip.ts
+  // src/economy/auto-equip.ts
   var AUTO_EQUIP_SLOT_ORDER = [
     "weapon",
     "shield",
@@ -5076,7 +5146,7 @@
     return success(next, { message, item: cloneJson(item) });
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/minion-loot.ts
+  // src/economy/minion-loot.ts
   var MAX_MINION_LOOT = 2;
   function hashString(value) {
     let hash = 2166136261;
@@ -5148,7 +5218,7 @@
     return { items, byUnitSlot };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/encounter.ts
+  // src/economy/encounter.ts
   var ENCOUNTER_SLOTS = 3;
   var FIRST_ENCOUNTER_SEED = 7331;
   var ENCOUNTER_BUDGET = 720;
@@ -5416,7 +5486,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/battlefield-types.ts
+  // src/core/battlefield-types.ts
   var BATTLEFIELD_GENERATOR_VERSION = 2;
   var BATTLEFIELD_MAX_PROPS = 160;
   var BATTLEFIELD_MAX_OBSTACLES = 120;
@@ -5773,7 +5843,7 @@
     return errors;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/peopleShieldGeometry.ts
+  // src/core/peopleShieldGeometry.ts
   var SHIELD_VARIANTS = Object.freeze([
     "round-shield",
     "tower-shield",
@@ -5854,7 +5924,7 @@
     return frozen;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/tactical.ts
+  // src/core/tactical.ts
   function nonEmpty(value) {
     return typeof value === "string" && value.length > 0;
   }
@@ -5947,7 +6017,7 @@
     return slots;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/skirmish.ts
+  // src/core/skirmish.ts
   var DEFAULT_HERO_ARROWS = 12;
   var DEFAULT_MINION_ARROWS = 6;
   var MAX_PEOPLE_ARROWS = 30;
@@ -9303,7 +9373,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/people-adapter.ts
+  // src/economy/people-adapter.ts
   var LOADOUT_SLOTS = [
     "weapon",
     "weapon2",
@@ -9465,7 +9535,7 @@
     return { items, units: units.units, ...consumed.size === 0 ? {} : { consumedItemIds: [...consumed] } };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/repair.ts
+  // src/economy/repair.ts
   function lockedIds2(state) {
     return new Set(state.pendingRun?.lockedPlayerItemIds ?? []);
   }
@@ -9521,7 +9591,7 @@
     return repairItems(state, [itemId]);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/state.ts
+  // src/economy/state.ts
   function emptyWarehouseLayout() {
     return {
       columns: WAREHOUSE_COLUMNS,
@@ -9588,7 +9658,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/storage.ts
+  // src/economy/storage.ts
   var HERO_RANGE_KEYS = [
     "maxHp",
     "moveSpeed",
@@ -10812,7 +10882,7 @@
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/geometry.ts
+  // src/core/geometry.ts
   var GEOMETRY = {
     /** hull = radius + hullMargin; shield outer rim == hull. */
     hullMargin: 1,
@@ -10954,7 +11024,7 @@
     return ((point.x - blade.tx) * dx + (point.y - blade.ty) * dy) / lenSq;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/simulation.ts
+  // src/core/simulation.ts
   var STEP = 1 / 240;
   var TIME_EPS2 = 1e-9;
   var ZERO_EPS = 1e-12;
@@ -11853,7 +11923,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/core/types.ts
+  // src/core/types.ts
   function clonePeopleLoadout(loadout) {
     return {
       items: loadout.items.map((item) => ({
@@ -11891,7 +11961,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/types.ts
+  // src/game/types.ts
   var SIDE_BY_TEAM = { 0: "blue", 1: "red" };
   function battleGameMode(setup) {
     return setup.gameMode === "people" ? "people" : "balls";
@@ -12101,7 +12171,7 @@
     return battleGameMode(setup) === "people" ? new Skirmish(createSkirmishConfig(setup)) : new Simulation(setupToConfig(setup));
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/run.ts
+  // src/economy/run.ts
   var MAX_HEROES2 = 3;
   var SLOT_KEYS2 = ["weapon", "shield", "charm"];
   function validSeed(seed) {
@@ -13369,7 +13439,7 @@
     return state.pendingRun ? cloneJson(state.pendingRun) : void 0;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/tidy.ts
+  // src/economy/tidy.ts
   var SLOT_KEYS3 = ["weapon", "shield", "charm"];
   function cellKey3(x, y) {
     return `${x},${y}`;
@@ -13633,7 +13703,7 @@
     return success(next);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/economy/store.ts
+  // src/economy/store.ts
   function resultFromLoad(loaded) {
     return loaded.state;
   }
@@ -13791,7 +13861,7 @@
     return new EconomyStore(storage);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/heroes/catalog.ts
+  // src/heroes/catalog.ts
   var HERO_STORAGE_KEY = "battle_circle.heroes.v1";
   var HERO_TEXT_LIMITS = {
     id: 64,
@@ -14085,7 +14155,7 @@
     return cloneParams(hero.params);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/audio/crowd-policy.ts
+  // src/audio/crowd-policy.ts
   var CrowdCuePolicy = class {
     constructor(random = Math.random, minGapMs = 2200, jitterMs = 900) {
       this.random = random;
@@ -14133,7 +14203,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/draw.ts
+  // src/game/draw.ts
   var DEG = Math.PI / 180;
   var RAD_TO_DEG = 180 / Math.PI;
   function clamp012(v) {
@@ -14177,7 +14247,7 @@
     return `${mm}:${ss < 10 ? "0" : ""}${ss}`;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/horseArt.ts
+  // src/game/horseArt.ts
   var WARHORSE_GLYPH_WIDTH = 72;
   var WARHORSE_GLYPH_HEIGHT = 48;
   function paintWarhorseGlyph(g, width, height, bodyColor = "#7A4A2C", clothColor = Palette.blue.shield) {
@@ -14244,7 +14314,7 @@
     g.drawLines(px(47), py(34), pts([47, 34, 46, 41]), Palette.paperLight, Math.max(0.6, line2 * 0.7));
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearCanonical.ts
+  // src/game/gearCanonical.ts
   var CANONICAL_MATERIALS = {
     ink: Palette.ink,
     inkSoft: Palette.inkSoft,
@@ -15191,7 +15261,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/peopleHandShape.ts
+  // src/game/peopleHandShape.ts
   var FIST_CONTACT_X = 2.4;
   var FIST_OUTLINE = Object.freeze([
     -1.95,
@@ -15243,7 +15313,7 @@
     return FIST_CREASES.map((crease) => transformFistPoints(crease, transform));
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/localImpact.ts
+  // src/game/fx/localImpact.ts
   var ZERO_POSE = Object.freeze({
     active: false,
     x: 0,
@@ -15365,7 +15435,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/PersonView.ts
+  // src/game/PersonView.ts
   var HIT_FLASH_TIME = 0.14;
   var HIT_FLASH_ALPHA = 0.85;
   var HIT_SHAKE_TIME = 0.2;
@@ -16999,7 +17069,7 @@
     ].join("|");
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/battlefield-view.ts
+  // src/game/battlefield-view.ts
   var BATTLEFIELD_TERRAIN_LABELS = {
     plains: "\u5E73\u539F",
     forest: "\u68EE\u6797",
@@ -18403,7 +18473,7 @@
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/crowd/routes.ts
+  // src/game/crowd/routes.ts
   var GATE_ANGLE_DEG = art_manifest_default.arenas.circle.gateAngleDeg;
   var GATE_AISLE_HALF_DEG = 8;
   var OUTSIDE_MARGIN = 30;
@@ -18529,7 +18599,7 @@
     return { x: last.x, y: last.y };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/crowd/seats.ts
+  // src/game/crowd/seats.ts
   var CROWD_MIN = 60;
   var CROWD_MAX = 100;
   var WIDTH = 1600;
@@ -18639,7 +18709,7 @@
     return pool.slice(0, limit).map((entry) => entry.index);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/crowd/living.ts
+  // src/game/crowd/living.ts
   var FADE_DISTANCE = 34;
   var CrowdLife = class {
     constructor(arena, seats, seed, options = {}) {
@@ -18759,7 +18829,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/CrowdLayer.ts
+  // src/game/CrowdLayer.ts
   var CLOTHES = [
     Palette.blue.body,
     Palette.blue.shieldDark,
@@ -19191,7 +19261,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/DebugLayer.ts
+  // src/game/DebugLayer.ts
   var CONTACT_LIFE = 0.5;
   var DebugLayer = class {
     constructor() {
@@ -19308,7 +19378,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/Decals.ts
+  // src/game/fx/Decals.ts
   var DECAL_SIZE = 128;
   var DEFAULT_CAP = 60;
   var DecalLayer = class {
@@ -19378,7 +19448,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/DeathGhost.ts
+  // src/game/fx/DeathGhost.ts
   var GHOST_HOLD_SECONDS = 0.3;
   var GHOST_LIFE_SECONDS = 1.8;
   var GHOST_ALPHA = 0.38;
@@ -19449,7 +19519,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/FxLayer.ts
+  // src/game/fx/FxLayer.ts
   var FxLayer = class {
     constructor(decals) {
       this.decals = decals;
@@ -19749,7 +19819,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/fx/PersonFx.ts
+  // src/game/fx/PersonFx.ts
   var LABEL_POOL_LIMIT = 16;
   var SPARK_POOL_LIMIT = 48;
   function personEffectScale(radius) {
@@ -19944,7 +20014,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/Hud.ts
+  // src/game/Hud.ts
   var BAR_W = 240;
   var BAR_H = 22;
   var BAR_Y2 = 33;
@@ -20348,7 +20418,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/battle-camera.ts
+  // src/game/battle-camera.ts
   var BATTLE_CAMERA_OVERVIEW_ZOOM = 1;
   var BATTLE_CAMERA_MAX_ZOOM = 2.4;
   var BATTLE_CAMERA_FOLLOW_SCREEN_ZOOM = 1.05;
@@ -20603,7 +20673,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/TacticalOverlay.ts
+  // src/game/TacticalOverlay.ts
   var SQUAD_COLOUR = {
     infantry: Palette.blue.hp,
     archer: Palette.good,
@@ -20814,7 +20884,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearArt.ts
+  // src/game/gearArt.ts
   var SLOT_KIND2 = {
     weapon: "blade",
     shield: "shield",
@@ -21160,7 +21230,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearPaint.ts
+  // src/game/gearPaint.ts
   var GEAR_AT_ORIGIN = Object.freeze({
     x: 0,
     y: 0,
@@ -21256,7 +21326,7 @@
     return true;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/swordTrail.ts
+  // src/game/swordTrail.ts
   var SWORD_TRAIL = {
     life: 0.16,
     maxSpan: 24,
@@ -21359,7 +21429,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/UnitView.ts
+  // src/game/UnitView.ts
   var BODY_RADIUS_PX = unit.bodyRadiusPx;
   var HIT_FLASH_TIME2 = 0.15;
   var BLOCK_FLASH_TIME2 = 0.12;
@@ -21905,7 +21975,7 @@
     ].join("|");
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/BattleView.ts
+  // src/game/BattleView.ts
   var MAX_ADVANCE_CHUNK = 0.05;
   var DASH_CUE_LIFE = 0.34;
   var HEAL_CUE_LIFE = 0.56;
@@ -23636,7 +23706,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/types.ts
+  // src/conquest/types.ts
   var CONQUEST_VERSION = 1;
   var CONQUEST_STORAGE_KEY = "battle_circle.conquest.v1";
   var CONQUEST_MAP_WIDTH = 2400;
@@ -23671,7 +23741,7 @@
   var TOWN_INCOME = 50;
   var VICTORY_CAPITALS = 3;
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/catalog.ts
+  // src/conquest/catalog.ts
   var STARTING_SETTLEMENT_ID = "qinghe";
   var CONQUEST_FACTIONS = {
     neutral: { id: "neutral", name: "\u4E2D\u7ACB\u6751\u9547", shortName: "\u4E2D\u7ACB", color: "#8B8F7A", enemy: false },
@@ -24063,7 +24133,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/recruitment.ts
+  // src/conquest/recruitment.ts
   var RECRUIT_POOL_CAPACITY = {
     village: 3,
     town: 5,
@@ -24532,7 +24602,7 @@
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/scouting.ts
+  // src/conquest/scouting.ts
   var SCOUT_CELL_SIZE = 300;
   var SCOUT_MAX_LEVEL = 3;
   var SCOUT_LEVEL_XP = [0, 3, 8, 16];
@@ -24858,7 +24928,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/state.ts
+  // src/conquest/state.ts
   var CONQUEST_MESSAGE_LIMIT = 40;
   function conquestSeedOrDefault(seed) {
     if (typeof seed === "number" && Number.isFinite(seed)) {
@@ -25112,7 +25182,7 @@
     return settlementIncome(kind);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/encumbrance.ts
+  // src/conquest/encumbrance.ts
   var CONQUEST_CARRY_BASE_KG = 30;
   var CONQUEST_CARRY_PER_SOLDIER_KG = 8;
   var CONQUEST_CARRY_MOUNT_KG = 60;
@@ -25315,7 +25385,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/display.ts
+  // src/conquest/display.ts
   var CONQUEST_MINUTES_PER_SECOND = 24;
   function marchDisplayRate(save) {
     return conquestMarchSpeed(save) * CONQUEST_MINUTES_PER_SECOND * conquestSpeedScale(save);
@@ -25428,7 +25498,7 @@
     return { displaySeconds, playerSpeed, player, parties };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/trade.ts
+  // src/conquest/trade.ts
   var CONQUEST_TRADE_CATEGORIES = [
     { key: "all", label: "\u5168\u90E8" },
     { key: "weapon", label: "\u6B66\u5668" },
@@ -26116,7 +26186,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/world.ts
+  // src/conquest/world.ts
   var MAX_WOUND_MINUTES = 7 * 24 * 60;
   var ENCOUNTER_COOLDOWN_MINUTES = 6 * 60;
   var SAFE_REST_MINUTES = 6 * 60;
@@ -26975,7 +27045,7 @@
     );
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/save.ts
+  // src/conquest/save.ts
   var MemoryStorage = class {
     constructor() {
       this.values = /* @__PURE__ */ new Map();
@@ -27531,7 +27601,7 @@
     return JSON.parse(JSON.stringify(save));
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/terrain-regions.ts
+  // src/conquest/terrain-regions.ts
   var CONQUEST_RIVER_LINES = [
     { from: { x: 420, y: 90 }, to: { x: 540, y: 300 }, width: 10, amp: 5, segments: 8, seed: 41 },
     { from: { x: 540, y: 300 }, to: { x: 830, y: 430 }, width: 8, amp: 4, segments: 7, seed: 42 },
@@ -27642,7 +27712,7 @@
     return kind === "village" ? "village" : kind === "town" ? "town" : "fortress";
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/battlefield.ts
+  // src/conquest/battlefield.ts
   var BATTLEFIELD_CELL_SIZE = 300;
   var BATTLEFIELD_ROAD_WIDTH = 128;
   var BATTLEFIELD_BOUNDS = { x: 0, y: 0, w: 1760, h: 1e3 };
@@ -28230,7 +28300,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/people-setup.ts
+  // src/app/people-setup.ts
   var PEOPLE_HERO_INDEX = 0;
   function containerSourcesFromProfile(profile) {
     const out = [];
@@ -28744,7 +28814,7 @@
     );
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/battle-adapter.ts
+  // src/conquest/battle-adapter.ts
   var MAX_DEPLOYED = PARTY_CAPACITY_MAX;
   var MAX_ENEMY_ITEMS = 12;
   var MAX_ENEMY_TOTAL = 12;
@@ -29320,7 +29390,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/conquest/store.ts
+  // src/conquest/store.ts
   var AUTOSAVE_REAL_SECONDS = 1;
   function cloneSave2(save) {
     return JSON.parse(JSON.stringify(save));
@@ -29576,7 +29646,7 @@
     return new ConquestStoreImpl(storage, seed);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/touch-scroll.ts
+  // src/ui/kit/touch-scroll.ts
   var TouchScroll = class {
     constructor(options) {
       this.offsetValue = 0;
@@ -29654,7 +29724,7 @@
     return Number.isFinite(value) ? value : 0;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/ink.ts
+  // src/ui/kit/ink.ts
   function drawInkRoundRect(g, x, y, w, h, radius, fill, stroke, lineWidth = 1.5, seed = 5) {
     const base = roundedRectPoints(x, y, w, h, radius);
     if (fill) g.drawPoly(0, 0, base, fill);
@@ -29668,7 +29738,7 @@
     g.drawRoundRect(x, y, w, h, radius, radius, radius, radius, null, Palette.frameLine, 1);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/people-gear-glyph.ts
+  // src/ui/kit/people-gear-glyph.ts
   function publicRole(role) {
     if (role.startsWith("blade")) return "blade";
     if (role.startsWith("fuller")) return "fuller";
@@ -29793,7 +29863,7 @@
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/person-preview.ts
+  // src/ui/kit/person-preview.ts
   function legacyVisual(equipment, slot) {
     const acceptedKinds = slot === "weapon" ? ["blade", "bow"] : [slot];
     const found = equipment.find(
@@ -29973,7 +30043,7 @@
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/unit-preview.ts
+  // src/ui/kit/unit-preview.ts
   function drawUnitPreview(g, cx, cy, params, side, scale, pattern = "sword", equipment = []) {
     const accent = side === "blue" ? Palette.blue : Palette.red;
     const s = Number.isFinite(scale) && scale > 0 ? scale : 1;
@@ -29999,7 +30069,7 @@
     return Math.max(0.2, Math.min(0.72, (height / 2 - 3) / Math.max(1, verticalReach)));
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/hall-preview.ts
+  // src/ui/screens/hall-preview.ts
   function drawHallUnit(g, cx, cy, params, side, height, pattern, equipment, mode = "balls", weapon = "fist") {
     if (mode === "people") {
       const s2 = Math.max(0.2, Math.min(2.2, height / 145));
@@ -30010,7 +30080,7 @@
     drawUnitPreview(g, cx, cy, params, side, s, pattern, equipment);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/text.ts
+  // src/ui/kit/text.ts
   function makeText2(text2, size, color, options = {}) {
     const label2 = new Laya.Text();
     label2.text = text2;
@@ -30034,7 +30104,7 @@
     return label2;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/button.ts
+  // src/ui/kit/button.ts
   var Button = class {
     constructor(text2, options) {
       this.view = new Laya.Sprite();
@@ -30183,7 +30253,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/panel.ts
+  // src/ui/kit/panel.ts
   var Panel = class {
     constructor(width, height, options = {}) {
       this.view = new Laya.Sprite();
@@ -30228,7 +30298,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/confirm-dialog.ts
+  // src/ui/screens/confirm-dialog.ts
   var ZERO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
   function readCssSafeInsets() {
     if (typeof document === "undefined" || !document.body) return ZERO_INSETS;
@@ -30417,7 +30487,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/hall-people-prep.ts
+  // src/ui/screens/hall-people-prep.ts
   var PEOPLE_PREP_SLOTS = [
     "head",
     "armor",
@@ -30470,7 +30540,7 @@
     return PEOPLE_SLOT_LABELS[slot] ?? slot;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearIcons.ts
+  // src/game/gearIcons.ts
   var SLOT_KIND3 = {
     weapon: "blade",
     shield: "shield",
@@ -30646,7 +30716,7 @@
     return Math.max(0.01, scale);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/gear-icon.ts
+  // src/ui/kit/gear-icon.ts
   function icoBox(size) {
     return {
       width: Math.max(16, Math.round(typeof size === "number" ? size : size.width)),
@@ -30743,7 +30813,7 @@
     return root;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/repair-preview.ts
+  // src/ui/kit/repair-preview.ts
   var PANEL_WIDTH = 640;
   var PANEL_HEIGHT = 394;
   function durabilityLine(quote) {
@@ -30888,7 +30958,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/warehouse-action-bar.ts
+  // src/ui/kit/warehouse-action-bar.ts
   var WAREHOUSE_ACTION_BAR_HEIGHT = 76;
   var WAREHOUSE_ACTION_BUTTON_MAX_WIDTH = 240;
   var WAREHOUSE_CANCEL_WIDTH = 100;
@@ -30968,7 +31038,7 @@
     return { ids, count: ids.length, total };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/warehouse-boxes.ts
+  // src/ui/kit/warehouse-boxes.ts
   var WAREHOUSE_BOX_CARD_HEIGHT = 126;
   var WAREHOUSE_BOX_ROW_PITCH = 134;
   var WAREHOUSE_BOX_ORGANIZE_SIZE = 20;
@@ -31130,7 +31200,7 @@
     return boxes.filter((box) => box.purchased && chosen.has(box.id)).map((box) => box.id);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/warehouse-grid-geometry.ts
+  // src/ui/kit/warehouse-grid-geometry.ts
   function warehouseGridMetrics(width, columns, requestedCell, gutter = 12) {
     const cols = Math.max(1, Math.round(columns));
     const available = Math.max(1, Math.round(width) - Math.max(0, Math.round(gutter)));
@@ -31195,7 +31265,7 @@
     return { x, y };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/warehouse-grid-view.ts
+  // src/ui/kit/warehouse-grid-view.ts
   var WarehouseGridView = class {
     constructor(options) {
       this.view = new Laya.Sprite();
@@ -31541,7 +31611,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-loadout-layout.ts
+  // src/ui/screens/people/people-loadout-layout.ts
   var PEOPLE_EQUIP_SLOT_ORDER = [
     "head",
     "armor",
@@ -31760,7 +31830,7 @@
     return roster.slice(start, start + PEOPLE_ROSTER_PAGE_SIZE);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/modes.ts
+  // src/game/modes.ts
   var DEFAULT_PEOPLE_WEAPONS = {
     blue: ["melee", "melee", "bow"],
     red: ["melee", "bow", "melee"]
@@ -31809,7 +31879,7 @@
     return gameModeDefinition(mode).name;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/icon-button.ts
+  // src/ui/kit/icon-button.ts
   var IconButton = class {
     constructor(iconKey, options = {}) {
       this.view = new Laya.Sprite();
@@ -31906,7 +31976,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/slider.ts
+  // src/ui/kit/slider.ts
   var ROW_HEIGHT = 40;
   var LABEL_WIDTH = 84;
   var TRACK_START = 88;
@@ -32069,7 +32139,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/segmented.ts
+  // src/ui/kit/segmented.ts
   var ROW_HEIGHT2 = 40;
   var DEFAULT_LABEL_WIDTH = 84;
   var TRACK_INSET = 4;
@@ -32190,7 +32260,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/toggle.ts
+  // src/ui/kit/toggle.ts
   var ROW_HEIGHT3 = 40;
   var LABEL_WIDTH2 = 84;
   var SWITCH_X = 88;
@@ -32274,7 +32344,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/shop-item-art.ts
+  // src/ui/kit/shop-item-art.ts
   var SHOP_ART_WIDTH = 640;
   var SHOP_ART_HEIGHT = 480;
   function asset(baseId, stem) {
@@ -32400,7 +32470,7 @@
     return root;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-drag-guide.ts
+  // src/ui/screens/people/people-drag-guide.ts
   var PENDING_ITEM_REASON = "\u6218\u5229\u54C1\u5C40\u5F85\u7ED3\u7B97\uFF1A\u643A\u5E26\u88C5\u5907\u5DF2\u9501\u5B9A\uFF0C\u5B8C\u6210\u6216\u653E\u5F03\u672C\u5C40\u540E\u624D\u80FD\u66F4\u6362\u3002";
   var PENDING_SLOT_REASON = "\u8BE5\u69FD\u88C5\u5907\u5DF2\u9501\u5B9A\u5728\u672C\u8F6E\u98CE\u9669\u5BF9\u6218\u4E2D\uFF0C\u7ED3\u7B97\u524D\u4E0D\u80FD\u66FF\u6362\u3002";
   function slotPlan(slot, gearSlot, gear, containers, locked, itemId) {
@@ -32567,7 +32637,7 @@
     return { valid: true, text: `\u677E\u624B\u653E\u5165${PEOPLE_CONTAINER_TITLES[kind]}\u3002` };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-owner.ts
+  // src/ui/screens/people/people-owner.ts
   function heroOwner(heroIndex = 0) {
     return { kind: "hero", heroIndex };
   }
@@ -32582,7 +32652,7 @@
     return `${SOLDIER_KIND_LABELS[kind]} #${slot + 1}`;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-loadout-view.ts
+  // src/ui/screens/people/people-loadout-view.ts
   function fitText(text2, max) {
     return text2.length <= max ? text2 : `${text2.slice(0, Math.max(0, max - 1))}\u2026`;
   }
@@ -33399,7 +33469,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/people/people-warehouse-column.ts
+  // src/ui/screens/people/people-warehouse-column.ts
   var FILTERS = [
     { key: "all", label: "\u5168\u90E8" },
     { key: "bow", label: "\u6B66\u5668" },
@@ -34102,7 +34172,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/warehouse-screen.ts
+  // src/ui/screens/warehouse-screen.ts
   var SLOTS = ["weapon", "shield", "charm"];
   var SLOT_LABELS2 = {
     weapon: "\u6B66\u5668",
@@ -36387,7 +36457,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/campaign-owner-port.ts
+  // src/ui/screens/conquest/campaign-owner-port.ts
   function resultOf(result) {
     return { ok: result.ok, ...result.message === void 0 ? {} : { message: result.message } };
   }
@@ -36522,7 +36592,7 @@
     return item ? canPlaceWarehouseItem(economy, item, { x, y }) : false;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-world-layout.ts
+  // src/ui/screens/conquest/conquest-world-layout.ts
   var ZERO_WORLD_INSETS = Object.freeze({
     top: 0,
     right: 0,
@@ -36870,7 +36940,7 @@
     return a.mobile === b.mobile && a.width === b.width && a.height === b.height && a.portrait === b.portrait && a.map.x === b.map.x && a.map.y === b.map.y && a.map.w === b.map.w && a.map.h === b.map.h && a.target.x === b.target.x && a.target.y === b.target.y && a.navItems[0]?.rect.y === b.navItems[0]?.rect.y;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-style.ts
+  // src/ui/screens/conquest/conquest-style.ts
   var CONQUEST_UI_MIN_FONT = 15;
   var CONQUEST_COLORS = {
     night: "#181614",
@@ -36948,6 +37018,15 @@
     partyNameFont: 16,
     partyNameY: 22,
     playerNameY: -76
+  };
+  var CONQUEST_MAP_LABELS_REFERENCE = {
+    townNameFont: 22,
+    townNameY: -96,
+    townDetailFont: 15,
+    townDetailY: 26,
+    partyNameFont: 18,
+    partyNameY: 28,
+    playerNameY: -96
   };
   var DESIGN_FONTS = {
     body: 16,
@@ -37106,7 +37185,7 @@
     return a.mobile === b.mobile && a.panel.w === b.panel.w && a.panel.h === b.panel.h;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-intel.ts
+  // src/ui/screens/conquest/conquest-intel.ts
   function partyIntelFor(save, partyIdOrPlayerId) {
     return partyIntel(save, partyIdOrPlayerId);
   }
@@ -37248,7 +37327,7 @@
     return lines;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-hud-data.ts
+  // src/ui/screens/conquest/conquest-hud-data.ts
   function fmtDay(save) {
     const minutes = Math.max(0, Math.trunc(save.world.timeMinutes));
     const day = worldDay(save);
@@ -37461,7 +37540,7 @@
     return eta.length > 0 ? `\u884C\u519B\u4E2D \u2192 ${target} \xB7 ${eta}` : `\u884C\u519B\u4E2D \u2192 ${target}`;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-art.ts
+  // src/ui/screens/conquest/conquest-art.ts
   function drawChromeLine(g, x1, y1, x2, y2, color, width = 1) {
     g.drawLines(0, 0, [x1, y1, x2, y2], color, width);
   }
@@ -37631,7 +37710,7 @@
     g.drawRect(w * 0.43, h * 0.58, w * 0.14, h * 0.25, CONQUEST_COLORS.inkSoft, CONQUEST_COLORS.ink, 1);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-view.ts
+  // src/ui/screens/conquest/conquest-view.ts
   var BATTLE_FIT_MARGIN = 64;
   function battleBoundsOf(arena, margin = BATTLE_FIT_MARGIN) {
     if (arena.kind === "circle") {
@@ -37800,7 +37879,7 @@
     return troop.tier * 2;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/campaign-drawers.ts
+  // src/ui/screens/conquest/campaign-drawers.ts
   var CAMPAIGN_DRAWER_TITLES = {
     character: { title: "\u89D2\u8272", subtitle: "\u6218\u5F79\u6307\u6325\u5B98\u7684\u771F\u5B9E\u6210\u957F\u4E0E\u88C5\u5907" },
     army: { title: "\u90E8\u961F", subtitle: "\u53EA\u5217\u51FA\u5DF2\u5F81\u53EC\u7684\u4E16\u754C\u961F\u4F0D" },
@@ -39021,7 +39100,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-art-types.ts
+  // src/ui/screens/conquest/map-art-types.ts
   var MAP_ART_MIN_HIT = 44;
   var SETTLEMENT_ART_SIZE = {
     village: { width: 60, height: 40, pole: 31, banner: 15, ring: 30 },
@@ -39152,7 +39231,7 @@
     return isCapital ? "capital" : kind;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-art-geometry.ts
+  // src/ui/screens/conquest/map-art-geometry.ts
   function hashSeed(...parts) {
     let hash = 2166136261;
     for (const part of parts) {
@@ -39447,7 +39526,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-art-terrain.ts
+  // src/ui/screens/conquest/map-art-terrain.ts
   var ROAD_ART_WIDTH = {
     major: { soft: 11, core: 6.5, amp: 6 },
     minor: { soft: 8, core: 4.5, amp: 5 }
@@ -39917,7 +39996,7 @@
       MAP_ART_COLORS.forestLight
     );
   }
-  function buildRoadNetwork(roads, rivers, water, seed) {
+  function buildRoadNetwork(roads, rivers, water, seed, riverPaths) {
     const built = [];
     for (const road3 of roads) {
       if (!road3 || !road3.points || road3.points.length < 2) continue;
@@ -39934,8 +40013,8 @@
       });
     }
     const crossings = [];
-    for (const [index, river] of rivers.entries()) {
-      const riverPoints = riverPath(river, seed, index);
+    const crossingLines = riverPaths && riverPaths.length > 0 ? riverPaths : rivers.map((river, index) => riverPath(river, seed, index));
+    for (const [index, riverPoints] of crossingLines.entries()) {
       for (const [roadIndex, road3] of built.entries()) {
         let hit = null;
         for (let i = 0; i + 1 < road3.path.length && !hit; i += 1) {
@@ -39945,7 +40024,7 @@
         }
         if (!hit) continue;
         crossings.push({
-          id: `bridge-${roadIndex}-${river.seed ?? index}`,
+          id: `bridge-${roadIndex}-${index}`,
           x: hit.x,
           y: hit.y,
           kind: "bridge",
@@ -40136,7 +40215,7 @@
   }
   function drawConquestRoadArt(graphics, options) {
     const brush = new ArtBrush(graphics);
-    const build = buildRoadNetwork(options.roads, options.rivers ?? [], options.water ?? [], options.seed);
+    const build = buildRoadNetwork(options.roads, options.rivers ?? [], options.water ?? [], options.seed, options.riverPaths);
     paintRoads(brush, build);
     let bounds = null;
     for (const road3 of build.roads) {
@@ -40153,7 +40232,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-art-settlements.ts
+  // src/ui/screens/conquest/map-art-settlements.ts
   var SETTLEMENT_CAPITAL_SCALE = 1.12;
   var SETTLEMENT_ENVELOPE_PAD = { x: 10, y: 8, bottom: 18 };
   var PARTY_ENVELOPE_PAD = { x: 10, y: 8, bottom: 14 };
@@ -40824,7 +40903,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-labels.ts
+  // src/ui/screens/conquest/map-labels.ts
   var MOBILE_LABEL_TIERS = {
     /** A 390x640 map's cover zoom is ~0.29, so its opening view earns names. */
     regional: 0.28,
@@ -40875,7 +40954,7 @@
     return input.priority ? fallback : null;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-tooltip.ts
+  // src/ui/screens/conquest/conquest-tooltip.ts
   var CONQUEST_TOOLTIP = {
     hoverDelayMs: 180,
     longPressMs: 450,
@@ -41412,14 +41491,13 @@
     return Array.from(list).map((point) => ({ x: point.clientX, y: point.clientY }));
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-camera.ts
+  // src/ui/screens/conquest/map-camera.ts
   var MAP_VIEW = {
     x: CONQUEST_LAYOUT.map.x,
     y: CONQUEST_LAYOUT.map.y,
     width: CONQUEST_LAYOUT.map.w,
     height: CONQUEST_LAYOUT.map.h
   };
-  var WORLD_SIZE = { width: CONQUEST_MAP_WIDTH, height: CONQUEST_MAP_HEIGHT };
   var DEFAULT_VIEWPORT = {
     x: MAP_VIEW.x,
     y: MAP_VIEW.y,
@@ -41429,41 +41507,6 @@
   var MIN_ZOOM = 0.45;
   var MAX_ZOOM = 1.6;
   var ZERO_OVERSCAN = Object.freeze({ x: 0, y: 0 });
-  var FIT_CONTENT_MARGIN = 32;
-  function boundsOfPoints(points, margin = 0) {
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    let seen = 0;
-    for (const point of points) {
-      if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) continue;
-      seen += 1;
-      minX = Math.min(minX, point.x);
-      maxX = Math.max(maxX, point.x);
-      minY = Math.min(minY, point.y);
-      maxY = Math.max(maxY, point.y);
-    }
-    if (seen === 0) return null;
-    return {
-      minX: minX - margin,
-      minY: minY - margin,
-      maxX: maxX + margin,
-      maxY: maxY + margin
-    };
-  }
-  function fitZoomWithin(bounds, padding, viewport) {
-    const usableW = Math.max(1, viewport.width - padding * 2);
-    const usableH = Math.max(1, viewport.height - padding * 2);
-    const width = Math.max(1, bounds.maxX - bounds.minX);
-    const height = Math.max(1, bounds.maxY - bounds.minY);
-    return Math.min(usableW / width, usableH / height);
-  }
-  function zoomFloorFor(points, viewport = DEFAULT_VIEWPORT, padding = 56) {
-    const bounds = boundsOfPoints(points, FIT_CONTENT_MARGIN);
-    if (!bounds) return MIN_ZOOM;
-    return Math.min(MIN_ZOOM, fitZoomWithin(bounds, padding, viewport));
-  }
   var REFERENCE_CAMERA_PROFILES = Object.freeze([
     {
       id: "conquest-landscape",
@@ -41476,134 +41519,578 @@
     },
     { id: "conquest-portrait", width: 1086, height: 1012, zoom: 0.4974, x: -31.4 }
   ]);
-  var REFERENCE_VIEWPORT_SLOP = 4;
-  function referenceOverscanForViewport(viewport) {
-    for (const profile of REFERENCE_CAMERA_PROFILES) {
-      if (Math.abs(viewport.width - profile.width) <= REFERENCE_VIEWPORT_SLOP && Math.abs(viewport.height - profile.height) <= REFERENCE_VIEWPORT_SLOP) {
-        return profile.overscan ?? ZERO_OVERSCAN;
-      }
+
+  // src/ui/screens/conquest/map-sheet-projection.ts
+  var LANDSCAPE_PAGE_SCALE = 1672 / 1600;
+  var SHEETS = {
+    portrait: { id: "portrait", width: 1086, height: 1012, pageX: 0, pageY: 78, pageScale: 1 },
+    landscape: { id: "landscape", width: 1120, height: 699, pageX: 139, pageY: 105, pageScale: LANDSCAPE_PAGE_SCALE }
+  };
+  var WORLD_ANCHORS = [
+    { id: "qinghe", x: 620, y: 1080 },
+    { id: "dukou", x: 900, y: 1320 },
+    { id: "shiqiao", x: 980, y: 820 },
+    { id: "beiling", x: 470, y: 250 },
+    { id: "shuangbao", x: 760, y: 180 },
+    { id: "baisong", x: 620, y: 450 },
+    { id: "hetao", x: 1940, y: 520 },
+    { id: "chaoxi", x: 2150, y: 760 },
+    { id: "canglang", x: 1900, y: 950 },
+    { id: "caohai", x: 1240, y: 1280 },
+    { id: "guyan", x: 1540, y: 1120 },
+    { id: "jinzhang", x: 1420, y: 900 }
+  ];
+  var REFERENCE_FEET_CSS = {
+    portrait: {
+      qinghe: [230, 862],
+      dukou: [353, 1009],
+      shiqiao: [482, 659],
+      beiling: [250, 398],
+      shuangbao: [410, 360],
+      baisong: [342, 500],
+      hetao: [954, 509],
+      chaoxi: [1015, 650],
+      canglang: [905, 740],
+      caohai: [565, 970],
+      guyan: [735, 870],
+      jinzhang: [705, 710]
+    },
+    landscape: {
+      qinghe: [465, 650],
+      dukou: [571, 795],
+      shiqiao: [676, 537],
+      beiling: [465, 315],
+      shuangbao: [630, 245],
+      baisong: [550, 405],
+      hetao: [1143, 413],
+      chaoxi: [1220, 510],
+      canglang: [1080, 580],
+      caohai: [770, 800],
+      guyan: [940, 680],
+      jinzhang: [905, 570]
     }
-    return ZERO_OVERSCAN;
+  };
+  var DOMAIN = { x0: -180, y0: -140, x1: 2580, y1: 1640 };
+  var BOUNDARY = [
+    [DOMAIN.x0, DOMAIN.y0],
+    [DOMAIN.x1, DOMAIN.y0],
+    [DOMAIN.x1, DOMAIN.y1],
+    [DOMAIN.x0, DOMAIN.y1],
+    [(DOMAIN.x0 + DOMAIN.x1) / 2, DOMAIN.y0],
+    [DOMAIN.x1, (DOMAIN.y0 + DOMAIN.y1) / 2],
+    [(DOMAIN.x0 + DOMAIN.x1) / 2, DOMAIN.y1],
+    [DOMAIN.x0, (DOMAIN.y0 + DOMAIN.y1) / 2]
+  ];
+  var SOURCE_POINTS = [
+    ...WORLD_ANCHORS.map((entry) => [entry.x, entry.y]),
+    ...BOUNDARY
+  ];
+  var TRIANGLES = [
+    [0, 2, 1],
+    [0, 5, 2],
+    [2, 5, 4],
+    [4, 5, 3],
+    [7, 8, 6],
+    [2, 9, 1],
+    [8, 11, 6],
+    [10, 11, 8],
+    [2, 11, 9],
+    [9, 11, 10],
+    [3, 12, 4],
+    [7, 14, 8],
+    [8, 14, 10],
+    [1, 15, 0],
+    [4, 16, 2],
+    [2, 16, 11],
+    [11, 16, 6],
+    [6, 16, 13],
+    [12, 16, 4],
+    [6, 17, 7],
+    [13, 17, 6],
+    [7, 17, 14],
+    [9, 18, 1],
+    [10, 18, 9],
+    [14, 18, 10],
+    [1, 18, 15],
+    [0, 19, 5],
+    [5, 19, 3],
+    [15, 19, 0],
+    [3, 19, 12]
+  ];
+  function cssFootToSheet(view, id) {
+    const sheet = SHEETS[view];
+    const foot = REFERENCE_FEET_CSS[view][id];
+    return {
+      x: foot[0] / sheet.pageScale - sheet.pageX,
+      y: foot[1] / sheet.pageScale - sheet.pageY
+    };
   }
-  function referenceCameraForViewport(viewport) {
-    for (const profile of REFERENCE_CAMERA_PROFILES) {
-      if (Math.abs(viewport.width - profile.width) > REFERENCE_VIEWPORT_SLOP || Math.abs(viewport.height - profile.height) > REFERENCE_VIEWPORT_SLOP) {
-        continue;
-      }
-      const y = profile.y ?? (viewport.height - WORLD_SIZE.height * profile.zoom) / 2;
-      return clampCamera(
-        {
-          x: profile.x,
-          y,
-          zoom: profile.zoom
-        },
-        viewport,
-        MIN_ZOOM,
-        profile.overscan ?? ZERO_OVERSCAN
-      );
+  function sheetTargetPoint(view, index) {
+    if (index < WORLD_ANCHORS.length) {
+      return cssFootToSheet(view, WORLD_ANCHORS[index].id);
     }
-    return null;
+    const b = BOUNDARY[index - WORLD_ANCHORS.length];
+    const sheet = SHEETS[view];
+    return {
+      x: (b[0] - DOMAIN.x0) / (DOMAIN.x1 - DOMAIN.x0) * sheet.width,
+      y: (b[1] - DOMAIN.y0) / (DOMAIN.y1 - DOMAIN.y0) * sheet.height
+    };
   }
-  function fitCamera(points, padding = 56, viewport = DEFAULT_VIEWPORT, minZoom) {
-    const bounds = boundsOfPoints(points);
-    if (!bounds) return initialCamera(viewport);
-    const zoom = clampZoom(fitZoomWithin(bounds, padding, viewport), minZoom ?? zoomFloorFor(points, viewport, padding));
-    const centerX = (bounds.minX + bounds.maxX) / 2;
-    const centerY = (bounds.minY + bounds.maxY) / 2;
-    return clampCamera(
-      {
-        x: viewport.width / 2 - centerX * zoom,
-        y: viewport.height / 2 - centerY * zoom,
-        zoom
-      },
-      viewport,
-      minZoom
-    );
+  var TARGETS = {
+    portrait: SOURCE_POINTS.map((_, index) => sheetTargetPoint("portrait", index)),
+    landscape: SOURCE_POINTS.map((_, index) => sheetTargetPoint("landscape", index))
+  };
+  function isReferenceSheet(viewport, sheet) {
+    const size = SHEETS[sheet];
+    return Math.abs(viewport.width - size.width) <= 4 && Math.abs(viewport.height - size.height) <= 4;
   }
-  function clampZoom(zoom, minZoom = MIN_ZOOM) {
-    if (!Number.isFinite(zoom)) return 1;
-    const floor = Number.isFinite(minZoom) ? Math.max(0.05, Math.min(MAX_ZOOM, minZoom)) : MIN_ZOOM;
-    return Math.max(floor, Math.min(MAX_ZOOM, zoom));
+  function sheetForViewport(viewport) {
+    return viewport.width > viewport.height * 1.25 ? "landscape" : "portrait";
   }
-  function clampCamera(camera, viewport = DEFAULT_VIEWPORT, minZoom, overscan = ZERO_OVERSCAN) {
-    const zoom = clampZoom(camera.zoom, minZoom);
-    const width = WORLD_SIZE.width * zoom;
-    const height = WORLD_SIZE.height * zoom;
+  function pointInTriangle(p, a, b, c) {
+    const d1 = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    const d2 = (c.x - b.x) * (p.y - b.y) - (c.y - b.y) * (p.x - b.x);
+    const d3 = (a.x - c.x) * (p.y - c.y) - (a.y - c.y) * (p.x - c.x);
+    const neg = d1 < 0 || d2 < 0 || d3 < 0;
+    const pos = d1 > 0 || d2 > 0 || d3 > 0;
+    return !(neg && pos);
+  }
+  function barycentric(p, a, b, c) {
+    const den = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+    const wa = ((b.y - c.y) * (p.x - c.x) + (c.x - b.x) * (p.y - c.y)) / den;
+    const wb = ((c.y - a.y) * (p.x - c.x) + (a.x - c.x) * (p.y - c.y)) / den;
+    return [wa, wb, 1 - wa - wb];
+  }
+  function worldToSheet(view, world) {
+    const source = SOURCE_POINTS;
+    const sourcePoint = (index) => ({ x: source[index][0], y: source[index][1] });
+    const target = TARGETS[view];
+    for (const [ia, ib, ic] of TRIANGLES) {
+      const a = sourcePoint(ia);
+      const b = sourcePoint(ib);
+      const c = sourcePoint(ic);
+      if (!pointInTriangle(world, a, b, c)) continue;
+      const [wa2, wb2, wc2] = barycentric(world, a, b, c);
+      return {
+        x: wa2 * target[ia].x + wb2 * target[ib].x + wc2 * target[ic].x,
+        y: wa2 * target[ia].y + wb2 * target[ib].y + wc2 * target[ic].y
+      };
+    }
+    const first = TRIANGLES[0];
+    const [wa, wb, wc] = barycentric(world, sourcePoint(first[0]), sourcePoint(first[1]), sourcePoint(first[2]));
+    return {
+      x: wa * target[first[0]].x + wb * target[first[1]].x + wc * target[first[2]].x,
+      y: wa * target[first[0]].y + wb * target[first[1]].y + wc * target[first[2]].y
+    };
+  }
+  function sheetToWorld(view, sheetPoint) {
+    const source = SOURCE_POINTS;
+    const sourcePoint = (index) => ({ x: source[index][0], y: source[index][1] });
+    const target = TARGETS[view];
+    for (const [ia, ib, ic] of TRIANGLES) {
+      const a = target[ia];
+      const b = target[ib];
+      const c = target[ic];
+      if (!pointInTriangle(sheetPoint, a, b, c)) continue;
+      const [wa, wb, wc] = barycentric(sheetPoint, a, b, c);
+      return {
+        x: wa * source[ia][0] + wb * source[ib][0] + wc * source[ic][0],
+        y: wa * source[ia][1] + wb * source[ib][1] + wc * source[ic][1]
+      };
+    }
+    return { x: 0, y: 0 };
+  }
+  function sheetToScreen(camera, point) {
+    return { x: point.x * camera.zoom + camera.x, y: point.y * camera.zoom + camera.y };
+  }
+  function screenToSheet(camera, point) {
+    return { x: (point.x - camera.x) / camera.zoom, y: (point.y - camera.y) / camera.zoom };
+  }
+  function worldToScreen(camera, view, world) {
+    return sheetToScreen(camera, worldToSheet(view, world));
+  }
+  function screenToWorld(camera, view, screen) {
+    return sheetToWorld(view, screenToSheet(camera, screen));
+  }
+  function fitSheetCamera(viewport, view, padding = 0, scaleFactor = 1) {
+    if (isReferenceSheet(viewport, view)) return { x: 0, y: 0, zoom: 1 };
+    const sheet = SHEETS[view];
+    const usableW = Math.max(1, viewport.width - padding * 2);
+    const usableH = Math.max(1, viewport.height - padding * 2);
+    const zoom = Math.min(usableW / sheet.width, usableH / sheet.height) * (Number.isFinite(scaleFactor) ? scaleFactor : 1);
+    return {
+      x: (viewport.width - sheet.width * zoom) / 2,
+      y: (viewport.height - sheet.height * zoom) / 2,
+      zoom
+    };
+  }
+  function sheetZoomFloor(viewport, view) {
+    if (isReferenceSheet(viewport, view)) return MIN_ZOOM;
+    const fitted = fitSheetCamera(viewport, view).zoom;
+    return Math.max(0.05, Math.min(MIN_ZOOM, fitted * 0.6));
+  }
+  function clampSheetCamera(camera, viewport, view, minZoom = MIN_ZOOM, overscan = 40) {
+    if (!Number.isFinite(camera.zoom)) return fitSheetCamera(viewport, view);
+    const floor = Math.max(0.05, Math.min(MAX_ZOOM, minZoom));
+    const zoom = Math.max(floor, Math.min(MAX_ZOOM, camera.zoom));
+    const sheet = SHEETS[view];
+    const width = sheet.width * zoom;
+    const height = sheet.height * zoom;
     const baseX = width <= viewport.width ? (viewport.width - width) / 2 : viewport.width - width;
     const baseXMax = width <= viewport.width ? (viewport.width - width) / 2 : 0;
     const baseY = height <= viewport.height ? (viewport.height - height) / 2 : viewport.height - height;
     const baseYMax = height <= viewport.height ? (viewport.height - height) / 2 : 0;
-    const x = Math.max(baseX - overscan.x, Math.min(baseXMax + overscan.x, camera.x));
-    const y = Math.max(baseY - overscan.y, Math.min(baseYMax + overscan.y, camera.y));
-    return { x, y, zoom };
+    return {
+      x: Math.max(baseX - overscan, Math.min(baseXMax + overscan, camera.x)),
+      y: Math.max(baseY - overscan, Math.min(baseYMax + overscan, camera.y)),
+      zoom
+    };
   }
-  function initialCamera(viewport = DEFAULT_VIEWPORT, minZoom) {
-    const zoom = 0.9;
-    return clampCamera(
-      {
-        x: (viewport.width - WORLD_SIZE.width * zoom) / 2,
-        y: (viewport.height - WORLD_SIZE.height * zoom) / 2,
-        zoom
-      },
+  function panSheet(camera, dx, dy, viewport, view, minZoom = MIN_ZOOM) {
+    return clampSheetCamera({ ...camera, x: camera.x + dx, y: camera.y + dy }, viewport, view, minZoom);
+  }
+  function zoomSheetAt(camera, sx, sy, nextZoom, viewport, view, minZoom = MIN_ZOOM) {
+    const anchor = screenToSheet(camera, { x: sx, y: sy });
+    const zoom = Math.max(Math.max(0.05, minZoom), Math.min(MAX_ZOOM, nextZoom));
+    return clampSheetCamera(
+      { x: sx - anchor.x * zoom, y: sy - anchor.y * zoom, zoom },
       viewport,
+      view,
       minZoom
     );
   }
-  function worldCoverZoom(viewport = DEFAULT_VIEWPORT) {
-    return Math.max(
-      Math.max(1, viewport.width) / WORLD_SIZE.width,
-      Math.max(1, viewport.height) / WORLD_SIZE.height
+  function pinchSheetCamera(input) {
+    const zoom = Math.max(
+      Math.max(0.05, input.minZoom ?? MIN_ZOOM),
+      Math.min(
+        MAX_ZOOM,
+        input.startCamera.zoom * (Number.isFinite(input.distanceRatio) ? input.distanceRatio : 1)
+      )
     );
-  }
-  function initialRegionalCamera(focus, viewport = DEFAULT_VIEWPORT, minZoom) {
-    const zoom = clampZoom(worldCoverZoom(viewport), minZoom);
-    const x = viewport.width / 2 - focus.x * zoom;
-    const y = viewport.height / 2 - focus.y * zoom;
-    return clampCamera({ x, y, zoom }, viewport, minZoom);
-  }
-  function screenToWorld(camera, sx, sy) {
-    return {
-      x: (sx - camera.x) / camera.zoom,
-      y: (sy - camera.y) / camera.zoom
-    };
-  }
-  function worldToScreen(camera, wx, wy) {
-    return {
-      x: wx * camera.zoom + camera.x,
-      y: wy * camera.zoom + camera.y
-    };
-  }
-  function zoomAt(camera, sx, sy, nextZoom, viewport = DEFAULT_VIEWPORT, minZoom, overscan = ZERO_OVERSCAN) {
-    const anchor = screenToWorld(camera, sx, sy);
-    const zoom = clampZoom(nextZoom, minZoom);
-    return clampCamera(
+    const anchor = screenToSheet(input.startCamera, input.startCentre);
+    return clampSheetCamera(
       {
-        x: sx - anchor.x * zoom,
-        y: sy - anchor.y * zoom,
+        x: input.currentCentre.x - anchor.x * zoom,
+        y: input.currentCentre.y - anchor.y * zoom,
         zoom
       },
-      viewport,
-      minZoom,
-      overscan
+      input.viewport,
+      input.view,
+      input.minZoom
     );
   }
-  function panBy(camera, dx, dy, viewport = DEFAULT_VIEWPORT, minZoom, overscan = ZERO_OVERSCAN) {
-    return clampCamera({ ...camera, x: camera.x + dx, y: camera.y + dy }, viewport, minZoom, overscan);
-  }
-  function centerOn(camera, world, viewport = DEFAULT_VIEWPORT, minZoom, overscan = ZERO_OVERSCAN) {
-    return clampCamera(
+  function centerSheetOn(camera, point, viewport, view, minZoom = MIN_ZOOM) {
+    return clampSheetCamera(
       {
         ...camera,
-        x: viewport.width / 2 - world.x * camera.zoom,
-        y: viewport.height / 2 - world.y * camera.zoom
+        x: viewport.width / 2 - point.x * camera.zoom,
+        y: viewport.height / 2 - point.y * camera.zoom
       },
       viewport,
-      minZoom,
-      overscan
+      view,
+      minZoom
     );
   }
+  function handoffSheetCamera(input) {
+    const oldCentre = screenToSheet(input.fromCamera, {
+      x: input.fromViewport.width / 2,
+      y: input.fromViewport.height / 2
+    });
+    const worldCentre = sheetToWorld(input.fromView, oldCentre);
+    const sheetCentre = worldToSheet(input.toView, worldCentre);
+    const zoom = input.fromCamera.zoom;
+    const desired = {
+      x: input.toViewport.width / 2 - sheetCentre.x * zoom,
+      y: input.toViewport.height / 2 - sheetCentre.y * zoom,
+      zoom
+    };
+    const fitted = clampSheetCamera(
+      desired,
+      input.toViewport,
+      input.toView,
+      sheetZoomFloor(input.toViewport, input.toView)
+    );
+    return {
+      camera: fitted,
+      worldCentre,
+      clamped: Math.abs(fitted.x - desired.x) > 1e-6 || Math.abs(fitted.y - desired.y) > 1e-6 || Math.abs(fitted.zoom - zoom) > 1e-6
+    };
+  }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/map-gesture.ts
+  // src/ui/screens/conquest/map-terrain-placements.ts
+  var TERRAIN_SHEET_LAYERS = [
+    {
+      key: "terrain_coast_bay",
+      pixels: [320, 332],
+      portrait: { x: 0, y: 166, scale: 1 },
+      // r4: same 320x332 coast frame and both measured placements; only the sand/
+      // water pixels changed (78246d12...), the other four PNGs are byte-identical.
+      landscape: { x: -5, y: 91, scale: 0.9 }
+    },
+    {
+      key: "terrain_mountains_north_east",
+      pixels: [345, 199],
+      portrait: { x: 600, y: 168, scale: 1 },
+      landscape: { x: 705, y: 92, scale: 0.96 }
+    },
+    {
+      key: "terrain_mountains_gu_yan",
+      pixels: [260, 205],
+      portrait: { x: 758, y: 645, scale: 0.76 },
+      landscape: { x: 790, y: 410, scale: 0.74 }
+    },
+    {
+      key: "terrain_forest_north",
+      pixels: [300, 195],
+      portrait: { x: 400, y: 240, scale: 1 },
+      landscape: { x: 566, y: 136, scale: 0.92 }
+    }
+  ];
+  function terrainSheetLayout(view) {
+    const toSheet = view === "landscape" ? LANDSCAPE_PAGE_SCALE : 1;
+    return TERRAIN_SHEET_LAYERS.map((layer) => {
+      const p = layer[view];
+      const scale = p.scale / toSheet;
+      return {
+        key: layer.key,
+        x: p.x / toSheet,
+        y: p.y / toSheet,
+        w: layer.pixels[0] * scale,
+        h: layer.pixels[1] * scale
+      };
+    });
+  }
+  var TERRAIN_SHEET_KEYS = TERRAIN_SHEET_LAYERS.map(
+    (layer) => layer.key
+  );
+
+  // src/ui/screens/conquest/map-art-river.ts
+  var RIVER_EDGE = "#76969E";
+  var RIVER_FILL = "#B7D0D4";
+  var RIVER_CORE = "#DBE3DB";
+  var EDGE_HALF = 3.65;
+  var FILL_HALF = 2.6;
+  var CORE_HALF = 1.1;
+  var PORTRAIT_PATH = [
+    { x: 231.4, y: 236.2 },
+    { x: 234.5, y: 241.4 },
+    { x: 237.5, y: 246.6 },
+    { x: 240.6, y: 251.8 },
+    { x: 243.6, y: 256.9 },
+    { x: 246.7, y: 262.1 },
+    { x: 249.7, y: 267.3 },
+    { x: 253, y: 272.3 },
+    { x: 256.6, y: 277.1 },
+    { x: 260.5, y: 281.6 },
+    { x: 264.3, y: 286.2 },
+    { x: 268.1, y: 290.9 },
+    { x: 271.6, y: 295.8 },
+    { x: 274.8, y: 300.9 },
+    { x: 277.8, y: 306 },
+    { x: 280.6, y: 311.3 },
+    { x: 283, y: 316.8 },
+    { x: 285.1, y: 322.5 },
+    { x: 287.3, y: 328 },
+    { x: 290, y: 333.4 },
+    { x: 292.9, y: 338.7 },
+    { x: 295.8, y: 343.9 },
+    { x: 298.4, y: 349.3 },
+    { x: 301.3, y: 354.5 },
+    { x: 305.5, y: 358.7 },
+    { x: 310.5, y: 362.1 },
+    { x: 315.7, y: 365 },
+    { x: 321.2, y: 367.5 },
+    { x: 326.7, y: 369.8 },
+    { x: 332.3, y: 372.1 },
+    { x: 337.8, y: 374.3 },
+    { x: 343.4, y: 376.6 },
+    { x: 348.9, y: 378.8 },
+    { x: 354.5, y: 381.2 },
+    { x: 359.8, y: 383.8 },
+    { x: 365.1, y: 386.6 },
+    { x: 370.4, y: 389.5 },
+    { x: 375.6, y: 392.6 },
+    { x: 380.7, y: 395.7 },
+    { x: 385.7, y: 398.9 },
+    { x: 391, y: 401.7 },
+    { x: 396.5, y: 404.3 },
+    { x: 401.9, y: 406.7 },
+    { x: 407.4, y: 409.1 },
+    { x: 413, y: 411.5 },
+    { x: 418.5, y: 413.8 },
+    { x: 424.1, y: 416 },
+    { x: 429.7, y: 418.2 },
+    { x: 435.2, y: 420.4 },
+    { x: 440.8, y: 422.8 },
+    { x: 446.3, y: 425.1 },
+    { x: 451.8, y: 427.4 },
+    { x: 457.3, y: 429.8 },
+    { x: 462.7, y: 432.5 },
+    { x: 467.9, y: 435.5 },
+    { x: 472.8, y: 439 },
+    { x: 477.1, y: 443.1 },
+    { x: 480.5, y: 448 },
+    { x: 483.6, y: 453.2 },
+    { x: 486.5, y: 458.4 },
+    { x: 489.3, y: 463.7 },
+    { x: 491.7, y: 469.2 },
+    { x: 493.8, y: 474.8 },
+    { x: 495.6, y: 480.5 },
+    { x: 497.2, y: 486.3 },
+    { x: 498.8, y: 492.1 },
+    { x: 500.3, y: 497.9 },
+    { x: 501.7, y: 503.8 },
+    { x: 502.5, y: 509.7 },
+    { x: 502.8, y: 515.7 },
+    { x: 503, y: 521.7 },
+    { x: 503.8, y: 527.6 },
+    { x: 505.1, y: 533.5 },
+    { x: 506.4, y: 539.3 },
+    { x: 508.1, y: 545.1 },
+    { x: 510.8, y: 550.4 },
+    { x: 514.5, y: 555.2 },
+    { x: 518.8, y: 559.2 },
+    { x: 523.7, y: 562.8 },
+    { x: 528.7, y: 566 },
+    { x: 534, y: 568.9 },
+    { x: 539.4, y: 571.5 },
+    { x: 544.9, y: 573.9 },
+    { x: 550.4, y: 576.4 },
+    { x: 555.9, y: 578.8 },
+    { x: 561.3, y: 581.3 },
+    { x: 566.8, y: 583.8 },
+    { x: 572.1, y: 586.5 },
+    { x: 577.4, y: 589.3 }
+  ];
+  var LANDSCAPE_CSS_PATH = [
+    { x: 250.1, y: 120.1 },
+    { x: 254.6, y: 124.1 },
+    { x: 259.2, y: 128.1 },
+    { x: 263.7, y: 132.1 },
+    { x: 268.2, y: 136 },
+    { x: 272.7, y: 140 },
+    { x: 277.2, y: 144 },
+    { x: 281.7, y: 147.9 },
+    { x: 286.2, y: 151.9 },
+    { x: 290.7, y: 155.9 },
+    { x: 295.2, y: 159.8 },
+    { x: 299.7, y: 163.8 },
+    { x: 304, y: 167.9 },
+    { x: 308.2, y: 172.2 },
+    { x: 312.5, y: 176.4 },
+    { x: 316.8, y: 180.5 },
+    { x: 321.3, y: 184.6 },
+    { x: 325.8, y: 188.5 },
+    { x: 331.2, y: 191 },
+    { x: 336.8, y: 193 },
+    { x: 342.5, y: 195.1 },
+    { x: 348, y: 197.4 },
+    { x: 353.4, y: 200.1 },
+    { x: 358.7, y: 202.8 },
+    { x: 364.1, y: 205.5 },
+    { x: 368.5, y: 209.3 },
+    { x: 371.7, y: 214.3 },
+    { x: 376.3, y: 218 },
+    { x: 381.3, y: 221.3 },
+    { x: 386.4, y: 224.6 },
+    { x: 391.4, y: 227.8 },
+    { x: 396.4, y: 231.1 },
+    { x: 401.6, y: 234.1 },
+    { x: 407, y: 236.7 },
+    { x: 412.4, y: 239.3 },
+    { x: 417.8, y: 241.9 },
+    { x: 423.3, y: 244.5 },
+    { x: 428.7, y: 247 },
+    { x: 434.1, y: 249.6 },
+    { x: 439.4, y: 252.5 },
+    { x: 444.5, y: 255.7 },
+    { x: 449.5, y: 258.9 },
+    { x: 454.5, y: 262.2 },
+    { x: 459.4, y: 265.7 },
+    { x: 464.4, y: 268.9 },
+    { x: 470, y: 271 },
+    { x: 475.8, y: 272.7 },
+    { x: 481.5, y: 274.5 },
+    { x: 487.2, y: 276.3 },
+    { x: 492.9, y: 278.1 },
+    { x: 498.7, y: 279.9 },
+    { x: 504.4, y: 281.6 },
+    { x: 510.2, y: 283.2 },
+    { x: 516, y: 284.8 },
+    { x: 521.7, y: 286.6 },
+    { x: 527.1, y: 289.1 },
+    { x: 532.1, y: 292.4 },
+    { x: 537, y: 295.9 },
+    { x: 541.7, y: 299.6 },
+    { x: 545.7, y: 304.1 },
+    { x: 549.2, y: 308.9 },
+    { x: 552.5, y: 314 },
+    { x: 555.7, y: 319 },
+    { x: 558.9, y: 324.1 },
+    { x: 561.7, y: 329.4 },
+    { x: 564.3, y: 334.8 },
+    { x: 566.4, y: 340.4 },
+    { x: 568.3, y: 346.1 },
+    { x: 570.3, y: 351.8 },
+    { x: 572.2, y: 357.5 },
+    { x: 573.6, y: 363.3 },
+    { x: 574.8, y: 369.2 },
+    { x: 575.7, y: 375.1 },
+    { x: 576.8, y: 381 },
+    { x: 577.9, y: 386.9 },
+    { x: 579.1, y: 392.8 },
+    { x: 580.5, y: 398.6 },
+    { x: 582.7, y: 404.2 },
+    { x: 585.9, y: 409.2 },
+    { x: 590, y: 413.6 },
+    { x: 594.6, y: 417.4 },
+    { x: 599.6, y: 420.7 },
+    { x: 604.9, y: 423.6 },
+    { x: 610.2, y: 426.3 },
+    { x: 615.7, y: 428.9 },
+    { x: 621.1, y: 431.3 },
+    { x: 626.6, y: 433.8 },
+    { x: 632, y: 436.3 },
+    { x: 637.4, y: 439 },
+    { x: 642.8, y: 441.7 },
+    { x: 648, y: 444.7 },
+    { x: 653.1, y: 447.8 },
+    { x: 658.1, y: 451.1 },
+    { x: 663.1, y: 454.4 },
+    { x: 668.1, y: 457.8 }
+  ];
+  var LANDSCAPE_PATH = LANDSCAPE_CSS_PATH.map((point) => ({
+    x: point.x / LANDSCAPE_PAGE_SCALE,
+    y: point.y / LANDSCAPE_PAGE_SCALE
+  }));
+  var RIVER_MOUTH_ANCHOR = {
+    portrait: { x: 236, y: 244 },
+    landscape: { x: 256.9 / LANDSCAPE_PAGE_SCALE, y: 126.1 / LANDSCAPE_PAGE_SCALE }
+  };
+  var RIVER_ANCHORS_12 = {
+    portrait: PORTRAIT_PATH.filter((_point, index) => index % 8 === 0 || index === PORTRAIT_PATH.length - 1),
+    landscape: LANDSCAPE_PATH.filter((_point, index) => index % 8 === 0 || index === LANDSCAPE_PATH.length - 1)
+  };
+  function pathFor(view) {
+    return view === "portrait" ? PORTRAIT_PATH : LANDSCAPE_PATH;
+  }
+  function riverCrossingPaths(view) {
+    return [pathFor(view)];
+  }
+  function widthAt(full, t) {
+    return full * Math.min(1, 0.18 + t * 14, 0.12 + (1 - t) * 12);
+  }
+  function drawReferenceRiver(brush, view) {
+    const path = pathFor(view);
+    const edge = (_index, t) => widthAt(EDGE_HALF, t);
+    const fill = (_index, t) => widthAt(FILL_HALF, t);
+    const core = (_index, t) => widthAt(CORE_HALF, t);
+    brush.poly(ribbonPoints(path, edge), RIVER_EDGE);
+    brush.poly(ribbonPoints(path, fill), RIVER_FILL);
+    brush.poly(ribbonPoints(path, core), RIVER_CORE);
+  }
+
+  // src/ui/screens/conquest/map-gesture.ts
   function fingerCentre(points) {
     if (points.length < 2) return null;
     let x = 0;
@@ -41622,25 +42109,8 @@
     if (!(startDistance > 0) || !(currentDistance > 0)) return false;
     return Math.abs(currentDistance / startDistance - 1) >= PINCH_RECOGNIZE_RATIO;
   }
-  function pinchCamera(input) {
-    const { startCamera, startCentre, currentCentre, viewport, minZoom } = input;
-    const zoom = clampZoom(
-      startCamera.zoom * (Number.isFinite(input.distanceRatio) ? input.distanceRatio : 1),
-      minZoom
-    );
-    const anchor = screenToWorld(startCamera, startCentre.x, startCentre.y);
-    return clampCamera(
-      {
-        x: currentCentre.x - anchor.x * zoom,
-        y: currentCentre.y - anchor.y * zoom,
-        zoom
-      },
-      viewport,
-      minZoom
-    );
-  }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-art-assets.ts
+  // src/ui/screens/conquest/conquest-art-assets.ts
   var CONQUEST_SKIN_KEYS = {
     /** fixed carved masthead; dynamic subtitle/date stay text */
     title: "conquest_title",
@@ -41737,7 +42207,7 @@
   function conquestHeaderTexture(kind) {
     return conquestSkinTexture(HEADER_KEYS[kind]);
   }
-  function conquestTiledBacking(key, width, height, scale = 1) {
+  function conquestTiledBacking(key, width, height, scale = 1, tint) {
     const texture = conquestSkinTexture(CONQUEST_SKIN_KEYS[key]);
     if (!texture) return null;
     const tileW = Math.max(1, Math.round(texture.width * scale));
@@ -41748,7 +42218,7 @@
     const g = surface.graphics;
     for (let y = 0; y < height; y += tileH) {
       for (let x = 0; x < width; x += tileW) {
-        g.drawTexture(texture, x, y, tileW, tileH);
+        g.drawTexture(texture, x, y, tileW, tileH, null, 1, tint);
       }
     }
     surface.scrollRect = new Laya.Rectangle(0, 0, width, height);
@@ -41780,7 +42250,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-map.ts
+  // src/ui/screens/conquest/conquest-map.ts
   function drawDashedPolyline(g, points, color, width, dash = 9, gap = 6) {
     let carry = 0;
     for (let index = 1; index < points.length; index += 1) {
@@ -41810,10 +42280,10 @@
       }
     }
   }
-  function routeSignature(points, camera) {
-    let signature = `${camera.zoom}`;
+  function routeSignature(points, camera, view) {
+    let signature = `${view}|${camera.zoom}`;
     for (const point of points) {
-      const screen = worldToScreen(camera, point.x, point.y);
+      const screen = worldToScreen(camera, view, point);
       signature += `|${screen.x.toFixed(3)},${screen.y.toFixed(3)}`;
     }
     return signature;
@@ -41824,8 +42294,8 @@
   var CONQUEST_MAP_SPEED_ZOOM = 0.75;
   var CONQUEST_DOCK_TOP_STAGE = CONQUEST_LAYOUT.bottom.y;
   var CONQUEST_MAP_ART_SEED = 20261130;
+  var REFERENCE_PORTRAIT_ART_SCALE = 0.88;
   var MAP_ART_PAPER_ALPHA = 0.3;
-  var MAP_PAPER_BLEED = { left: 180, top: 140 };
   function labelBlockersForViewport(viewport) {
     const near = (value, target) => Math.abs(value - target) <= 4;
     let owner = null;
@@ -42008,11 +42478,64 @@
     }
     return paths;
   }
-  function drawTerrain(content, paths) {
+  function sheetTerrain(view) {
+    const project2 = (x, y) => worldToSheet(view, { x, y });
+    const water = CONQUEST_WATER_POLYGONS.map((polygon) => ({
+      id: polygon.id,
+      points: polygon.points.map((point) => project2(point.x, point.y))
+    }));
+    const rivers = CONQUEST_RIVER_LINES.map((line2) => ({
+      ...line2,
+      from: project2(line2.from.x, line2.from.y),
+      to: project2(line2.to.x, line2.to.y)
+    }));
+    const hills = CONQUEST_HILL_SHAPES.map((hill) => {
+      const apex = project2(hill.x, hill.y - hill.top);
+      const left = project2(hill.x - hill.halfWidth, hill.y + hill.bottom);
+      const right = project2(hill.x + hill.halfWidth, hill.y + hill.bottom);
+      const base = project2(hill.x, hill.y + hill.bottom);
+      return {
+        ...hill,
+        x: (left.x + right.x) / 2,
+        y: base.y,
+        halfWidth: (right.x - left.x) / 2,
+        top: base.y - apex.y,
+        bottom: 0
+      };
+    });
+    const forest = CONQUEST_FOREST_TREES.map((tree) => {
+      const foot = project2(tree.x, tree.y);
+      return { ...tree, x: foot.x, y: foot.y };
+    });
+    return { water, rivers, hills, forest };
+  }
+  function terrainBitmapsReady() {
+    return TERRAIN_SHEET_LAYERS.every((layer) => tex(layer.key) !== null);
+  }
+  function drawBitmapTerrain(content, view) {
+    if (!terrainBitmapsReady()) return false;
+    const layer = new Laya.Sprite();
+    layer.name = "conquest-map-terrain-bitmap";
+    layer.mouseEnabled = false;
+    for (const placement of terrainSheetLayout(view)) {
+      const texture = tex(placement.key);
+      if (!texture) return false;
+      const image = new Laya.Image();
+      image.source = texture;
+      image.pos(placement.x, placement.y);
+      image.size(placement.w, placement.h);
+      image.mouseEnabled = false;
+      layer.addChild(image);
+    }
+    content.addChild(layer);
+    return true;
+  }
+  function drawTerrain(content, paths, view) {
+    const sheet = SHEETS[view];
     const paper = tex("paper");
     if (paper) {
-      for (let y = 0; y < WORLD_SIZE.height; y += 512) {
-        for (let x = 0; x < WORLD_SIZE.width; x += 512) {
+      for (let y = 0; y < sheet.height; y += 512) {
+        for (let x = 0; x < sheet.width; x += 512) {
           const tile = new Laya.Image();
           tile.source = paper;
           tile.size(512, 512);
@@ -42023,42 +42546,50 @@
         }
       }
     }
+    const bitmap = terrainBitmapsReady();
     const terrain = new Laya.Sprite();
+    terrain.name = "conquest-map-terrain";
     terrain.mouseEnabled = false;
+    const layers = sheetTerrain(view);
     drawConquestTerrainArt(terrain.graphics, {
       seed: CONQUEST_MAP_ART_SEED,
-      bounds: {
-        x: -MAP_PAPER_BLEED.left,
-        y: -MAP_PAPER_BLEED.top,
-        width: WORLD_SIZE.width + MAP_PAPER_BLEED.left,
-        height: WORLD_SIZE.height + MAP_PAPER_BLEED.top
-      },
-      water: CONQUEST_WATER_POLYGONS,
-      riverLines: CONQUEST_RIVER_LINES,
-      hills: CONQUEST_HILL_SHAPES,
-      forest: CONQUEST_FOREST_TREES,
+      bounds: { x: 0, y: 0, width: sheet.width, height: sheet.height },
+      water: bitmap ? [] : layers.water,
+      riverLines: [],
+      hills: bitmap ? [] : layers.hills,
+      forest: bitmap ? [] : layers.forest,
       roads: paths,
       detail: "full"
     });
     content.addChild(terrain);
+    drawBitmapTerrain(content, view);
+    const river = new Laya.Sprite();
+    river.name = "conquest-map-river";
+    river.mouseEnabled = false;
+    drawReferenceRiver(new ArtBrush(river.graphics), view);
+    content.addChild(river);
   }
-  function drawRoads(content, paths) {
+  function drawRoads(content, paths, view) {
     if (paths.length === 0) return;
     const layer = new Laya.Sprite();
     layer.mouseEnabled = false;
+    const layers = sheetTerrain(view);
     drawConquestRoadArt(layer.graphics, {
       seed: CONQUEST_MAP_ART_SEED,
       roads: paths,
-      rivers: CONQUEST_RIVER_LINES,
-      water: CONQUEST_WATER_POLYGONS
+      rivers: [],
+      water: layers.water,
+      riverPaths: riverCrossingPaths(view)
     });
     content.addChild(layer);
   }
   var TownMarker = class {
-    constructor(town, onSelect, showName = true, labelLayer, intel = () => null, hitBox = MAP_POINTER.hitCssPx, mobile = false) {
+    constructor(town, onSelect, showName = true, labelLayer, intel = () => null, hitBox = MAP_POINTER.hitCssPx, mobile = false, referencePortrait = false, referenceSheet = false) {
       this.town = town;
       this.intel = intel;
       this.mobile = mobile;
+      this.referencePortrait = referencePortrait;
+      this.referenceSheet = referenceSheet;
       this.view = new Laya.Sprite();
       this.hit = new Laya.Sprite();
       this.selected = false;
@@ -42072,6 +42603,12 @@
       this.hitBoxRect = { x: 0, y: 0, w: 0, h: 0 };
       this.artScale = 1;
       this.labelAllowed = true;
+      /**
+       * Layout-authoritative glyph slot. A collision pass repairs from this rect,
+       * never from its own last nudge, so repeated frames (resize/reskin/refresh)
+       * cannot walk the name away from its settlement.
+       */
+      this.labelBaseRect = null;
       /** Map-local y of this marker's foot; label slots must use the same frame as `below`. */
       this.anchorY = 0;
       this.onSelect = onSelect;
@@ -42099,7 +42636,7 @@
       this.view.addChild(this.hit);
       this.view.mouseEnabled = true;
       this.view.mouseThrough = true;
-      const labels = this.mobile ? CONQUEST_MAP_LABELS_MOBILE : CONQUEST_MAP_LABELS;
+      const labels = this.mobile ? CONQUEST_MAP_LABELS_MOBILE : this.referencePortrait ? CONQUEST_MAP_LABELS_REFERENCE : CONQUEST_MAP_LABELS;
       this.name = makeText2(town.name, labels.townNameFont, "#2A1D16", {
         font: Fonts.title,
         bold: true,
@@ -42169,6 +42706,14 @@
       this.art.scale(next, next);
       this.artOverlay.scale(next, next);
       this.applyHitArea();
+    }
+    /**
+     * Actual painted bottom of this icon below its sprite anchor (local px,
+     * already art-scaled). The sheet point is the visible house foot, so the
+     * marker anchor is lifted by this inset; roads/units stay on the same point.
+     */
+    paintedFootInset() {
+      return (this.visualBounds.y + this.visualBounds.height) * this.artScale;
     }
     setLabelAllowed(value) {
       this.labelAllowed = value;
@@ -42244,16 +42789,18 @@
           );
         }
         this.name.pos(nameLeft2 - (this.name.width - glyphs2) / 2, nameTop2);
+        this.labelBaseRect = { x: nameLeft2, y: nameTop2, w: glyphs2, h: 22 };
         this.detail.visible = false;
         this.name.visible = this.name.visible && !labelHitsOverlay(this.labelBounds(), overlay);
         return;
       }
-      const nameH = 26;
-      const rightLimit = overlay ? Math.max(margin + 180, overlay.x - margin) : viewport.width - margin;
+      const nameH = this.referencePortrait ? 30 : 26;
+      const rightLimit = this.referenceSheet ? viewport.width - margin : overlay ? Math.max(margin + 180, overlay.x - margin) : viewport.width - margin;
       const nameLeft = Math.min(Math.max(sx - 90, margin), Math.max(margin, rightLimit - 180));
-      const aboveTop = sy + CONQUEST_MAP_LABELS.townNameY;
+      const visualTop = sy + this.effectiveVisualBounds().y;
+      const aboveTop = this.referenceSheet ? visualTop - (this.referencePortrait ? 30 : 26) - 4 : sy + CONQUEST_MAP_LABELS.townNameY;
       const topChromeBand = viewport.width > viewport.height ? viewport.height * 0.2 : -Infinity;
-      const desiredTop = aboveTop < Math.max(margin, topChromeBand) ? sy + 34 : aboveTop;
+      const desiredTop = this.referenceSheet ? aboveTop : aboveTop < Math.max(margin, topChromeBand) ? sy + 34 : aboveTop;
       const nameTop = Math.min(
         Math.max(desiredTop < margin ? sy + 34 : desiredTop, margin),
         viewport.height - margin - nameH
@@ -42273,6 +42820,7 @@
       }
       const nameRect = { x: nameLeft, y: labelTop, w: 180, h: nameH };
       this.name.pos(nameLeft, labelTop);
+      this.labelBaseRect = { x: nameLeft + (this.name.width - glyphs) / 2, y: labelTop, w: glyphs, h: nameH };
       const detailLeft = Math.min(Math.max(sx - 90, margin), Math.max(margin, rightLimit - 180));
       const detailTop = Math.min(
         Math.max(sy + CONQUEST_MAP_LABELS.townDetailY, margin),
@@ -42280,20 +42828,22 @@
       );
       const detailRect = { x: detailLeft, y: detailTop, w: 180, h: 20 };
       this.detail.pos(detailLeft, detailTop);
-      this.detail.visible = !this.compact && this.detail.text.length > 0 && !labelHitsOverlay(nameRect, overlay) && !labelHitsOverlay(detailRect, overlay);
+      this.applyDetailVisibility();
+      this.detail.visible = this.detail.visible && !labelHitsOverlay(detailRect, overlay);
       this.name.visible = this.name.visible && !labelHitsOverlay(nameRect, overlay);
     }
     setCompact(compact) {
       this.compact = compact;
-      this.detail.visible = !this.mobile && !compact && this.detail.text.length > 0 && this.view.visible;
+      this.applyDetailVisibility();
     }
     labelBounds() {
       const glyphs = glyphWidth(this.name);
+      const base = this.labelBaseRect;
       return {
-        x: this.name.x + (this.name.width - glyphs) / 2,
-        y: this.name.y,
+        x: base ? base.x : this.name.x + (this.name.width - glyphs) / 2,
+        y: base ? base.y : this.name.y,
         w: glyphs,
-        h: this.mobile ? 22 : 26
+        h: this.referencePortrait ? 30 : this.mobile ? 22 : 26
       };
     }
     /** Two close slots the collision pass may try: under the foot, or above the flag. */
@@ -42376,6 +42926,15 @@
       const garrison = intel ? intelGarrisonShort(intel) : "?";
       this.detail.text = this.town.factionId === "neutral" ? "" : `${factionName(this.town.factionId)} \xB7 \u5B88\u519B ${garrison}`;
       this.detail.color = this.town.factionId === "neutral" ? Palette.paperLight : factionColor(this.town.factionId);
+      this.applyDetailVisibility();
+    }
+    /**
+     * The faction/garrison line is a selected-target readout, not ambient map
+     * texture: the reference page keeps only the settlement names. Every town
+     * printing it at once was the "北岭领 · 守军？" text wall over houses and roads.
+     */
+    applyDetailVisibility() {
+      this.detail.visible = this.selected && !this.mobile && this.detail.text.length > 0 && this.view.visible;
     }
     /** Hover/long-press card built only from the intel-allowed fields. */
     tooltip() {
@@ -42407,7 +42966,7 @@
     }
   };
   var PartyMarker = class {
-    constructor(party, player, onSelect, labelLayer, intel = () => null, ownLoad = () => null, ownPace = () => null, hitBox = MAP_POINTER.hitCssPx, mobile = false) {
+    constructor(party, player, onSelect, labelLayer, intel = () => null, ownLoad = () => null, ownPace = () => null, hitBox = MAP_POINTER.hitCssPx, mobile = false, referencePortrait = false, referenceSheet = false) {
       this.party = party;
       this.player = player;
       this.onSelect = onSelect;
@@ -42415,6 +42974,8 @@
       this.ownLoad = ownLoad;
       this.ownPace = ownPace;
       this.mobile = mobile;
+      this.referencePortrait = referencePortrait;
+      this.referenceSheet = referenceSheet;
       this.view = new Laya.Sprite();
       this.hit = new Laya.Sprite();
       this.selected = false;
@@ -42430,6 +42991,8 @@
       this.hitBoxRect = { x: 0, y: 0, w: 0, h: 0 };
       this.artScale = 1;
       this.labelAllowed = true;
+      /** Layout-authoritative label slot; repairs start here, never from the last nudge. */
+      this.labelBaseRect = null;
       this.anchorY = 0;
       this.labelLayer = labelLayer ?? new Laya.Sprite();
       this.view.size(120, 40);
@@ -42466,7 +43029,7 @@
       this.view.addChild(this.art);
       this.view.addChild(this.artOverlay);
       this.view.addChild(this.hit);
-      const labels = this.mobile ? CONQUEST_MAP_LABELS_MOBILE : CONQUEST_MAP_LABELS;
+      const labels = this.mobile ? CONQUEST_MAP_LABELS_MOBILE : this.referencePortrait ? CONQUEST_MAP_LABELS_REFERENCE : CONQUEST_MAP_LABELS;
       this.label = makeText2(
         player ? "\u4F60\u7684\u961F\u4F0D" : party.name,
         labels.partyNameFont,
@@ -42531,6 +43094,10 @@
       this.artOverlay.scale(next, next);
       this.applyHitArea();
     }
+    /** Painted bottom below the sprite anchor, shared by roads/unit markers. */
+    paintedFootInset() {
+      return (this.visualBounds.y + this.visualBounds.height) * this.artScale;
+    }
     setLabelAllowed(value) {
       this.labelAllowed = value;
       this.label.visible = value && this.view.visible;
@@ -42576,6 +43143,7 @@
         this.speedLabel.color = Palette.textMuted;
       }
       this.applyText();
+      this.applySpeedVisibility();
     }
     /**
      * Overview keeps every identity readable: a compact enemy label drops the
@@ -42595,7 +43163,7 @@
       this.view.visible = sx >= -12 && sx <= viewport.width + 12 && sy >= -12 && sy <= viewport.height + 12;
       this.view.visible = this.view.visible && !labelInsideOverlay(sx, sy, overlay);
       this.label.visible = this.labelAllowed && this.view.visible;
-      this.speedLabel.visible = !this.mobile && this.view.visible && this.showSpeed && !this.compact;
+      this.applySpeedVisibility();
       if (!this.view.visible) return;
       const margin = 8;
       if (this.mobile) {
@@ -42610,37 +43178,48 @@
           Math.max(margin, viewport.height - margin - 22)
         );
         this.label.pos(left2 - (this.label.width - glyphs) / 2, top2);
+        this.labelBaseRect = { x: left2, y: top2, w: glyphs, h: 22 };
         this.label.visible = this.label.visible && !labelHitsOverlay(this.labelBounds(), overlay);
         return;
       }
-      const rightLimit = overlay ? Math.max(margin + 140, overlay.x - margin) : viewport.width - margin;
+      const rightLimit = this.referenceSheet ? viewport.width - margin : overlay ? Math.max(margin + 140, overlay.x - margin) : viewport.width - margin;
       const left = Math.min(Math.max(sx - 70, margin), Math.max(margin, rightLimit - 140));
-      const baseY = this.player ? CONQUEST_MAP_LABELS.playerNameY : CONQUEST_MAP_LABELS.partyNameY;
+      const baseY = this.referenceSheet ? this.effectiveVisualBounds().y - 4 - this.labelHeight() : this.player ? CONQUEST_MAP_LABELS.playerNameY : CONQUEST_MAP_LABELS.partyNameY;
       const top = Math.min(
         Math.max(sy + baseY, margin),
         viewport.height - margin - this.labelHeight()
       );
       this.label.pos(left, top);
+      this.labelBaseRect = { x: left, y: top, w: 140, h: this.labelHeight() };
       this.speedLabel.pos(left, top + 20);
       const rect5 = { x: left, y: top, w: 140, h: this.labelHeight() };
       this.label.visible = this.label.visible && !labelHitsOverlay(rect5, overlay);
       this.speedLabel.visible = this.speedLabel.visible && this.label.visible;
     }
     labelHeight() {
-      return this.showSpeed && !this.compact ? 40 : 22;
+      return this.speedLabel.visible ? 40 : 22;
     }
     setCompact(compact) {
       this.compact = compact;
       this.applyText();
       this.label.visible = this.labelAllowed && this.view.visible;
-      this.speedLabel.visible = !this.mobile && this.view.visible && this.showSpeed && !compact;
+      this.applySpeedVisibility();
     }
     /** Camera threshold; never changes the precision of the value itself. */
     setSpeedVisible(show) {
       this.showSpeed = show;
-      this.speedLabel.visible = !this.mobile && show && !this.compact && this.view.visible && this.label.visible;
+      this.applySpeedVisibility();
+    }
+    /**
+     * The speed/level line belongs to the selected party only. Six of them at once
+     * formed the "速度 未知 · 新手" wall in the default landscape frame; the same
+     * values stay in the party tooltip/detail card.
+     */
+    applySpeedVisibility() {
+      this.speedLabel.visible = this.selected && !this.mobile && this.showSpeed && !this.compact && this.view.visible && this.label.visible;
     }
     labelBounds() {
+      if (this.labelBaseRect) return { ...this.labelBaseRect };
       if (!this.mobile) {
         return {
           x: this.label.x,
@@ -42762,6 +43341,7 @@
       this.view.destroy(true);
     }
   };
+  var MAP_PAPER_TINT = "#F2F2E7";
   var ConquestMap = class {
     constructor(callbacks) {
       this.view = new Laya.Sprite();
@@ -42774,7 +43354,9 @@
       this.content = new Laya.Sprite();
       this.overlay = new Laya.Sprite();
       this.labelLayer = new Laya.Sprite();
-      this.camera = initialCamera();
+      this.camera = fitSheetCamera(DEFAULT_VIEWPORT, sheetForViewport(DEFAULT_VIEWPORT));
+      /** True when the last orientation hand-off had to clamp at a paper edge. */
+      this.lastHandoffClamped = false;
       this.snapshot = null;
       this.townMarkers = /* @__PURE__ */ new Map();
       this.partyMarkers = /* @__PURE__ */ new Map();
@@ -42790,9 +43372,7 @@
        * viewport is far smaller than the 1600x900 design rect, so the constant
        * floor alone would show barely half the map at overview.
        */
-      this.fitZoomFloor = MIN_ZOOM;
-      /** Bounded paper margin for the calibrated landscape sheet; zero elsewhere. */
-      this.overscan = ZERO_OVERSCAN;
+      this.fitZoomFloor = sheetZoomFloor(DEFAULT_VIEWPORT, sheetForViewport(DEFAULT_VIEWPORT));
       /** Map-local owner-card rectangle; labels may not be laid under it. */
       this.labelBlockers = [];
       /**
@@ -42889,24 +43469,11 @@
       this.clip.mouseEnabled = true;
       this.clip.scrollRect = new Laya.Rectangle(0, 0, MAP_VIEW.width, MAP_VIEW.height);
       this.view.addChild(this.clip);
-      this.backdrop.size(MAP_VIEW.width, MAP_VIEW.height);
+      this.backdrop.name = "conquest-map-backdrop";
       this.backdrop.mouseEnabled = false;
-      this.backdrop.graphics.drawRect(0, 0, MAP_VIEW.width, MAP_VIEW.height, "#E5CFA9");
-      const paper = tex("paper");
-      if (paper) {
-        for (let y = 0; y < MAP_VIEW.height; y += 512) {
-          for (let x = 0; x < MAP_VIEW.width; x += 512) {
-            const tile = new Laya.Image();
-            tile.source = paper;
-            tile.size(512, 512);
-            tile.pos(x, y);
-            tile.mouseEnabled = false;
-            this.backdrop.addChild(tile);
-          }
-        }
-      }
+      this.paintBackdrop(MAP_VIEW.width, MAP_VIEW.height);
       this.clip.addChild(this.backdrop);
-      this.paperSkin = conquestTiledBacking("paperTile", MAP_VIEW.width, MAP_VIEW.height);
+      this.paperSkin = conquestTiledBacking("paperTile", MAP_VIEW.width, MAP_VIEW.height, 1, MAP_PAPER_TINT);
       if (this.paperSkin) {
         this.paperSkin.name = "conquest-map-paper";
         this.paperSkin.mouseEnabled = false;
@@ -43023,13 +43590,14 @@
     zoomStep(direction) {
       this.cameraUserIntent = true;
       const factor = direction > 0 ? 1.25 : 0.8;
-      const next = this.camera.zoom * factor;
-      this.camera = zoomAt(
+      const next = Math.min(MAX_ZOOM, Math.max(this.fitZoomFloor, this.camera.zoom * factor));
+      this.camera = zoomSheetAt(
         this.camera,
         this.viewport.width / 2,
         this.viewport.height / 2,
         next,
         this.viewport,
+        this.currentSheet,
         this.fitZoomFloor
       );
       this.applyCamera();
@@ -43098,16 +43666,20 @@
      */
     setViewport(rect5) {
       if (rect5.w <= 0 || rect5.h <= 0) return;
+      const oldViewport = this.viewport;
+      const oldSheet = sheetForViewport(oldViewport);
+      const oldCamera = this.camera;
       this.viewport = { x: rect5.x, y: rect5.y, width: rect5.w, height: rect5.h };
+      const newSheet = this.currentSheet;
       this.view.pos(rect5.x, rect5.y);
       this.view.size(rect5.w, rect5.h);
       this.clip.size(rect5.w, rect5.h);
       this.clip.scrollRect = new Laya.Rectangle(0, 0, rect5.w, rect5.h);
-      this.backdrop.size(rect5.w, rect5.h);
+      this.paintBackdrop(rect5.w, rect5.h);
       if (this.paperSkin) {
         this.paperSkin.removeSelf();
         this.paperSkin.destroy(true);
-        this.paperSkin = conquestTiledBacking("paperTile", rect5.w, rect5.h);
+        this.paperSkin = conquestTiledBacking("paperTile", rect5.w, rect5.h, 1, MAP_PAPER_TINT);
         if (this.paperSkin) {
           this.paperSkin.name = "conquest-map-paper";
           this.paperSkin.mouseEnabled = false;
@@ -43115,19 +43687,62 @@
         }
       }
       this.rebuildPaperEdge();
-      this.overscan = referenceOverscanForViewport(this.viewport);
       this.labelBlockers = labelBlockersForViewport(this.viewport);
+      this.fitZoomFloor = sheetZoomFloor(this.viewport, newSheet);
+      this.lastHandoffClamped = false;
+      if (oldSheet !== newSheet && this.cameraUserIntent) {
+        const handoff = handoffSheetCamera({
+          fromCamera: oldCamera,
+          fromViewport: oldViewport,
+          fromView: oldSheet,
+          toViewport: this.viewport,
+          toView: newSheet
+        });
+        this.camera = handoff.camera;
+        this.lastHandoffClamped = handoff.clamped;
+      } else if (!this.cameraUserIntent) {
+        this.camera = fitSheetCamera(this.viewport, newSheet, 0);
+      } else {
+        this.camera = clampSheetCamera(oldCamera, this.viewport, newSheet, this.fitZoomFloor);
+      }
+      if (oldSheet !== newSheet) this.terrainSignature = "";
       this.labelsPlaced = false;
       this.placedCameraZoom = -1;
-      this.camera = clampCamera(this.camera, this.viewport, this.fitZoomFloor, this.overscan);
-      this.fitZoomFloor = this.mobileUi ? zoomFloorFor(this.fitPoints, this.viewport) : MIN_ZOOM;
-      this.camera = clampCamera(this.camera, this.viewport, this.fitZoomFloor, this.overscan);
-      const nextProfile = referenceCameraForViewport(this.viewport);
-      if (nextProfile && !this.cameraUserIntent) this.camera = nextProfile;
       this.overlayGeneration += 1;
       this.positionZoomControls();
       this.applyCamera();
       this.updateMarkerPositions();
+    }
+    /**
+     * Warm parchment fallback for the map surface, painted for the CURRENT viewport.
+     *
+     * The optional conquest paper skin (and the legacy `paper` tile) are deferred,
+     * so the very first playable frame draws this layer. The old version painted
+     * only the design MAP_VIEW (1600x752) once and then merely resized the sprite;
+     * on a 1086x1012 portrait map that left the last 260 px showing the screen
+     * background. Repainting here on first entry and on every viewport change is
+     * the minimal fix: same node, same draw order (index 0, under the sheet edge,
+     * content and overlay), no camera/selection/hit change, no stacked backgrounds.
+     */
+    paintBackdrop(width, height) {
+      const graphics = this.backdrop.graphics;
+      graphics.clear?.();
+      this.backdrop.destroyChildren();
+      this.backdrop.size(width, height);
+      this.backdrop.graphics.drawRect(0, 0, width, height, MAP_PAPER_TINT);
+      const paper = tex("paper");
+      if (!paper) return;
+      for (let y = 0; y < height; y += 512) {
+        for (let x = 0; x < width; x += 512) {
+          const tile = new Laya.Image();
+          tile.source = paper;
+          tile.color = MAP_PAPER_TINT;
+          tile.size(512, 512);
+          tile.pos(x, y);
+          tile.mouseEnabled = false;
+          this.backdrop.addChild(tile);
+        }
+      }
     }
     /**
      * The map sheet's own edge: a transparent deckle + soft inner shadow over the
@@ -43153,16 +43768,18 @@
       this.clip.addChildAt(edge, Math.max(0, this.clip.numChildren - beforeOverlay));
     }
     /**
-     * Late-skin pass for the map surface. Only texture-backed layers are rebuilt
-     * (new parchment sheet, sheet edge, legacy paper tiles under the terrain);
-     * the camera, its user-intent flag, the selection, markers, hit targets and
-     * the label settle cache are never written here, so an open detail card and a
+     * Late-skin pass for the map surface. Only texture-backed layers are rebuilt:
+     * the parchment sheet and edge, the tiled paper under the terrain, and the
+     * cached ground itself, so the five deferred terrain bitmaps swap the complete
+     * vector fallback for the full layer the moment the last one lands. The camera,
+     * its user-intent flag, the selection, markers, hit targets and the label
+     * settle cache are never written here, so an open detail card and a
      * panned/zoomed view survive the arrival of a deferred bitmap.
      */
     reskin() {
       if (this.destroyed) return;
       if (!this.paperSkin) {
-        const paperSkin = conquestTiledBacking("paperTile", this.viewport.width, this.viewport.height);
+        const paperSkin = conquestTiledBacking("paperTile", this.viewport.width, this.viewport.height, 1, MAP_PAPER_TINT);
         if (paperSkin) {
           paperSkin.name = "conquest-map-paper";
           paperSkin.mouseEnabled = false;
@@ -43184,8 +43801,8 @@
       if (this.mobileUi === mobile) return;
       this.mobileUi = mobile;
       this.zoomControls.visible = true;
-      this.fitZoomFloor = mobile ? zoomFloorFor(this.fitPoints, this.viewport) : MIN_ZOOM;
-      this.camera = clampCamera(this.camera, this.viewport, this.fitZoomFloor, this.overscan);
+      this.fitZoomFloor = sheetZoomFloor(this.viewport, this.currentSheet);
+      this.camera = clampSheetCamera(this.camera, this.viewport, this.currentSheet, this.fitZoomFloor);
       this.positionZoomControls();
       this.applyCamera();
     }
@@ -43209,6 +43826,46 @@
     get currentCamera() {
       return { ...this.camera };
     }
+    /** Current paper sheet selected by this viewport's orientation. */
+    get currentSheet() {
+      return sheetForViewport(this.viewport);
+    }
+    /** True when this viewport is one of the two measured reference paper sheets. */
+    get referenceSheetMode() {
+      return isReferenceSheet(this.viewport, this.currentSheet);
+    }
+    /** True for the 1086x1012 portrait reference sheet, which is not a phone sheet. */
+    get referencePortraitMode() {
+      return this.currentSheet === "portrait" && this.referenceSheetMode;
+    }
+    /** Read-only projection diagnostics used by acceptance/debug consumers. */
+    get projectionState() {
+      const sheet = SHEETS[this.currentSheet];
+      return {
+        sheet: this.currentSheet,
+        sheetSize: { width: sheet.width, height: sheet.height },
+        handoffClamped: this.lastHandoffClamped
+      };
+    }
+    projectWorld(pointOrX, y) {
+      const point = typeof pointOrX === "number" ? { x: pointOrX, y: y ?? 0 } : pointOrX;
+      return worldToScreen(this.camera, this.currentSheet, point);
+    }
+    worldAtScreen(point) {
+      return screenToWorld(this.camera, this.currentSheet, point);
+    }
+    sheetAtWorld(point) {
+      return worldToSheet(this.currentSheet, point);
+    }
+    /** Read-only reverse-chain probe for acceptance: screen -> sheet -> world. */
+    mapProjectionProbe(x, y) {
+      const sheetPoint = screenToSheet(this.camera, { x, y });
+      return {
+        sheet: this.currentSheet,
+        sheetPoint,
+        world: screenToWorld(this.camera, this.currentSheet, { x, y })
+      };
+    }
     /**
      * Rect is in map-local coordinates. Labels that would enter the floating
      * context card are hidden instead of drawing through parchment and text.
@@ -43220,51 +43877,35 @@
       this.updateMarkerPositions();
     }
     setCamera(camera) {
-      this.camera = clampCamera(camera, this.viewport, this.fitZoomFloor, this.overscan);
+      this.camera = clampSheetCamera(camera, this.viewport, this.currentSheet, this.fitZoomFloor);
       this.applyCamera();
       this.callbacks.onCameraChange?.(this.currentCamera);
     }
     focus(x, y) {
       this.cameraUserIntent = true;
-      this.setCamera({
-        ...this.camera,
-        x: this.viewport.width / 2 - x * this.camera.zoom,
-        y: this.viewport.height / 2 - y * this.camera.zoom
-      });
+      const sheetPoint = this.sheetAtWorld({ x, y });
+      this.setCamera(centerSheetOn(this.camera, sheetPoint, this.viewport, this.currentSheet, this.fitZoomFloor));
     }
-    /** Initial/reset view: fit the real settlement network, not the empty world box. */
-    overview(points) {
+    /** Initial/reset view: the sheet's measured reference page, or a full-sheet fit. */
+    overview(_points) {
       this.cameraUserIntent = false;
-      this.overscan = referenceOverscanForViewport(this.viewport);
-      const bounds = boundsOfPoints(points, FIT_CONTENT_MARGIN);
-      this.fitPoints = bounds ? [
-        { x: bounds.minX, y: bounds.minY },
-        { x: bounds.maxX, y: bounds.maxY }
-      ] : [];
-      this.fitZoomFloor = this.mobileUi ? zoomFloorFor(this.fitPoints, this.viewport) : MIN_ZOOM;
-      const fitted = referenceCameraForViewport(this.viewport) ?? fitCamera(points, 56, this.viewport, this.fitZoomFloor);
-      this.setCamera(fitted);
+      this.fitPoints = [];
+      this.fitZoomFloor = sheetZoomFloor(this.viewport, this.currentSheet);
+      this.setCamera(fitSheetCamera(this.viewport, this.currentSheet, 0, isReferenceSheet(this.viewport, this.currentSheet) ? 1 : 0.75));
     }
     /**
-     * Phone opening view: terrain-filling regional camera centred on the player.
-     * The deliberate all-settlements stamp stays behind 全图 (`overview`) but is
-     * no longer what a player first sees (it made 12 fixed-size icons overlap on a
-     * 390-wide portrait surface and left most of the map as blank parchment).
+     * Narrow-view opening view: the full paper sheet fit, which keeps terrain,
+     * every road and all 12 settlements inside the touchable map area. The
+     * reference sheets resolve to their identity page snapshot above.
      */
-    initialView(points, focus) {
+    initialView(_points, focus) {
       this.cameraUserIntent = false;
-      const bounds = boundsOfPoints(points, FIT_CONTENT_MARGIN);
-      this.fitPoints = bounds ? [
-        { x: bounds.minX, y: bounds.minY },
-        { x: bounds.maxX, y: bounds.maxY }
-      ] : [];
-      this.fitZoomFloor = this.mobileUi ? zoomFloorFor(this.fitPoints, this.viewport) : MIN_ZOOM;
-      if (!this.mobileUi) {
-        this.overview(points);
-        return;
+      this.fitZoomFloor = sheetZoomFloor(this.viewport, this.currentSheet);
+      this.setCamera(fitSheetCamera(this.viewport, this.currentSheet, 0, isReferenceSheet(this.viewport, this.currentSheet) ? 1 : 0.75));
+      if (this.viewport.width <= 600 || this.viewport.height <= 600) {
+        const sheetPoint = this.sheetAtWorld(focus);
+        this.setCamera(centerSheetOn(this.camera, sheetPoint, this.viewport, this.currentSheet, this.fitZoomFloor));
       }
-      const camera = initialRegionalCamera(focus, this.viewport, this.fitZoomFloor);
-      this.setCamera(camera);
     }
     /** Selection changes must not destroy the marker that is dispatching a click. */
     setSelection(townId, partyId) {
@@ -43289,17 +43930,18 @@
       if (phoneSheet && townId) {
         const town = this.snapshot.towns.find((entry) => entry.id === townId);
         if (town) {
-          const screen = worldToScreen(this.camera, town.x, town.y);
+          const screen = this.projectWorld(town);
           const safeTop = this.viewport.height * 0.24;
           const safeBottom = this.viewport.height * 0.86;
           const safeLeft = this.viewport.width * 0.08;
           const safeRight = this.viewport.width * 0.92;
           if (screen.y < safeTop || screen.y > safeBottom || screen.x < safeLeft || screen.x > safeRight) {
             this.setCamera(
-              centerOn(
+              centerSheetOn(
                 this.camera,
-                { x: town.x, y: town.y },
+                this.sheetAtWorld(town),
                 this.viewport,
+                this.currentSheet,
                 this.fitZoomFloor
               )
             );
@@ -43378,23 +44020,28 @@
       this.routeSignature = null;
     }
     buildStatic(snapshot) {
-      const signature = snapshot.towns.map((town) => `${town.id}:${town.x}:${town.y}`).join("|");
+      const view = this.currentSheet;
+      const signature = `${view}|${snapshot.towns.map((town) => `${town.id}:${town.x}:${town.y}`).join("|")}`;
       if (signature === this.terrainSignature) return;
       this.terrainSignature = signature;
       this.content.destroyChildren();
-      const paths = roadPaths(snapshot.towns, this.roads);
-      drawTerrain(this.content, paths);
-      drawRoads(this.content, paths);
+      const paths = roadPaths(snapshot.towns, this.roads).map((path) => ({
+        ...path,
+        points: path.points.map((point) => worldToSheet(view, point))
+      }));
+      drawTerrain(this.content, paths, view);
+      drawRoads(this.content, paths, view);
     }
     mountMarkers(snapshot) {
       this.tooltips.clearGroup("map-markers");
       const settlementIntel2 = snapshot.intel?.settlement ?? (() => null);
       const partyIntelOf = snapshot.intel?.party ?? (() => null);
       const hitBox = this.currentHitBox();
+      const compactMobile = this.mobileUi && !this.referenceSheetMode;
       for (const town of snapshot.towns) {
         const marker = new TownMarker(town, (event) => {
           this.selectFromPointer(event, town.id, "town");
-        }, true, this.labelLayer, () => settlementIntel2(town.id), hitBox, this.mobileUi);
+        }, true, this.labelLayer, () => settlementIntel2(town.id), hitBox, compactMobile, this.referencePortraitMode, this.referenceSheetMode);
         marker.setSelected(town.id === snapshot.selectedTownId);
         this.bindMarkerInput(marker.hit, marker.view, () => marker.tooltip(), town.id, "town");
         this.townMarkers.set(town.id, marker);
@@ -43404,7 +44051,7 @@
         if (party.factionId === "player") continue;
         const marker = new PartyMarker(party, false, (event) => {
           this.selectFromPointer(event, party.id, "party");
-        }, this.labelLayer, () => partyIntelOf(party.id), () => null, () => null, hitBox, this.mobileUi);
+        }, this.labelLayer, () => partyIntelOf(party.id), () => null, () => null, hitBox, compactMobile, this.referencePortraitMode, this.referenceSheetMode);
         marker.paint();
         this.bindMarkerInput(marker.hit, marker.view, () => marker.tooltip(), party.id, "party");
         this.partyMarkers.set(party.id, marker);
@@ -43420,7 +44067,7 @@
       };
       this.playerMarker = new PartyMarker(player, true, (event) => {
         this.selectFromPointer(event, "player-party", "player");
-      }, this.labelLayer, () => partyIntelOf("player"), snapshot.intel?.ownLoad ?? (() => null), snapshot.intel?.ownPace ?? (() => null), hitBox, this.mobileUi);
+      }, this.labelLayer, () => partyIntelOf("player"), snapshot.intel?.ownLoad ?? (() => null), snapshot.intel?.ownPace ?? (() => null), hitBox, compactMobile, this.referencePortraitMode, this.referenceSheetMode);
       this.playerMarker.paint();
       this.bindMarkerInput(
         this.playerMarker.hit,
@@ -43493,7 +44140,7 @@
       if (!this.snapshot) return;
       const compact = this.camera.zoom < 0.65;
       const showSpeed = this.camera.zoom >= CONQUEST_MAP_SPEED_ZOOM;
-      const player = worldToScreen(this.camera, this.snapshot.player.x, this.snapshot.player.y);
+      const player = this.projectWorld(this.snapshot.player.x, this.snapshot.player.y);
       const settled = this.labelsPlaced && this.placedCameraX === this.camera.x && this.placedCameraY === this.camera.y && this.placedCameraZoom === this.camera.zoom && this.placedPlayerX === player.x && this.placedPlayerY === player.y && this.placedOverlayGeneration === this.overlayGeneration && this.partyPositionsUnchanged(this.snapshot.parties);
       if (settled) {
         for (const party of this.snapshot.parties) {
@@ -43504,7 +44151,8 @@
       }
       const cameraChanged = this.placedCameraX !== this.camera.x || this.placedCameraY !== this.camera.y || this.placedCameraZoom !== this.camera.zoom || this.placedOverlayGeneration !== this.overlayGeneration;
       const mode = mapLabelMode(this.camera.zoom);
-      const artScale = this.mobileUi ? markerArtScale(this.camera.zoom) : 1;
+      const compactMobile = this.mobileUi && !this.referenceSheetMode;
+      const artScale = compactMobile ? Math.min(0.24, markerArtScale(this.camera.zoom)) : this.referencePortraitMode ? REFERENCE_PORTRAIT_ART_SCALE : 1;
       const selectedTownId = this.snapshot.selectedTownId ?? null;
       const selectedPartyId = this.snapshot.selectedPartyId ?? null;
       const home = this.snapshot.player.locationId ?? null;
@@ -43522,38 +44170,45 @@
           })
         );
         if (!cameraChanged) continue;
-        const screen = worldToScreen(this.camera, town.x, town.y);
-        marker.view.pos(screen.x, screen.y);
-        marker.layout(screen.x, screen.y, this.overlayBounds, this.viewport, this.labelBlockers);
+        const screen = this.projectWorld(town.x, town.y);
+        const artY = screen.y - marker.paintedFootInset();
+        marker.view.pos(screen.x, artY);
+        marker.layout(screen.x, artY, this.overlayBounds, this.viewport, this.labelBlockers);
       }
       const placed = this.placedPartyPositions;
       placed.clear();
       for (const party of this.snapshot.parties) {
         const marker = this.partyMarkers.get(party.id);
         if (!marker) continue;
-        const screen = worldToScreen(this.camera, party.x, party.y);
-        placed.set(party.id, positionKey(screen.x, screen.y));
+        const screen = this.projectWorld(party.x, party.y);
+        const artY = screen.y - marker.paintedFootInset();
+        placed.set(party.id, positionKey(screen.x, artY));
         marker.setArtScale(artScale);
         marker.setLabelAllowed(
-          !this.mobileUi || partyLabelEligible(mode, {
+          this.referenceSheetMode ? (
+            // Reference default framing shows town names plus the player's own card;
+            // an enemy identity appears only while selected and beside its flag.
+            party.id === selectedPartyId
+          ) : !this.mobileUi || partyLabelEligible(mode, {
             player: false,
             selected: party.id === selectedPartyId
           })
         );
-        marker.view.pos(screen.x, screen.y);
-        marker.layout(screen.x, screen.y, this.overlayBounds, this.viewport);
+        marker.view.pos(screen.x, artY);
+        marker.layout(screen.x, artY, this.overlayBounds, this.viewport);
         marker.setCompact(compact);
         marker.setSpeedVisible(showSpeed);
       }
       if (this.playerMarker) {
-        this.playerMarker.view.pos(player.x, player.y);
+        const playerArtY = player.y - this.playerMarker.paintedFootInset();
+        this.playerMarker.view.pos(player.x, playerArtY);
         this.playerMarker.setArtScale(artScale);
         this.playerMarker.setLabelAllowed(true);
-        this.playerMarker.layout(player.x, player.y, this.overlayBounds, this.viewport);
+        this.playerMarker.layout(player.x, playerArtY, this.overlayBounds, this.viewport);
         this.playerMarker.setCompact(false);
         this.playerMarker.setSpeedVisible(showSpeed);
       }
-      if (this.mobileUi) {
+      if (this.mobileUi && !this.referenceSheetMode) {
         this.resolveMobileLabels(cameraChanged || !this.labelsPlaced, {
           selectedTownId,
           selectedPartyId,
@@ -43583,7 +44238,7 @@
       const placed = this.placedPartyPositions;
       if (placed.size !== parties.length) return false;
       for (const party of parties) {
-        const screen = worldToScreen(this.camera, party.x, party.y);
+        const screen = this.projectWorld(party.x, party.y);
         if (placed.get(party.id) !== positionKey(screen.x, screen.y)) return false;
       }
       return true;
@@ -43604,40 +44259,73 @@
         occupied.push({ x: block.x, y: block.y, w: block.w, h: block.h });
       }
       const overlaps2 = (a, b) => a.x < b.x + b.w + 2 && a.x + a.w + 2 > b.x && a.y < b.y + b.h + 2 && a.y + a.h + 2 > b.y;
-      const place = (base, placeTop) => {
+      const free = (candidate, owner) => !occupied.some((entry) => entry.owner !== owner && overlaps2(candidate, entry));
+      const place = (base, placeTop, owner) => {
         const maxTop = this.viewport.height - 8 - base.h;
         for (const offset of [0, 28, -28, 56, -56, 84, -84, 112, -112, 140, -140]) {
           const top = Math.min(Math.max(base.y + offset, 8), maxTop);
-          const candidate = { ...base, y: top };
-          if (!occupied.some((entry) => overlaps2(candidate, entry))) {
+          const candidate = { ...base, y: top, owner };
+          if (free(candidate, owner)) {
             occupied.push(candidate);
             placeTop(top);
             return;
           }
         }
-        const fallback = { ...base, y: Math.min(Math.max(base.y, 8), maxTop) };
+        const fallback = { ...base, y: Math.min(Math.max(base.y, 8), maxTop), owner };
         occupied.push(fallback);
         placeTop(fallback.y);
       };
-      this.placeOwnLabel(player, true, (base) => place(base, (top) => player.placeLabelTop(top)));
+      const pushArt = (view, rect5, owner) => {
+        occupied.push({ x: view.x + rect5.x, y: view.y + rect5.y, w: rect5.w, h: rect5.h, owner });
+      };
+      const pushAllArt = () => {
+        for (const [id, marker] of this.townMarkers) {
+          if (!marker.view.visible) continue;
+          for (const rect5 of marker.geometry().art) pushArt(marker.view, rect5, id);
+        }
+        for (const [id, marker] of this.partyMarkers) {
+          if (!marker.view.visible) continue;
+          for (const rect5 of marker.geometry().art) pushArt(marker.view, rect5, id);
+        }
+        if (this.playerMarker?.view.visible) {
+          for (const rect5 of this.playerMarker.geometry().art) pushArt(this.playerMarker.view, rect5, "player-party");
+        }
+      };
+      if (this.referenceSheetMode) {
+        pushAllArt();
+        for (const [id, marker] of this.townMarkers) {
+          if (!marker.view.visible || !marker.hasVisibleName()) continue;
+          occupied.push({ ...marker.labelBounds(), owner: id });
+        }
+      }
+      this.placeOwnLabel(player, true, (base) => place(base, (top) => player.placeLabelTop(top), "player-party"));
       const towns = [...this.townMarkers.values()].filter((marker) => marker.view.visible && marker.hasVisibleName()).sort((a, b) => a.labelBounds().y - b.labelBounds().y || a.labelBounds().x - b.labelBounds().x);
       for (const marker of towns) {
-        place(marker.labelBounds(), (top) => marker.placeLabelTop(top));
+        const base = marker.labelBounds();
+        if (!this.referenceSheetMode) {
+          place(base, (top) => marker.placeLabelTop(top), marker.town.id);
+          continue;
+        }
+        const maxTop = this.viewport.height - 8 - base.h;
+        let chosen = null;
+        for (const dy of [0, -28, 28, -56, 56, -84, 84]) {
+          for (const dx of [0, 40, -40, 80, -80]) {
+            const left = Math.min(
+              Math.max(base.x + dx, 8),
+              Math.max(8, this.viewport.width - 8 - base.w)
+            );
+            const candidate = { ...base, x: left, y: Math.min(Math.max(base.y + dy, 8), maxTop), owner: marker.town.id };
+            if (!free(candidate, marker.town.id)) continue;
+            chosen = candidate;
+            break;
+          }
+          if (chosen) break;
+        }
+        if (!chosen) chosen = base;
+        occupied.push({ ...chosen, owner: marker.town.id });
+        marker.placeLabelAt(chosen.x + base.w / 2, chosen.y);
       }
-      const pushArt = (view, rect5) => {
-        occupied.push({ x: view.x + rect5.x, y: view.y + rect5.y, w: rect5.w, h: rect5.h });
-      };
-      for (const marker of this.townMarkers.values()) {
-        if (!marker.view.visible) continue;
-        for (const rect5 of marker.geometry().art) pushArt(marker.view, rect5);
-      }
-      for (const marker of this.partyMarkers.values()) {
-        if (!marker.view.visible) continue;
-        for (const rect5 of marker.geometry().art) pushArt(marker.view, rect5);
-      }
-      if (this.playerMarker?.view.visible) {
-        for (const rect5 of this.playerMarker.geometry().art) pushArt(this.playerMarker.view, rect5);
-      }
+      if (!this.referenceSheetMode) pushAllArt();
       const parties = [...this.partyMarkers.values()].filter((marker) => marker.view.visible && marker.hasVisibleLabel()).sort((a, b) => a.labelBounds().y - b.labelBounds().y || a.labelBounds().x - b.labelBounds().x);
       for (const marker of parties) {
         const base = marker.labelBounds();
@@ -43650,6 +44338,9 @@
             const top = Math.min(Math.max(base.y + dy, 8), maxTop);
             const candidate = { ...base, x: left, y: top };
             if (occupied.some((entry) => overlaps2(candidate, entry))) continue;
+            if (this.referenceSheetMode && Math.hypot(left + base.w / 2 - marker.view.x, top + base.h / 2 - marker.view.y) > 150) {
+              continue;
+            }
             occupied.push(candidate);
             marker.placeLabelAt(left + base.w / 2, top);
             placed = true;
@@ -43657,7 +44348,10 @@
           }
           if (placed) break;
         }
-        if (!placed) marker.placeLabelTop(Math.min(Math.max(base.y, 8), maxTop));
+        if (!placed) {
+          if (this.referenceSheetMode) marker.setLabelVisible(false);
+          else marker.placeLabelTop(Math.min(Math.max(base.y, 8), maxTop));
+        }
       }
     }
     /**
@@ -43859,34 +44553,49 @@
         this.hideRoute();
         return;
       }
-      const signature = routeSignature(points, this.camera);
+      const signature = routeSignature(points, this.camera, this.currentSheet);
       if (signature === this.routeSignature && this.routeLine?.parent) return;
       this.routeSignature = signature;
       const line2 = this.routeLine ?? this.createRouteLine();
       const graphics = line2.graphics;
       graphics.clear?.();
-      const screenPoints = [];
-      for (const point of points) {
-        const screen2 = worldToScreen(this.camera, point.x, point.y);
-        screenPoints.push(screen2.x, screen2.y);
+      const vertexScreens = points.map((point) => this.projectWorld(point.x, point.y));
+      const screenPath = vertexScreens.length > 0 ? [vertexScreens[0]] : [];
+      for (let index = 1; index < points.length; index += 1) {
+        const a = points[index - 1];
+        const b = points[index];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const length2 = Math.hypot(dx, dy);
+        const steps = Math.min(48, Math.max(1, Math.ceil(length2 / 24)));
+        for (let step = 1; step <= steps; step += 1) {
+          const t = step / steps;
+          screenPath.push(this.projectWorld(a.x + dx * t, a.y + dy * t));
+        }
       }
-      const screenPath = points.map((point) => worldToScreen(this.camera, point.x, point.y));
       drawDashedPolyline(line2.graphics, screenPath, CONQUEST_COLORS.charcoal, 4, 8, 5);
-      for (const point of screenPath) {
+      for (const point of vertexScreens) {
         line2.graphics.drawCircle(point.x, point.y, 3.2, Palette.paperLight, CONQUEST_COLORS.charcoal, 1.2);
       }
-      const destination = points[points.length - 1];
-      const before = points[points.length - 2];
-      const dx = destination.x - before.x;
-      const dy = destination.y - before.y;
-      const length = Math.hypot(dx, dy) || 1;
-      const screen = worldToScreen(this.camera, destination.x, destination.y);
-      const ux = dx / length * 12;
-      const uy = dy / length * 12;
+      const tip = screenPath[screenPath.length - 1];
+      const previousPoint = screenPath[screenPath.length - 2] ?? tip;
+      const length = Math.hypot(tip.x - previousPoint.x, tip.y - previousPoint.y) || 1;
+      const ux = (tip.x - previousPoint.x) / length;
+      const uy = (tip.y - previousPoint.y) / length;
+      const arrow = 12;
+      const px = uy * arrow * 0.5;
+      const py = -ux * arrow * 0.5;
       line2.graphics.drawPoly(
         0,
         0,
-        [screen.x - ux + uy * 0.5, screen.y - uy - ux * 0.5, screen.x, screen.y, screen.x - ux - uy * 0.5, screen.y - uy + ux * 0.5],
+        [
+          tip.x - ux * arrow + px,
+          tip.y - uy * arrow + py,
+          tip.x,
+          tip.y,
+          tip.x - ux * arrow - px,
+          tip.y - uy * arrow - py
+        ],
         Palette.spark,
         Palette.ink,
         1
@@ -44025,12 +44734,13 @@
         this.pinchActive = true;
         this.dragged = true;
         this.cameraUserIntent = true;
-        this.camera = pinchCamera({
+        this.camera = pinchSheetCamera({
           startCamera: this.pinchStartCamera,
           startCentre: this.pinchStartCentre,
           currentCentre: centre,
           distanceRatio: ratio,
           viewport: this.viewport,
+          view: this.currentSheet,
           minZoom: this.fitZoomFloor
         });
         this.lastX = centre.x;
@@ -44046,7 +44756,7 @@
         this.lastY = local.y;
         if (dx2 !== 0 || dy2 !== 0) {
           this.cameraUserIntent = true;
-          this.camera = panBy(this.camera, dx2, dy2, this.viewport, this.fitZoomFloor, this.overscan);
+          this.camera = panSheet(this.camera, dx2, dy2, this.viewport, this.currentSheet, this.fitZoomFloor);
           this.applyCamera();
           this.callbacks.onCameraChange?.(this.currentCamera);
         }
@@ -44062,7 +44772,7 @@
       this.lastY = local.y;
       if (dx === 0 && dy === 0) return;
       this.cameraUserIntent = true;
-      this.camera = panBy(this.camera, dx, dy, this.viewport, this.fitZoomFloor, this.overscan);
+      this.camera = panSheet(this.camera, dx, dy, this.viewport, this.currentSheet, this.fitZoomFloor);
       this.applyCamera();
       this.callbacks.onCameraChange?.(this.currentCamera);
     }
@@ -44403,14 +45113,14 @@
       const raw = this.camera.zoom * (delta > 0 ? 0.9 : 1.1);
       const next = Math.max(raw, this.fitZoomFloor);
       this.cameraUserIntent = true;
-      this.camera = zoomAt(
+      this.camera = zoomSheetAt(
         this.camera,
         local.x,
         local.y,
-        next,
+        Math.min(MAX_ZOOM, Math.max(next, this.fitZoomFloor)),
         this.viewport,
-        this.fitZoomFloor,
-        this.overscan
+        this.currentSheet,
+        this.fitZoomFloor
       );
       this.applyCamera();
       this.callbacks.onCameraChange?.(this.currentCamera);
@@ -44441,7 +45151,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/mobile-campaign-layout.ts
+  // src/ui/screens/conquest/mobile-campaign-layout.ts
   var MOBILE_BODY_FONT = MOBILE_FONT.body;
   var MOBILE_SECONDARY_FONT = MOBILE_FONT.secondary;
   var MOBILE_TITLE_FONT = MOBILE_FONT.heading;
@@ -44865,7 +45575,7 @@
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/mobile-campaign-equipment.ts
+  // src/ui/screens/conquest/mobile-campaign-equipment.ts
   var SLOTS2 = [
     "weapon",
     "weapon2",
@@ -46141,7 +46851,7 @@
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/recruitment-modal.ts
+  // src/ui/screens/conquest/recruitment-modal.ts
   var RECRUITMENT_MODAL_LAYOUT = {
     panel: { x: 210, y: 90, w: 1180, h: 720 },
     candidates: { x: 24, y: 100, w: 700, h: 566 },
@@ -47096,7 +47806,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/kit/text-input.ts
+  // src/ui/kit/text-input.ts
   var TextInput = class {
     constructor(options) {
       this.updating = false;
@@ -47160,7 +47870,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/trade-screen.ts
+  // src/ui/screens/conquest/trade-screen.ts
   var CONQUEST_TRADE_LAYOUT = {
     header: { x: 18, y: 14, w: 1564, h: 58 },
     tabs: { x: 478, y: 82, w: 636, h: 38, tabW: 86, gap: 4 },
@@ -49692,7 +50402,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/tactical-layout.ts
+  // src/ui/screens/conquest/tactical-layout.ts
   function at(id, x, y, w, h) {
     return { id, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
   }
@@ -49955,7 +50665,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/tactical-squad-sheet-layout.ts
+  // src/ui/screens/conquest/tactical-squad-sheet-layout.ts
   var TACTICAL_SQUAD_SHEET_TOUCH = 44;
   var TACTICAL_SQUAD_SHEET_SAFE_RIGHT = 56;
   var TACTICAL_SQUAD_SHEET_KINDS = [
@@ -50240,7 +50950,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/tactical-squad-sheet.ts
+  // src/ui/screens/conquest/tactical-squad-sheet.ts
   var DEFAULT_SQUAD_LABELS = {
     infantry: "\u6B65\u5175",
     archer: "\u5F13\u624B",
@@ -51121,7 +51831,7 @@ ${viewData.remainingMinutes > 0 ? `\u4E0B\u4E00\u540D\u5019\u9009\u7EA6 ${Math.m
     );
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/tactical-controls.ts
+  // src/ui/screens/conquest/tactical-controls.ts
   var HudChip = class {
     constructor(text2, rect5, options, onClick) {
       this.onClick = onClick;
@@ -53058,7 +53768,7 @@ ${this.mode === "hero" ? `${line2} \xB7 ${passiveText}` : line2}`;
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/conquest/conquest-screen.ts
+  // src/ui/screens/conquest/conquest-screen.ts
   var CONQUEST_BATTLE_CONTROLS = { y: 132 };
   function isDrawerMode(mode) {
     return mode === "character" || mode === "army" || mode === "log" || mode === "territory";
@@ -57297,7 +58007,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/mode-preference.ts
+  // src/app/mode-preference.ts
   var GAME_MODE_STORAGE_KEY = "battle_circle.mode.v1";
   function modeStorage() {
     try {
@@ -57326,7 +58036,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/app-mode.ts
+  // src/app/app-mode.ts
   var APP_MODE_STORAGE_KEY = "battle_circle.app-mode.v1";
   var DEFAULT_APP_MODE = DEFAULT_GAME_MODE;
   var BATTLE_ART = {
@@ -57389,7 +58099,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/hero-picker.ts
+  // src/ui/screens/hero-picker.ts
   var HeroCard = class {
     constructor(options) {
       this.view = new Laya.Sprite();
@@ -57646,7 +58356,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/formation-screen.ts
+  // src/ui/screens/formation-screen.ts
   function shouldMountFormation(mode) {
     return mode !== "people";
   }
@@ -57965,7 +58675,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/hall-screen.ts
+  // src/ui/screens/hall-screen.ts
   var SLOTS3 = ["weapon", "shield", "charm"];
   var SLOT_LABELS6 = { weapon: "\u6B66\u5668", shield: "\u76FE\u724C", charm: "\u6302\u4EF6" };
   var SLOT_GLYPH = { weapon: "\u5251", shield: "\u76FE", charm: "\u5760" };
@@ -60351,7 +61061,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/loot-result-panel.ts
+  // src/ui/screens/loot-result-panel.ts
   var PANEL_WIDTH3 = 980;
   var PANEL_HEIGHT3 = 560;
   function outcomeTitle(outcome) {
@@ -60556,7 +61266,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/mode-select-screen.ts
+  // src/ui/screens/mode-select-screen.ts
   var CARD_W2 = 480;
   var CARD_H2 = 476;
   var CARD_GAP = 24;
@@ -60952,7 +61662,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/pause-menu.ts
+  // src/ui/screens/pause-menu.ts
   var PANEL_WIDTH4 = 420;
   var PANEL_HEIGHT4 = 400;
   function soundLabel(enabled2) {
@@ -61024,7 +61734,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/result-panel.ts
+  // src/ui/screens/result-panel.ts
   var PANEL_WIDTH5 = 980;
   var PANEL_HEIGHT5 = 520;
   function formatDuration2(seconds) {
@@ -61178,7 +61888,7 @@ ${buildings} \xB7 ${recruitmentLabel(save)}`,
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/risk-screen.ts
+  // src/ui/screens/risk-screen.ts
   function valueOf(items) {
     return items.reduce((sum, item) => sum + item.paidPrice, 0);
   }
@@ -61350,7 +62060,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/shop-model.ts
+  // src/ui/screens/shop-model.ts
   var SHOP_COLORS = [
     "#C2502F",
     "#2F6FB3",
@@ -61446,7 +62156,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/shop-screen.ts
+  // src/ui/screens/shop-screen.ts
   var SLOT_LABELS7 = {
     weapon: "\u6B66\u5668",
     shield: "\u76FE\u724C",
@@ -62362,7 +63072,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return color.toUpperCase() === "#8A8F98" ? Palette.ink : Palette.paperLight;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/top-right-buttons.ts
+  // src/ui/screens/top-right-buttons.ts
   var BATTLE_SPEEDS = [1, 2, 4];
   var TopRightButtons = class {
     constructor(options) {
@@ -62415,7 +63125,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return `${speed}\xD7`;
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/arrow-loadout.ts
+  // src/app/arrow-loadout.ts
   var ARROW_STORAGE_KEY = "battle_circle.arrows.v1";
   function defaultArrowLoadout() {
     return {
@@ -62479,7 +63189,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return side === "blue" ? { blue: next, red: [...loadout.red] } : { blue: [...loadout.blue], red: next };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/lineup.ts
+  // src/app/lineup.ts
   var LINEUP_STORAGE_KEY = "battle_circle.lineup.v1";
   var DEFAULT_HERO_IDS = ["swordsman", "warden", "swift"];
   var LINEUP_VERSION = 2;
@@ -62563,7 +63273,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return valid.map((id) => heroes.find((hero) => hero.id === id) ?? heroes[0]);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/weapon-loadout.ts
+  // src/app/weapon-loadout.ts
   var WEAPON_STORAGE_KEY = "battle_circle.weapons.v1";
   function sanitizeTeam2(raw, fallback) {
     if (!Array.isArray(raw)) return [...fallback];
@@ -62602,7 +63312,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return loadout[side][index] === "bow" ? "bow" : "melee";
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/app/App.ts
+  // src/app/App.ts
   var LEGACY_MOUNT_KEYS = (() => {
     const plan = bootAssetPlan("conquest");
     return [...plan.wait, ...plan.background].filter((key) => REQUIRED_ASSET_KEYS.includes(key));
@@ -64190,7 +64900,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/param-panel.ts
+  // src/ui/screens/param-panel.ts
   var ROWS = [
     "maxHp",
     "moveSpeed",
@@ -64344,7 +65054,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/dev/Workshop.ts
+  // src/dev/Workshop.ts
   var PAGE_SIZE3 = 5;
   var PRESET_IDS = new Set(presetHeroes().map((hero) => hero.id));
   var LEFT = { x: 16, y: 110, w: 328, h: 770, pad: 14 };
@@ -65230,7 +65940,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return new WorkshopScene(root);
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/gearPreview.ts
+  // src/game/gearPreview.ts
   var QUALITIES = ["common", "fine", "rare"];
   var TRIM = {
     common: "#9B8E79",
@@ -65313,7 +66023,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/game/harness.ts
+  // src/game/harness.ts
   var EVENT_TYPES = [
     "wall",
     "bump",
@@ -65752,7 +66462,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/scene/SmokeScene.ts
+  // src/scene/SmokeScene.ts
   var PALETTE = {
     ink: "#1E1B18",
     paper: "#F4E8CD",
@@ -65916,7 +66626,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     };
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/menu-screen.ts
+  // src/ui/screens/menu-screen.ts
   var CARD_WIDTH = 500;
   var CARD_HEIGHT = 176;
   function soundLabel2(enabled2) {
@@ -66107,7 +66817,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/global-settings.ts
+  // src/ui/screens/global-settings.ts
   var WIDTH2 = 290;
   var GlobalSettings = class {
     constructor(options) {
@@ -66207,7 +66917,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/screens/rule-settings.ts
+  // src/ui/screens/rule-settings.ts
   var WIDTH3 = 290;
   var RuleSettings = class {
     constructor(options) {
@@ -66332,7 +67042,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/ui/gallery.ts
+  // src/ui/gallery.ts
   var SCREENS = ["kit", "menu", "params", "pause", "result"];
   function parseScreen(raw) {
     return raw && SCREENS.includes(raw) ? raw : "menu";
@@ -66721,7 +67431,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     return "\u968F\u673A";
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/router.ts
+  // src/router.ts
   var RUNNERS = {
     app: runApp,
     battle: runBattleHarness,
@@ -66774,7 +67484,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     }
   };
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/Main.ts
+  // src/Main.ts
   var BACKGROUND = "#1E1B18";
   var BOOT_MIN_VISIBLE_MS = 600;
   var BOOT_HOLD_MAX_MS = 1e4;
@@ -66877,7 +67587,7 @@ ${pending.reward.coins} \u91D1\u5E01${pending.reward.itemIds.length > 0 ? ` + ${
     );
   }
 
-  // _shots/acceptance/20261208-e4167-cold-compare/freeze/src-20261208065512/src/web.ts
+  // src/web.ts
   void main().catch((error) => {
     console.error("[battle-circle] startup failed", error);
   });
